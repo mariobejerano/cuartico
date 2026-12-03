@@ -44,7 +44,7 @@ export function BottomNav({ isAdmin, onOpenAccount }: { isAdmin: boolean; onOpen
       aria-label={t('nav.main')}
       className={cn(
         'fixed inset-x-0 bottom-0 z-(--z-nav) md:hidden',
-        'border-t border-solid border-border bg-card pb-[env(safe-area-inset-bottom)]',
+        'border-0 border-t border-solid border-border bg-card pb-[env(safe-area-inset-bottom)]',
       )}
     >
       <ul className="m-0 grid h-(--layout-bottomnav-height) list-none grid-cols-3 px-2 py-0">

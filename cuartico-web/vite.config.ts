@@ -73,6 +73,9 @@ export default defineConfig(({ command, mode, isPreview }) => {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
       css: false,
+      // Los findBy… esperan hasta 5 s (test/setup.ts): con el límite por test también en 5 s, un flujo largo (alta con
+      // variantes) en una máquina cargada se cortaba antes de que fallara la aserción de verdad. No ralentiza nada.
+      testTimeout: 15_000,
       restoreMocks: true,
       env: { VITE_API_BASE_URL: 'http://api.test' },
     },

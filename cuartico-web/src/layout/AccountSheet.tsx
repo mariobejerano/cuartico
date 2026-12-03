@@ -76,7 +76,7 @@ export function AccountSheet({
             </div>
           )}
           <LanguageSwitch variant="select" />
-          <div className="border-t border-solid border-border pt-2">
+          <div className="border-0 border-t border-solid border-border pt-2">
             <button
               type="button"
               onClick={logout}

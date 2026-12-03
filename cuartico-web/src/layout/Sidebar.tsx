@@ -33,7 +33,7 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
     <aside
       className={cn(
         'sticky top-0 hidden h-dvh flex-col gap-1 overflow-y-auto md:flex',
-        'border-e border-solid border-sidebar-border bg-sidebar px-2 py-3 text-sidebar-foreground lg:px-3 lg:py-4',
+        'border-0 border-e border-solid border-sidebar-border bg-sidebar px-2 py-3 text-sidebar-foreground lg:px-3 lg:py-4',
       )}
     >
       <Link
@@ -76,7 +76,7 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
         )}
       </nav>
 
-      <div className="mt-auto grid gap-2 border-t border-solid border-sidebar-border pt-3">
+      <div className="mt-auto grid gap-2 border-0 border-t border-solid border-sidebar-border pt-3">
         <div className="flex flex-col items-center gap-2 lg:flex-row lg:gap-2.5 lg:ps-1">
           {/* 768–1023: el avatar es un botón que abre la hoja «Cuenta» (ahí están el nombre y el idioma). */}
           <button
