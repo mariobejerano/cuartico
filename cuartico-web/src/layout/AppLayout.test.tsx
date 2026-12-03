@@ -188,6 +188,9 @@ describe('Navegación de Categorías (HU-15 CA-24, CA-25)', () => {
     await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
     const nav = screen.getAllByRole('navigation', { name: 'Navegación principal' })[0]
     expect(within(nav).getByRole('link', { name: 'Categorías' })).toHaveAttribute('href', '/categories')
+    // «Gestión» da nombre a su lista (también en la barra contraída, donde el título no se ve)
+    const manage = within(nav).getByRole('list', { name: 'Gestión' })
+    expect(within(manage).getByRole('link', { name: 'Categorías' })).toBeInTheDocument()
     first.unmount()
 
     resetSessionForTests()

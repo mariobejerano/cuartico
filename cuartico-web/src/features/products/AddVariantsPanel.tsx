@@ -127,7 +127,7 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
         </div>
       )}
       {rootError && <p className="c-error">{rootError}</p>}
-      <div className="alerts">{submitError && <ErrorAlert message={submitError} onRetry={() => void save()} />}</div>
+      <div className="grid gap-3 empty:hidden">{submitError && <ErrorAlert message={submitError} onRetry={() => void save()} />}</div>
       <div className="btn-bar">
         <button type="button" className="c-btn c-btn--secondary" onClick={onCancel}>
           {t('common.cancel')}

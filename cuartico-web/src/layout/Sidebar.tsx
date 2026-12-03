@@ -1,4 +1,5 @@
 import { LogOut } from 'lucide-react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
@@ -26,6 +27,7 @@ const COLLAPSED_QUERY = '(min-width: 768px) and (max-width: 1023.98px)'
 export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAccount: () => void }) {
   const { t } = useTranslation()
   const collapsed = useMediaQuery(COLLAPSED_QUERY)
+  const manageLabelId = useId()
   const avatarLabel = t('nav.account', { name: user.fullName })
   const avatarTooltip = useLabelTooltip<HTMLButtonElement>(avatarLabel, { enabled: collapsed, side: 'right' })
 
@@ -61,11 +63,17 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
         </ul>
         {hasRole(user, 'ADMIN') && (
           <>
-            {/* «Gestión»: módulos ocasionales (HU-15 D-4). En la barra contraída, solo un espacio de separación. */}
-            <p className="m-0 hidden px-2.5 pt-4 pb-1 text-xs font-medium text-sidebar-muted-foreground lg:block">
+            {/*
+              «Gestión»: módulos ocasionales (HU-15 D-4). Da nombre a su lista (aria-labelledby). En la barra contraída
+              no se ve (sr-only, solo un espacio de separación), pero el lector de pantalla lo sigue leyendo.
+            */}
+            <p
+              id={manageLabelId}
+              className="sr-only text-xs font-medium text-sidebar-muted-foreground lg:not-sr-only lg:px-2.5 lg:pt-4 lg:pb-1"
+            >
               {t('nav.manage')}
             </p>
-            <ul className={cn(listReset, 'mt-4 lg:mt-0')}>
+            <ul aria-labelledby={manageLabelId} className={cn(listReset, 'mt-4 lg:mt-0')}>
               {MANAGE_ITEMS.map((item) => (
                 <li key={item.to}>
                   <SidebarLink item={item} collapsed={collapsed} />
