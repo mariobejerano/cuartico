@@ -127,7 +127,7 @@ export default function ProductsListPage() {
   return (
     <>
       <div className="page-head">
-        <h1 className="mobile-sr">{t('products.title')}</h1>
+        <h1>{t('products.title')}</h1>
         {isDesktop && (
           <Link className="c-btn c-btn--primary" to="/products/new" state={returnState}>
             <Icon name="plus" />

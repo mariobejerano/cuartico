@@ -12,7 +12,7 @@ export default function HomePage() {
   return (
     <>
       <div className="page-head">
-        <h1 className="mobile-sr">{t('home.title')}</h1>
+        <h1>{t('home.title')}</h1>
       </div>
       <section className="c-empty">
         <Icon name="home" />

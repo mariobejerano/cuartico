@@ -113,7 +113,7 @@ describe('Botón sol/luna (design system §7.12, copy.md §11)', () => {
 
     // Salir: la elección es del navegador, no del usuario (§7.12): no se borra.
     await ue.click(screen.getByRole('button', { name: 'Más' }))
-    await ue.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar sesión' }))
+    await ue.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cerrar sesión' }))
     await screen.findByRole('heading', { name: 'Inicia sesión' })
     expect(api.calls('POST /api/v1/auth/logout')).toHaveLength(1)
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')

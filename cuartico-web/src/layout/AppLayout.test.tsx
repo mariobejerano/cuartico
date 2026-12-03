@@ -1,12 +1,17 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { stubViewport } from '../test/viewport'
 import { RequireRole } from '../auth/guards'
 import { hasRole } from '../auth/roles'
 import { resetSessionForTests, session } from '../auth/session'
 import { installFakeApi, json, tokenPair, user } from '../test/fakeApi'
 import { renderApp } from '../test/renderApp'
 import { render } from '@testing-library/react'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 function loggedIn(role: 'ADMIN' | 'OPERATOR' = 'ADMIN') {
   localStorage.setItem('cuartico.refreshToken', 'refresh-1')
@@ -61,7 +66,7 @@ describe('Layout del panel (HU-01 CA-24)', () => {
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Más' }))
 
-    const sheet = screen.getByRole('dialog')
+    const sheet = await screen.findByRole('dialog')
     expect(within(sheet).getByText('Gestión')).toBeInTheDocument()
     expect(within(sheet).getByRole('link', { name: 'Categorías' })).toHaveAttribute('href', '/categories')
     expect(within(sheet).getByRole('heading', { name: 'Mario Bejerano' })).toBeInTheDocument()
@@ -76,8 +81,70 @@ describe('Layout del panel (HU-01 CA-24)', () => {
     await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
     const u = userEvent.setup()
     await u.click(screen.getByRole('button', { name: 'Más' }))
-    await u.selectOptions(within(screen.getByRole('dialog')).getByLabelText('Idioma'), 'en')
+    const sheet = await screen.findByRole('dialog')
+    await u.selectOptions(within(sheet).getByLabelText('Idioma'), 'en')
+    expect(within(sheet).getByLabelText('Language')).toBeInTheDocument() // la hoja ya está en inglés
+    // La hoja es modal: lo de detrás queda oculto a los lectores de pantalla hasta cerrarla.
+    await u.click(within(sheet).getByRole('button', { name: 'Close' }))
     expect(await screen.findByRole('heading', { name: 'Hi, Mario Bejerano' })).toBeInTheDocument()
+  })
+
+  it('la hoja «Más» se cierra con Escape y devuelve el foco al botón que la abrió (design system §7.11)', async () => {
+    loggedIn()
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    const u = userEvent.setup()
+    const more = screen.getByRole('button', { name: 'Más' })
+    await u.click(more)
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+
+    await u.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(more).toHaveFocus()
+  })
+
+  it('«Saltar al contenido» es lo primero que se enfoca y lleva a #main (WCAG 2.4.1)', async () => {
+    loggedIn()
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await userEvent.setup().tab()
+
+    const skip = screen.getByRole('link', { name: 'Saltar al contenido' })
+    expect(skip).toHaveFocus()
+    expect(skip).toHaveAttribute('href', '#main')
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1') // enfocable por código, fuera del orden del Tab
+  })
+
+  it('barra contraída (768–1023 px): los iconos enseñan su nombre en un tooltip; desde 1024 px, no', async () => {
+    const viewport = stubViewport(800)
+    loggedIn()
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    const u = userEvent.setup()
+    const sidebarNav = screen.getAllByRole('navigation', { name: 'Navegación principal' })[0]
+    const products = within(sidebarNav).getByRole('link', { name: 'Productos' })
+
+    await u.hover(products)
+    expect(await screen.findByText('Productos', { selector: '[data-slot="tooltip-content"]' })).toBeVisible()
+    await u.unhover(products)
+    await waitFor(() => expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull())
+
+    viewport.resize(1280) // con los textos a la vista, el tooltip sobra
+    await u.hover(products)
+    await new Promise((resolve) => setTimeout(resolve, 400)) // más que el retraso del hover (300 ms)
+    expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull()
+  })
+
+  it('barra superior móvil: la marca lleva al inicio; en el formulario de producto, «atrás» al listado', async () => {
+    loggedIn()
+    const { router } = renderApp('/products/new')
+    const back = await screen.findByRole('link', { name: 'Volver a productos' })
+    expect(back).toHaveAttribute('href', '/products')
+    router.navigate('/products')
+    expect(await screen.findByText('Todavía no hay productos')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Volver a productos' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Cuartico' }).every((a) => a.getAttribute('href') === '/')).toBe(true)
   })
 
   it('cerrar sesión: llama a /logout y vuelve al login sin ruta de retorno (CA-19)', async () => {
@@ -86,7 +153,7 @@ describe('Layout del panel (HU-01 CA-24)', () => {
     await screen.findByText('Todavía no hay productos')
     const u = userEvent.setup()
     await u.click(screen.getByRole('button', { name: 'Más' }))
-    await u.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar sesión' }))
+    await u.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cerrar sesión' }))
 
     await screen.findByRole('heading', { name: 'Inicia sesión' })
     expect(router.state.location.pathname).toBe('/login')
@@ -131,7 +198,7 @@ describe('Navegación de Categorías (HU-15 CA-24, CA-25)', () => {
       expect(within(n).queryByRole('link', { name: 'Categorías' })).not.toBeInTheDocument()
     }
     await userEvent.setup().click(screen.getByRole('button', { name: 'Cuenta' }))
-    expect(within(screen.getByRole('dialog')).queryByText('Gestión')).not.toBeInTheDocument()
+    expect(within(await screen.findByRole('dialog')).queryByText('Gestión')).not.toBeInTheDocument()
   })
 
   it('OPERATOR que llega por URL: «No tienes acceso a esta página» + «Ir a productos», sin pedir categorías', async () => {
