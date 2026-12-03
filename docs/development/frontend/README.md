@@ -31,9 +31,10 @@ Responsable: Forja-Front. **Estado:** `cuartico-web/` creado (TT-08) con el logi
 Sin kits de componentes con CSS-in-JS (MUI, etc.: chocan con la CSP, ADR-004). Los estilos salen de los tokens de Lienzo.
 Migración en curso a Tailwind + shadcn/ui (TT-19, ver «Estilos: Tailwind y shadcn/ui» más abajo).
 
-Bundle (gzip, `vite build`, fase 1 de TT-19): entrada (`index-*.js`) ~123 KB (fase 0: ~120 KB; +3 KB por el tema, los
-iconos y el botón), CSS ~11 KB (fase 0: ~9 KB; tokens claro/oscuro). Floating UI va en `LabelTooltip` (~18 KB), que solo se
-descarga en ≥ 768 px; el `Dialog` de Base UI en el trozo de `ConfirmDialog` (~12 KB). Antes de TT-19: JS ~211 KB + CSS ~7 KB.
+Bundle (gzip, `vite build`, fase 2 de TT-19): entrada (`index-*.js`) ~131 KB (fase 1: ~123 KB; +8 KB por el esqueleto
+nuevo y sus iconos), CSS ~12 KB. Floating UI va en `LabelTooltip` (~14 KB), que solo se descarga en ≥ 768 px; la hoja
+«Cuenta» (`Drawer` de Base UI) en `AccountSheet` (~12 KB, se precarga tras pintar); el `Dialog` en el trozo de
+`ConfirmDialog`. Antes de TT-19: JS ~211 KB + CSS ~7 KB.
 Cada pantalla es un trozo aparte que solo se descarga al visitarla.
 
 ## Cómo arrancar
@@ -111,11 +112,14 @@ cuartico-web/
     ├── api/                SIN React: cliente HTTP, errores, tipos de la API, endpoints
     ├── auth/               Sesión (sin React) + hooks y guardas de rutas (con React)
     ├── i18n/               i18next y locales/es.json, en.json
-    ├── components/         Piezas de UI reutilizables (Alert, Icon, ConfirmDialog, toast, OfflineNotice, useMediaQuery…)
-    ├── components/ui/      Componentes de shadcn/ui, adaptados: button, dialog, input, label, field, card, badge, alert, tooltip
+    ├── components/         Piezas de UI reutilizables (Alert, Icon, ConfirmDialog, toast, OfflineNotice, useMediaQuery,
+    │                       useLabelTooltip…)
+    ├── components/ui/      Componentes de shadcn/ui, adaptados: button, dialog, drawer, input, label, field, card, badge,
+    │                       alert, tooltip
     ├── theme/              Tema claro/oscuro: theme.ts (SIN React) y useTheme.ts (hook); el botón es components/ThemeToggle.tsx
     ├── lib/utils.ts        `cn()` para unir clases de Tailwind (lo importan los componentes de shadcn)
-    ├── layout/             Esqueleto del panel: barra lateral, barra inferior, hoja «Cuenta»/«Más», navItems.ts (menú por rol)
+    ├── layout/             Esqueleto del panel: AppLayout (rejilla), Sidebar, TopBar, BottomNav, AccountSheet (hoja
+    │                       «Cuenta»/«Más»), navItems.ts (menú por rol), styles.ts (clases compartidas)
     ├── features/login/     La pantalla de login y su esquema de validación
     ├── features/products/  Catálogo de productos (HU-02, HU-15, HU-16): ver «Productos» y «Variantes» más abajo
     ├── features/categories/ Categorías (HU-15): ver «Categorías» más abajo
@@ -161,6 +165,31 @@ Migración por fases (plan en ADR-004). Estado:
   `destructive`, `link`; tamaños `default`, `sm`, `icon`, `icon-sm`), `Input`, `Label`, `Field` (+ `FieldDescription`,
   `FieldError`), `Card`, `Badge`, `Alert`, `Tooltip`. **Botón sol/luna** (`components/ThemeToggle.tsx`) en la barra superior
   móvil, el pie de la barra lateral y el login. Las pantallas siguen con `global.css`: se migran en las fases 2–5.
+- **Fase 2 (shell) hecha**: el esqueleto del panel en Tailwind, sin CSS de `global.css` (ver «Esqueleto del panel» abajo).
+  Avisos (`OfflineNotice`, `ServerWakingNotice`) sobre el `Alert` de `ui/`; toasts propios (`components/toast.tsx`, sin
+  Sonner) con el aspecto de §7.9; hoja «Cuenta» con el `Drawer` de Base UI (`ui/drawer.tsx`). Los `h1` de Inicio,
+  Productos y Categorías vuelven a verse en móvil (la barra superior ya no lleva el título, lleva la marca).
+
+### Esqueleto del panel (design system §7.13)
+| Ancho | Qué se ve | Archivo |
+|---|---|---|
+| < 768 px | Barra superior teal 56 px `[▣ Cuartico … ☾ (MB)]` (en el formulario de producto: «atrás» + título) y barra inferior `card` 64 px con píldora `brand-subtle` en la pestaña activa | `TopBar.tsx`, `BottomNav.tsx` |
+| 768–1023 px | Barra lateral teal de 64 px: iconos con tooltip; al pie, avatar (abre la hoja «Cuenta»), sol/luna y «Cerrar sesión» | `Sidebar.tsx` |
+| ≥ 1024 px | Barra lateral de 240 px: icono + texto, grupo «Gestión» (ADMIN), indicador ámbar de 3 px en el activo; al pie, avatar · nombre y rol · sol/luna, idioma y «Cerrar sesión» | `Sidebar.tsx` |
+
+- Qué se ve en cada ancho lo decide el CSS (`md:hidden`, `hidden md:flex`, `sr-only lg:not-sr-only`); JavaScript
+  (`useMediaQuery`) solo decide si hay tooltips. Los textos de los enlaces en la barra contraída van con `sr-only`, nunca
+  `hidden`: siguen siendo su nombre accesible.
+- **Tooltips sin envolver el botón** (`components/useLabelTooltip.tsx`): el tooltip es un hermano colocado con `anchor`, así
+  el botón no se vuelve a crear (ni pierde el foco) al llegar el trozo `LabelTooltip` ni al cruzar 768 px. Se abre con el
+  ratón (300 ms) o con el foco, y se cierra al salir, al perder el foco o con Escape.
+- **Foco sobre la barra teal**: `outline-sidebar-ring` (clases en `layout/styles.ts`); en el resto, `outline-ring`.
+- **Skip-link** «Saltar al contenido» como primer enfocable → `<main id="main" tabIndex={-1}>`.
+- **Hoja «Cuenta»/«Más»** (`AccountSheet.tsx`, `Drawer`): controlada por `AppLayout` (`open`/`onOpenChange`), carga diferida
+  y precargada tras pintar. Es modal: lo de detrás queda `aria-hidden` mientras está abierta. En la barra contraída
+  (768–1023 px) también se abre con el avatar: es donde está el idioma a ese ancho (el diseño la reserva a < 768 px).
+- **Toasts**: en móvil, centrados por encima de la barra inferior **y del botón flotante «Nuevo»** (+5.5 rem, no +16 px
+  como dice §7.9, para no taparlo); desde 768 px abajo a la derecha, 352 px. El más nuevo arriba.
 
 | Pieza | Dónde | Notas |
 |---|---|---|
@@ -181,9 +210,12 @@ Migración por fases (plan en ADR-004). Estado:
   antes de pintar. Las `<meta name="theme-color">` (una por `media`) toman el color del tema elegido (`theme.ts`).
 - **Botón**: icono y `aria-label` = modo al que se cambia (luna → «Cambiar a modo oscuro»), sin `aria-pressed`; un
   `role="status"` oculto anuncia «Modo oscuro activado». Tooltip solo en ≥ 768 px, cargado con `lazy()` (`LabelTooltip.tsx`)
-  para no meter Floating UI en la primera carga. Posiciones (fase 1, sobre el layout aún v0.1): barra superior móvil entre el
-  título y el avatar; ≥ 1024 px a la derecha del nombre en el pie de la barra lateral; 768–1023 px bajo el avatar; login en
-  la fila del idioma (la fase 3 lo lleva al pie de la tarjeta). Colores de barra teal (`sidebar-*`): fase 2.
+  para no meter Floating UI en la primera carga, y precargado en cuanto hace falta (`useLabelTooltip`). Posiciones
+  definitivas (fase 2): barra superior móvil entre la marca y el avatar; ≥ 1024 px a la derecha del nombre en el pie de la
+  barra lateral; 768–1023 px bajo el avatar; con colores `sidebar-*` sobre la barra teal. Login: en la fila del idioma (la
+  fase 3 lo lleva al pie de la tarjeta).
+- **`VITE_API_BASE_URL` en `npm run preview`** tiene que ser absoluta (`http://localhost:8080`): con una relativa no se
+  puede calcular el origen para `connect-src` y `vite.config.ts` falla con un mensaje que lo dice.
 
 **Cómo se añade un componente de shadcn/ui** (siempre a propósito y revisando lo que llega):
 1. `cd cuartico-web && npx shadcn@4.23.0 add <componente> --dry-run` para ver qué archivos y dependencias traería;
@@ -249,7 +281,7 @@ Decisiones de implementación:
 - **Caché**: tras guardar se invalida `['products']` (listados, detalle, categorías). Tras activar/desactivar se escribe el detalle con la respuesta y se invalidan solo listados y categorías, para no repintar un formulario abierto.
 - **Versión en la edición**: el formulario edita contra la versión que cargó; activar/desactivar desde el formulario actualiza esa versión con la respuesta (no se pierde lo escrito ni se provoca un 409 propio). Un 409 `resource.version_conflict` ofrece «Recargar producto» (se pierde lo escrito, aceptado en Sprint 1).
 - **Errores de la API en el formulario**: `product.sku_conflict` → campo SKU; `product.price_currency_mismatch` / `product.currency_unsupported` → campo precio; `validation.failed` → cada `errors.<campo>` en su campo; el resto, alerta arriba (con «Reintentar» si es de red o 5xx).
-- **Avisos (toasts)**: `components/toast.tsx`, proveedor en `AppLayout` para que el aviso del formulario siga visible en el listado. Éxito: 5 s, en pausa con ratón o foco; error: no se cierra solo.
+- **Avisos (toasts)**: `components/toast.tsx` (propio, sin Sonner: ADR-004), proveedor en `AppLayout` para que el aviso del formulario siga visible en el listado. Éxito: 5 s, en pausa con ratón o foco; error: no se cierra solo.
 - **Sin conexión**: `OfflineNotice` (eventos `online`/`offline`) en la zona de alertas del layout.
 - **Claves i18n**: las de `copy.md`, con dos ajustes técnicos: el plural es `products.results_one` / `products.results_other` (formato de plurales de i18next) y se añadieron `products.no_price` («—») y `products.sku` («SKU»). Los mensajes de Zod se guardan como `clave|{"max":120}` y se traducen al pintar.
 - **Tests**: `features/products/logic.test.ts` (funciones puras), `ProductsListPage.test.tsx` y `ProductFormPage.test.tsx` (flujos con la API falsa; datos en `test/productFixtures.ts`). Para ver la tabla en un test se simula `matchMedia`.

@@ -1,153 +1,114 @@
-import { Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Outlet } from 'react-router'
+import { cn } from '@/lib/utils'
 import { hasRole } from '../auth/roles'
 import { useCurrentUser } from '../auth/useSession'
-import { BrandMark, Icon } from '../components/Icon'
 import { OfflineNotice } from '../components/OfflineNotice'
 import { ServerWakingNotice } from '../components/ServerWakingNotice'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { ToastProvider } from '../components/toast'
-import { listPathFrom } from '../features/products/navigation'
-import { AccountPanel } from './AccountPanel'
-import { initials } from './initials'
-import { MANAGE_ITEMS, NAV_ITEMS } from './navItems'
-import { AccountSheet } from './AccountSheet'
+import { BottomNav } from './BottomNav'
+import { Sidebar } from './Sidebar'
+import { TopBar } from './TopBar'
 
-/** Pantallas «hijas» con título propio y botón «atrás» en la barra superior del móvil (prototipo products.html). */
-const PRODUCT_FORM_RE = /^\/products\/(new|[^/]+\/edit)\/?$/
-
-function titleKeyFor(pathname: string): string {
-  const form = PRODUCT_FORM_RE.exec(pathname)
-  if (form) return form[1] === 'new' ? 'products.new' : 'products.edit_title'
-  const item = [...NAV_ITEMS, ...MANAGE_ITEMS].find((i) => (i.to === '/' ? pathname === '/' : pathname.startsWith(i.to)))
-  return item?.labelKey ?? 'app.name'
-}
+// La hoja «Cuenta» (Drawer de Base UI, ~10 KB gzip) va en su propio trozo: no hace falta para pintar el panel.
+const loadAccountSheet = () => import('./AccountSheet')
+const AccountSheet = lazy(() => loadAccountSheet().then((m) => ({ default: m.AccountSheet })))
 
 /**
- * Esqueleto del panel (HU-01 CA-24, prototipo products.html):
- * - móvil (< 768 px): barra superior + barra inferior «Inicio · Productos · Cuenta»;
- * - tablet (768–1023 px): barra lateral de iconos;
- * - escritorio (≥ 1024 px): barra lateral con textos y la cuenta al pie.
- * Qué se ve en cada tamaño lo decide el CSS (media queries), no JavaScript.
+ * Esqueleto del panel (HU-01 CA-24; design system v0.2 §7.13, propuesta B):
+ * - móvil (< 768 px): barra superior teal + barra inferior «Inicio · Productos · Más/Cuenta»;
+ * - tablet (768–1023 px): barra lateral teal de iconos (64 px);
+ * - escritorio (≥ 1024 px): barra lateral teal con textos (240 px) y la cuenta al pie.
+ *
+ * Es una rejilla CSS de dos columnas desde 768 px: `[barra lateral | contenido]`. Qué se ve en cada tamaño lo
+ * decide el CSS (`md:hidden`, `hidden md:flex`), no JavaScript: así no hay saltos al cargar.
  * `<Outlet />` es el hueco donde el router pinta la página actual (como un `th:replace` de Thymeleaf).
  */
 export function AppLayout() {
   const { t } = useTranslation()
   const user = useCurrentUser()
-  const { pathname, state } = useLocation()
-  const onProductForm = PRODUCT_FORM_RE.test(pathname)
   const [accountOpen, setAccountOpen] = useState(false)
-  const isAdmin = hasRole(user, 'ADMIN')
-  const sidebarItems = isAdmin ? [...NAV_ITEMS, ...MANAGE_ITEMS] : NAV_ITEMS
-  const onManagePage = MANAGE_ITEMS.some((i) => pathname.startsWith(i.to))
+  // La hoja se monta la primera vez que se abre y ya se queda (para poder animar el cierre).
+  const [accountUsed, setAccountUsed] = useState(false)
+
+  // Efecto = "después de pintar": con el panel ya en pantalla, se descarga la hoja en segundo plano.
+  useEffect(() => {
+    void loadAccountSheet()
+  }, [])
 
   if (!user) return null // RequireAuth ya lo garantiza; esto solo satisface a TypeScript
-  const avatarLabel = t('nav.account', { name: user.fullName })
+  const openAccount = () => {
+    setAccountUsed(true)
+    setAccountOpen(true)
+  }
 
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#main">
+    <div
+      className={cn(
+        'min-h-dvh bg-background text-foreground',
+        'md:grid md:grid-cols-[var(--layout-sidebar-collapsed)_minmax(0,1fr)]',
+        'lg:grid-cols-[var(--layout-sidebar-width)_minmax(0,1fr)]',
+      )}
+    >
+      {/* Primer elemento enfocable: con el teclado, un Tab y Enter saltan toda la navegación (WCAG 2.4.1). */}
+      <a
+        href="#main"
+        className={cn(
+          'fixed start-2 top-2 z-(--z-toast) -translate-y-[calc(100%+1rem)] focus:translate-y-0',
+          'rounded-md bg-card px-4 py-2 text-foreground shadow-md',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        )}
+      >
         {t('common.skip_to_content')}
       </a>
 
-      <aside className="sidebar">
-        <NavLink to="/" className="brand" aria-label={t('app.name')}>
-          <BrandMark />
-          <span className="label">{t('app.name')}</span>
-        </NavLink>
-        <nav aria-label={t('nav.main')}>
-          <ul className="nav">
-            {sidebarItems.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.to === '/'}>
-                  <Icon name={item.icon} />
-                  <span className="label">{t(item.labelKey)}</span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="sidebar-footer">
-          {/* ≥ 1024 px: panel completo, con el botón de tema a la derecha del nombre (design system §7.12) */}
-          <div className="account-full">
-            <AccountPanel user={user} nameAside={<ThemeToggle />} />
-          </div>
-          {/* 768–1023 px (barra de iconos): avatar y, debajo, el botón de tema */}
-          <button
-            type="button"
-            className="avatar-btn avatar-btn--sidebar"
-            aria-haspopup="dialog"
-            aria-label={avatarLabel}
-            onClick={() => setAccountOpen(true)}
-          >
-            {initials(user.fullName)}
-          </button>
-          <div className="flex justify-center lg:hidden">
-            <ThemeToggle />
-          </div>
-        </div>
-      </aside>
+      <Sidebar user={user} onOpenAccount={openAccount} />
 
-      <header className="topbar">
-        {onProductForm && (
-          <Link className="c-btn c-btn--ghost c-btn--icon back" to={listPathFrom(state)} aria-label={t('products.back_to_list')}>
-            <Icon name="left" />
-          </Link>
-        )}
-        <p className="topbar-title" aria-hidden="true">
-          {t(titleKeyFor(pathname))}
-        </p>
-        <ThemeToggle />
-        <button
-          type="button"
-          className="avatar-btn"
-          aria-haspopup="dialog"
-          aria-label={avatarLabel}
-          onClick={() => setAccountOpen(true)}
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <TopBar user={user} onOpenAccount={openAccount} />
+
+        {/* tabIndex -1: enfocable por código (skip-link, foco tras borrar…) pero fuera del orden del Tab. */}
+        <main
+          id="main"
+          tabIndex={-1}
+          className={cn(
+            'grid w-full max-w-(--layout-content-max) flex-1 content-start gap-4 p-4 outline-none md:p-8',
+            // En móvil, hueco para la barra inferior fija (64 px) y el botón flotante de «Nuevo».
+            'pb-[calc(var(--layout-bottomnav-height)+2rem+env(safe-area-inset-bottom))] md:pb-8',
+          )}
         >
-          {initials(user.fullName)}
-        </button>
-      </header>
+          {/* Avisos persistentes arriba del contenido (§7.14); `empty:hidden` quita el hueco si no hay ninguno. */}
+          <div className="grid gap-3 empty:hidden">
+            <OfflineNotice />
+            <ServerWakingNotice />
+          </div>
+          <ToastProvider>
+            <Suspense fallback={<PageSpinner label={t('common.loading')} />}>
+              <Outlet />
+            </Suspense>
+          </ToastProvider>
+        </main>
 
-      <main id="main" className="app-main" tabIndex={-1}>
-        <div className="alerts">
-          <OfflineNotice />
-          <ServerWakingNotice />
-        </div>
-        <ToastProvider>
-          <Suspense fallback={<div className="spinner" role="status" aria-label={t('common.loading')} />}>
-            <Outlet />
-          </Suspense>
-        </ToastProvider>
-      </main>
+        <BottomNav isAdmin={hasRole(user, 'ADMIN')} onOpenAccount={openAccount} />
+      </div>
 
-      <nav className="bottomnav" aria-label={t('nav.main')}>
-        <ul>
-          {NAV_ITEMS.map((item) => (
-            <li key={item.to}>
-              <NavLink to={item.to} end={item.to === '/'}>
-                <Icon name={item.icon} />
-                <span>{t(item.labelKey)}</span>
-              </NavLink>
-            </li>
-          ))}
-          <li>
-            {/* ADMIN: «Más» (la hoja lleva «Categorías»); OPERATOR: «Cuenta», porque solo verá su cuenta (D-4) */}
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              aria-current={isAdmin && onManagePage ? 'page' : undefined}
-              onClick={() => setAccountOpen(true)}
-            >
-              <Icon name={isAdmin ? 'menu' : 'user'} />
-              <span>{t(isAdmin ? 'nav.more' : 'nav.account_short')}</span>
-            </button>
-          </li>
-        </ul>
-      </nav>
-
-      <AccountSheet user={user} open={accountOpen} onClose={() => setAccountOpen(false)} />
+      {accountUsed && (
+        <Suspense fallback={null}>
+          <AccountSheet user={user} open={accountOpen} onOpenChange={setAccountOpen} />
+        </Suspense>
+      )}
     </div>
+  )
+}
+
+/** Mientras se descarga el código de la página (carga diferida de rutas). */
+function PageSpinner({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      aria-label={label}
+      className="mx-auto my-8 size-8 animate-spin rounded-full border-3 border-solid border-primary border-r-transparent motion-reduce:[animation-duration:2.4s]"
+    />
   )
 }

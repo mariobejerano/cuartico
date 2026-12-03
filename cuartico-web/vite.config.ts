@@ -21,8 +21,23 @@ function stagingHeaders(apiBaseUrl?: string): Record<string, string> {
   const pattern = /name:\s*([\w-]+)[^\n]*\n\s*value:\s*(?:"([^"]*)"|(\S+))/g
   for (const [, name, quoted, plain] of readFileSync(file, 'utf8').matchAll(pattern)) headers[name] = quoted ?? plain
   const csp = headers['Content-Security-Policy']
-  if (csp && apiBaseUrl) headers['Content-Security-Policy'] = withConnectOrigin(csp, new URL(apiBaseUrl).origin)
+  if (csp && apiBaseUrl) headers['Content-Security-Policy'] = withConnectOrigin(csp, apiOrigin(apiBaseUrl))
   return headers
+}
+
+/**
+ * Origen (`esquema://host:puerto`) de la URL de la API. `new URL('/api')` lanza un TypeError críptico («Invalid URL»):
+ * lo traducimos a un mensaje que dice qué variable está mal y qué valor se espera.
+ */
+function apiOrigin(apiBaseUrl: string): string {
+  try {
+    return new URL(apiBaseUrl).origin
+  } catch {
+    throw new Error(
+      `VITE_API_BASE_URL must be an absolute URL to run "vite preview" with the staging CSP ` +
+        `(e.g. http://localhost:8080), got "${apiBaseUrl}"`,
+    )
+  }
 }
 
 /** `connect-src 'self' https://api-de-staging` → `connect-src 'self' <origin>` (las palabras entre comillas se conservan). */
@@ -58,6 +73,9 @@ export default defineConfig(({ command, mode, isPreview }) => {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
       css: false,
+      // Los findBy… esperan hasta 5 s (test/setup.ts): con el límite por test también en 5 s, un flujo largo (alta con
+      // variantes) en una máquina cargada se cortaba antes de que fallara la aserción de verdad. No ralentiza nada.
+      testTimeout: 15_000,
       restoreMocks: true,
       env: { VITE_API_BASE_URL: 'http://api.test' },
     },

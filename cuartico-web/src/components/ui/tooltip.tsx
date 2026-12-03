@@ -25,12 +25,15 @@ function TooltipContent({
   className,
   side = 'top',
   sideOffset = 6,
+  anchor,
   children,
   ...props
-}: WithClassName<TooltipPrimitive.Popup.Props> & Pick<TooltipPrimitive.Positioner.Props, 'side' | 'sideOffset'>) {
+}: WithClassName<TooltipPrimitive.Popup.Props> &
+  // `anchor`: el elemento junto al que se coloca cuando no hay TooltipTrigger (lo usa `useLabelTooltip`).
+  Pick<TooltipPrimitive.Positioner.Props, 'side' | 'sideOffset' | 'anchor'>) {
   return (
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} className="z-(--z-toast)">
+      <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} anchor={anchor} className="z-(--z-toast)">
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(

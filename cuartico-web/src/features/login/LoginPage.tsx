@@ -91,7 +91,7 @@ export function LoginPage() {
           </div>
 
           <form className="login-form" onSubmit={submit} noValidate>
-            <div className="alerts">
+            <div className="grid gap-3 empty:hidden">
               {showEnded && <Alert variant="warning">{t('session.ended')}</Alert>}
               {login.isPending && <ServerWakingNotice />}
               {error && <ErrorAlert message={error} onRetry={() => void submit()} />}

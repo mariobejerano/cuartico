@@ -35,6 +35,7 @@ Se amplía con cada historia. Orden recomendado de lectura: de arriba abajo.
 | 28 | [«Deshacer» en vez de «¿Seguro?»](#28-deshacer-en-vez-de-seguro) | 2 (HU-16) |
 | 29 | [Tailwind CSS, cascade layers y shadcn/ui](#29-tailwind-css-cascade-layers-y-shadcnui) | 3 (TT-19) |
 | 30 | [Tokens de diseño, tema claro/oscuro y el botón sol/luna](#30-tokens-de-diseño-tema-clarooscuro-y-el-botón-solluna-tt-19-fase-1) | 3 (TT-19) |
+| 31 | [El esqueleto del panel: layout responsive, identidad de elementos y hojas](#31-el-esqueleto-del-panel-layout-responsive-identidad-de-elementos-y-hojas-tt-19-fase-2) | 3 (TT-19) |
 
 ---
 
@@ -112,7 +113,7 @@ dependencias dice "vuelve a ejecutarte si cambia alguno de estos valores".
 **Ojo.** En desarrollo React (modo `StrictMode`) monta, desmonta y vuelve a montar a propósito, para destapar efectos sin
 limpieza. Por eso la sesión arranca con `bootstrapOnce()`.
 
-**En el código.** `AuthProvider.tsx` (arranque de la sesión), `AccountSheet.tsx` (abrir/cerrar el `<dialog>`),
+**En el código.** `AuthProvider.tsx` (arranque de la sesión), `AppLayout.tsx` (precarga de la hoja «Cuenta» tras pintar),
 `useDocumentTitle.ts` (título de la pestaña).
 
 ## 6. Hooks personalizados y almacenes fuera de React
@@ -725,7 +726,8 @@ Todo lo de `public/` se copia tal cual al build.
   lleva `aria-pressed`: un botón conmutador no debería cambiar de nombre.
 - Tras pulsar, un `<span role="status" class="sr-only">` dice «Modo oscuro activado»: los lectores de pantalla anuncian los
   cambios de una región `status` sin mover el foco.
-- El tooltip (solo ≥ 768 px) se carga con `lazy()`: trae Floating UI (~18 KB gzip) y en el móvil no se usa.
+- El tooltip (solo ≥ 768 px) se carga con `lazy()`: trae Floating UI (~14 KB gzip) y en el móvil no se usa. En la fase 2
+  dejó de envolver al botón (ver tema 31.2).
 
 ### Qué aprendiste hoy (TT-19, fase 1)
 1. Las **variables CSS** son la configuración de los estilos; `@theme` las convierte en clases de Tailwind.
@@ -737,6 +739,77 @@ Todo lo de `public/` se copia tal cual al build.
 **Mini-ejercicio (opcional):** con `npm run dev`, abre las herramientas del navegador → pestaña «Application» →
 Local Storage, pulsa el botón sol/luna y mira aparecer `cuartico.theme`. Borra la clave y recarga: vuelve a seguir al
 modo del sistema. Después, en «Rendering», emula `prefers-color-scheme: dark` sin recargar y mira cambiar la app.
+
+---
+
+## 31. El esqueleto del panel: layout responsive, identidad de elementos y hojas (TT-19, fase 2)
+
+### 31.1 Un layout, tres tamaños, cero JavaScript
+El "marco" del panel (`layout/AppLayout.tsx`) es una **rejilla CSS** de dos columnas: `[barra lateral | contenido]`.
+Con Tailwind, el prefijo de una clase dice **desde qué ancho** se aplica (se piensa primero en el móvil):
+```tsx
+<aside className="hidden md:flex">          {/* oculta en móvil; desde 768 px (md) se ve */}
+<header className="md:hidden">              {/* barra superior: solo en móvil */}
+<span className="sr-only lg:not-sr-only">   {/* texto del enlace: oculto a la vista hasta 1024 px (lg) */}
+```
+**Analogía.** Como los perfiles de Spring: el mismo código con otra configuración según el entorno (aquí, el ancho).
+**Por qué CSS y no un `if` en JavaScript**: el CSS se aplica antes de pintar; un `if (anchoPantalla > 768)` en React
+haría que la página "salte" al cargar. Solo usamos JavaScript (`useMediaQuery`) para decidir si **hacen falta tooltips**.
+**Ojo con `hidden`**: un texto con `display: none` desaparece también para el lector de pantalla. Por eso, en la barra
+contraída el nombre del enlace va con `sr-only` (invisible, pero se lee), no con `hidden`.
+
+### 31.2 La identidad de un elemento: por qué el botón perdía el foco
+React compara el árbol nuevo con el anterior **por posición y tipo**. Si antes había `<Button>` y ahora
+`<Tooltip><Button/></Tooltip>`, para React es otro elemento: **destruye** el botón y crea uno nuevo. El navegador no
+puede dejar el foco en un elemento que ya no existe, así que quien navegaba con el teclado lo perdía (hallazgo de Lupa).
+```tsx
+// Antes: dos árboles distintos según el ancho → el botón se recreaba
+{desktop ? <Tooltip><Button/></Tooltip> : <Button/>}
+// Ahora: el botón es SIEMPRE el mismo; el tooltip es un hermano que se coloca junto a él
+<Button {...triggerProps} />
+{tooltip}
+```
+**Analogía Java.** Es la diferencia entre modificar un objeto y sustituirlo por otro con `new`: quien guardaba una
+referencia al viejo (aquí, el foco) se queda apuntando a nada.
+**En el código.** `components/useLabelTooltip.tsx`: un hook (un "servicio") que devuelve `triggerProps` (ref y
+manejadores de ratón, foco y Escape) y el `tooltip` ya listo. Lo usan el botón sol/luna, los iconos de la barra contraída
+y «Cerrar sesión». El test `ThemeToggle.test.tsx` comprueba que es **el mismo nodo** (`toBe(button)`) y que sigue enfocado.
+
+### 31.3 Refs: un "puntero" al elemento del DOM
+`useRef()` crea una caja que guarda algo entre pintadas **sin volver a pintar** al cambiar. Pasada como `ref={...}` a un
+elemento, React mete ahí el elemento real del DOM. El tooltip la usa como `anchor` para saber dónde colocarse.
+**Analogía.** Un campo de instancia que no forma parte del estado observable (no dispara la vista al cambiar).
+
+### 31.4 Componente controlado: la hoja «Cuenta»
+`AccountSheet` no decide si está abierta: recibe `open` y avisa con `onOpenChange(false)` cuando el usuario la cierra
+(botón, Escape, tocar el fondo o deslizar hacia abajo). El estado vive arriba, en `AppLayout`.
+**Analogía.** Un componente sin estado que recibe un DTO: el que manda es el controller.
+Es un `Drawer` de **Base UI**: nos da gratis el foco atrapado, Escape, el gesto de arrastre y **devolver el foco** al botón
+que la abrió. Al ser modal, todo lo de detrás queda oculto a los lectores de pantalla (`aria-hidden`) mientras está abierta:
+por eso el test cierra la hoja antes de buscar el saludo traducido.
+
+### 31.5 Carga diferida de un componente (no solo de páginas)
+La hoja va en su propio trozo de JavaScript (`lazy(() => import('./AccountSheet'))`): no hace falta para pintar el panel.
+Se **precarga** en un `useEffect` (después de pintar) y se monta la primera vez que se abre. Resultado: la entrada pesa
+~131 KB gzip en vez de ~136 KB, y al pulsar «Más» la hoja ya está descargada.
+
+### 31.6 El skip-link y `#main`
+El primer elemento enfocable es «Saltar al contenido» (`<a href="#main">`): con Tab + Intro, quien usa teclado se salta toda
+la navegación (WCAG 2.4.1). `<main id="main" tabIndex={-1}>`: el `-1` lo hace enfocable **por código** (el skip-link, el
+foco tras borrar algo) sin meterlo en el orden del Tab.
+
+### Qué aprendiste hoy (TT-19, fase 2)
+1. **Responsive con clases**: `md:` y `lg:` aplican desde 768 y 1024 px; lo que se ve en cada ancho lo decide el CSS.
+2. React reutiliza un elemento solo si **está en la misma posición con el mismo tipo**; si envuelves algo de forma
+   condicional, lo destruyes y pierde el foco.
+3. `useRef` guarda una referencia al elemento del DOM sin provocar repintados.
+4. Componente **controlado**: el estado arriba, el hijo recibe `open` y avisa con un callback.
+5. `lazy()` + precarga en un efecto: menos JavaScript en la primera carga sin esperar al abrir.
+
+**Mini-ejercicio (opcional):** con `npm run dev`, abre las herramientas del navegador y estrecha la ventana poco a poco:
+mira cuándo aparece la barra superior (< 768 px) y cuándo la barra lateral muestra los textos (≥ 1024 px). Después, a unos
+900 px, navega con Tab por la barra lateral: cada icono enseña su nombre en un tooltip. Por último, recarga, pulsa Tab una
+vez y fíjate en «Saltar al contenido».
 
 ---
 
