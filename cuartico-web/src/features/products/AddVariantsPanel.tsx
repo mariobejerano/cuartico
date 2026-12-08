@@ -7,6 +7,7 @@ import { FieldError } from '@/components/ui/field'
 import { isApiError } from '../../api/errors'
 import type { ProductResponse } from '../../api/types'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { keepFocusOnPress } from '../../components/keepFocus'
 import { SubmitButton } from '../../components/SubmitButton'
 import { useFocusAfterRender } from '../../components/useFocusAfterRender'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
@@ -133,7 +134,7 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
       {rootError && <FieldError className="m-0">{rootError}</FieldError>}
       <div className="grid gap-3 empty:hidden">{submitError && <ErrorAlert message={submitError} onRetry={() => void save()} />}</div>
       <FormActions>
-        <Button variant="outline" onClick={onCancel}>
+        <Button variant="outline" {...keepFocusOnPress} onClick={onCancel}>
           {t('common.cancel')}
         </Button>
         <SubmitButton busy={busy} disabled={count === 0}>

@@ -241,6 +241,73 @@ describe('Página «Categorías» (HU-15 CA-25)', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
+  it('diálogo: pulsar fuera NO lo cierra (se perdería lo escrito); Escape sí, y el foco vuelve al botón', async () => {
+    desktop()
+    loggedInWithProducts()
+    renderApp('/categories')
+    const u = userEvent.setup()
+    await screen.findByRole('list', { name: 'Categorías' })
+    const newButton = screen.getByRole('button', { name: 'Nueva categoría' })
+    await u.click(newButton)
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva categoría' })
+    await u.type(within(dialog).getByLabelText(/^Nombre en español/), 'Juguetes')
+
+    await u.click(document.querySelector('[data-slot="dialog-overlay"]') as HTMLElement)
+    expect(screen.getByRole('dialog', { name: 'Nueva categoría' })).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/^Nombre en español/)).toHaveValue('Juguetes')
+
+    await u.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(newButton).toHaveFocus())
+  })
+
+  it('móvil: Intro en el «⋯» lleva el foco a la hoja; Escape la cierra y el foco vuelve al «⋯»', async () => {
+    loggedInWithProducts()
+    renderApp('/categories')
+    const u = userEvent.setup()
+    const dots = await screen.findByRole('button', { name: 'Acciones de «Granos»' })
+    dots.focus()
+    await u.keyboard('{Enter}')
+    const sheet = await screen.findByRole('dialog', { name: 'Granos' })
+    await waitFor(() => expect(within(sheet).getByRole('button', { name: 'Añadir subcategoría' })).toHaveFocus())
+
+    await u.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(dots).toHaveFocus())
+  })
+
+  it('móvil: cerrar la hoja con «Cerrar» (puntero) devuelve el foco al «⋯»', async () => {
+    loggedInWithProducts()
+    renderApp('/categories')
+    const u = userEvent.setup()
+    const dots = await screen.findByRole('button', { name: 'Acciones de «Granos»' })
+    await u.click(dots)
+    const sheet = await screen.findByRole('dialog', { name: 'Granos' })
+    await u.click(within(sheet).getByRole('button', { name: 'Cerrar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(dots).toHaveFocus())
+  })
+
+  it('activar desde la fila: el foco sigue en el mismo botón, que ahora dice «Desactivar»', async () => {
+    desktop()
+    const confituras = CATEGORIES.find((c) => c.name === 'Confituras')!
+    const activated = { ...confituras, active: true, version: confituras.version + 1 }
+    let done = false // tras activar, la lista que se vuelve a pedir ya la trae activa
+    const api = loggedInWithProducts()
+      .on(LIST, () => json(200, done ? CATEGORIES.map((c) => (c.id === confituras.id ? activated : c)) : CATEGORIES))
+      .on(`POST /api/v1/categories/${confituras.id}/activate`, () => {
+        done = true
+        return json(200, activated)
+      })
+    renderApp('/categories')
+    const u = userEvent.setup()
+    await u.click(await screen.findByLabelText(/^Mostrar inactivas/))
+    const activate = within(rowOf('Confituras')).getByRole('button', { name: 'Activar Confituras' })
+    await u.click(activate)
+    await waitFor(() => expect(api.calls(`POST /api/v1/categories/${confituras.id}/activate`)).toHaveLength(1))
+    await waitFor(() => expect(within(rowOf('Confituras')).getByRole('button', { name: 'Desactivar Confituras' })).toHaveFocus())
+  })
+
   it('error de red al cargar: «No pudimos conectar» con «Reintentar»', async () => {
     loggedInWithProducts().on(LIST, networkError, () => json(200, CATEGORIES))
     renderApp('/categories')

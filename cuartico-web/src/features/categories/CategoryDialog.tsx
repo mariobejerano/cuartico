@@ -15,6 +15,7 @@ import { categoriesApi } from '../../api/categories'
 import { isApiError } from '../../api/errors'
 import { PRODUCT_TYPES, type CategoryResponse } from '../../api/types'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { keepFocusOnPress } from '../../components/keepFocus'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { FieldErrorText, msg, useFieldErrorText } from '../../components/fieldMessage'
 import { ServerWakingNotice } from '../../components/ServerWakingNotice'
@@ -312,7 +313,7 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={busy}>
+            <Button variant="outline" {...keepFocusOnPress} onClick={() => setOpen(false)} disabled={busy}>
               {t('common.cancel')}
             </Button>
             <SubmitButton busy={busy}>

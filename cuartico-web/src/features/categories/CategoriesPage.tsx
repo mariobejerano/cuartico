@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -42,6 +42,8 @@ export default function CategoriesPage() {
   // Hoja de acciones (móvil): abierta o no, y de qué categoría. El id se conserva al cerrar para que la hoja siga
   // teniendo contenido mientras se desliza hacia abajo.
   const [sheet, setSheet] = useState<{ id: number; open: boolean } | null>(null)
+  /** El «⋯» que abrió la hoja: la hoja le devuelve el foco al cerrarse. Es un ref: cambiarlo no repinta nada. */
+  const sheetTrigger = useRef<HTMLElement | null>(null)
   const [highlightId, setHighlightId] = useState<number | null>(null)
   const { toggle, dialogs } = useCategoryToggle(index)
   const checkId = useId()
@@ -135,7 +137,10 @@ export default function CategoriesPage() {
                   desktop={isDesktop}
                   highlightId={highlightId}
                   onAction={runAction}
-                  onOpenSheet={(c) => setSheet({ id: c.id, open: true })}
+                  onOpenSheet={(c, trigger) => {
+                    sheetTrigger.current = trigger
+                    setSheet({ id: c.id, open: true })
+                  }}
                 />
               </li>
             ))}
@@ -164,6 +169,7 @@ export default function CategoriesPage() {
           lang={lang}
           onAction={runAction}
           onOpenChange={(open) => setSheet((s) => (s ? { ...s, open } : s))}
+          returnFocus={sheetTrigger}
         />
       )}
       {form && (

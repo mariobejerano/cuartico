@@ -1,5 +1,5 @@
 import { Pencil, Plus, Power, X, type LucideIcon } from 'lucide-react'
-import { useRef } from 'react'
+import { useRef, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
@@ -22,6 +22,8 @@ interface ActionsSheetProps {
   lang: string
   onAction: (action: CategoryAction, category: CategoryResponse) => void
   onOpenChange: (open: boolean) => void
+  /** El «⋯» que abrió la hoja: recibe el foco al cerrarla (también si se cerró con el ratón). */
+  returnFocus: RefObject<HTMLElement | null>
 }
 
 /**
@@ -30,8 +32,9 @@ interface ActionsSheetProps {
  * Desde la fase 5 de TT-19 es el `Drawer` de Base UI (§7.11), como la hoja «Cuenta»: sale de abajo, se cierra con
  * «Cerrar», Escape, tocando el fondo o deslizando, y devuelve el foco al «⋯». Componente CONTROLADO (`open`).
  */
-export function ActionsSheet({ category: c, open, lang, onAction, onOpenChange }: ActionsSheetProps) {
+export function ActionsSheet({ category: c, open, lang, onAction, onOpenChange, returnFocus }: ActionsSheetProps) {
   const { t } = useTranslation()
+  const firstAction = useRef<HTMLButtonElement>(null)
   /** Acción elegida: se ejecuta cuando la hoja TERMINA de cerrarse, para que el siguiente diálogo no se abra encima. */
   const chosen = useRef<CategoryAction | null>(null)
 
@@ -47,7 +50,18 @@ export function ActionsSheet({ category: c, open, lang, onAction, onOpenChange }
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} onOpenChangeComplete={afterChange}>
-      <DrawerContent>
+      {/*
+        Foco explícito (Vera, PR #25): la hoja no tiene `DrawerTrigger` (la abre la página), y sin decírselo Base UI
+        dejaba el foco en el «⋯» al abrirla con Intro, o en <body> al cerrarla con «Cerrar» por puntero.
+        Al abrir: la primera acción. Al cerrar: el «⋯» que la abrió (o #main si ya no existe).
+      */}
+      <DrawerContent
+        initialFocus={firstAction}
+        finalFocus={() => {
+          const target = returnFocus.current
+          return target?.isConnected ? target : (document.getElementById('main') ?? true)
+        }}
+      >
         {c && (
           <>
             <DrawerHeader>
@@ -67,11 +81,11 @@ export function ActionsSheet({ category: c, open, lang, onAction, onOpenChange }
             </DrawerHeader>
             <DrawerBody>
               <ul className="m-0 grid list-none gap-0.5 p-0">
-                {nodeActions(c).map((action) => {
+                {nodeActions(c).map((action, i) => {
                   const Icon = ACTION_ICON[action]
                   return (
                     <li key={action}>
-                      <button type="button" className={row} onClick={() => choose(action)}>
+                      <button ref={i === 0 ? firstAction : undefined} type="button" className={row} onClick={() => choose(action)}>
                         <Icon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
                         <span>{t(ACTION_LABEL[action])}</span>
                       </button>

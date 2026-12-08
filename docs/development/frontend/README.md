@@ -148,6 +148,9 @@ componentes solo pintan y llaman. En React Native se cambiará el almacenamiento
   `tokens.css` §6). Casi nunca hace falta `dark:`: los tokens cambian solos.
 - **Botón de enviar**: `components/SubmitButton.tsx` (`type="submit"`, spinner y `aria-busy` con `busy`). No mueve el foco
   en el `mousedown`, así la validación al salir del campo no desplaza el botón a mitad de clic (ver aprendizaje §34.3).
+  Los «Cancelar» de los formularios usan la misma regla con `{...keepFocusOnPress}` (`components/keepFocus.ts`).
+- **Hojas y diálogos abiertos desde el código** (sin `…Trigger` de Base UI): dar siempre `initialFocus` y `finalFocus`
+  (el botón que lo abrió, guardado en un ref). Sin eso el foco puede quedarse detrás o caer en `<body>` (PR #25).
   `src/styles/tokens.css` es una **copia** de `docs/design/tokens.css`: si Lienzo lo cambia, se vuelve a copiar.
 - **`localStorage`**: cada acceso en `try/catch` (navegación privada o bloqueado) y con un plan B en memoria.
 - **Imports**: `@/` es `src/` (alias en `vite.config.ts` y `tsconfig.app.json`); lo usan los componentes de shadcn/ui.
@@ -186,7 +189,7 @@ Migración por fases (plan en ADR-004). Estado:
   `.desktop-only`, `.num`, `.spinner--lg`…), comprobando antes cada clase con grep, también las construidas con plantilla
   (`` `c-alert--${…}` ``). Se conservaron, porque los usaban categorías e Inicio, `.sk`, `.sk-card`, `.sk--40/65/85`,
   `.skeleton`, `.c-badge` y `.c-badge--neutral`, `.c-alert--danger`, `.c-empty`, `.spinner` y los botones y campos `c-*`.
-- **Fase 5 (categorías e Inicio) en curso** (`feature/tt-19-phase-5`): árbol, `CategoryDialog`, hoja de acciones e
+- **Fase 5 (categorías e Inicio) en revisión** (PR #25, `feature/tt-19-phase-5`): árbol, `CategoryDialog`, hoja de acciones e
   Inicio en Tailwind (ver «Categorías en Tailwind» abajo). Borrado de `global.css` **todo** el CSS v0.1 con clases (los
   restos de la fase 4 de arriba, `.c-btn*`, `.c-field`, `.c-label`, `.c-input`, `.c-select`, `.c-tag`, `.c-help`, `.c-warn`,
   `.c-check`, `.c-modal*`, `.btn-bar`, `.fab`, `.page-head`, `.list-region`, `.fields`, `.intro`, `.tree*`, `.root-card`,
@@ -199,14 +202,16 @@ Migración por fases (plan en ADR-004). Estado:
 | Pieza | Archivo | Qué lleva |
 |---|---|---|
 | Página | `features/categories/CategoriesPage.tsx` | `h1` + «Nueva categoría» (`Button`; botón flotante en móvil, como productos); casilla nativa «Mostrar inactivas (n)» con `accent-primary` y 44 px de alto; skeleton de 3 `Card`; `LoadError`; cada raíz es una tarjeta (`li` con `rounded-xl border bg-card shadow-sm overflow-hidden`) |
-| Nodo | `CategoryNode.tsx` | Fila `data-slot="category-row"` (la usan los tests); la raíz es la cabecera de su tarjeta (`bg-background`, título 17 px 700), el resto `h3` 16 px 600 con `hover:bg-muted/50`; badge `brand` «Tipo: …» (sin punto) y `neutral` «Inactiva» (con punto, §7.6); acciones `ghost` `sm` en la fila (≥ 768 px) o «⋯» `outline` de 44 px (móvil); cada nivel, `<ul>` con `ms-5 md:ms-8 border-s-2`; fila nueva `bg-brand-subtle` que se apaga con `transition-colors` (sin `@keyframes`) |
+| Nodo | `CategoryNode.tsx` | Fila `data-slot="category-row"` (la usan los tests); la raíz es la cabecera de su tarjeta (`bg-background`, título 17 px 700), el resto `h3` 16 px 600 con `hover:bg-muted/50`; badge `brand` «Tipo: …» (sin punto) y `neutral` «Inactiva» (con punto, §7.6); acciones `ghost` `sm` en la fila (≥ 768 px) o «⋯» `outline` de 44 px (móvil); cada nivel, `<ul>` con `ms-5 md:ms-8 border-s-2`; fila nueva: capa `before:` `brand-subtle` detrás del texto (`isolate` + `-z-10`) que se apaga en 1 s con `transition-opacity` (sin `@keyframes`, sin ralentizar el hover); «Desactivar»/«Activar» comparten `key` para que el foco siga en el botón al cambiar |
 | Diálogo | `CategoryDialog.tsx` | `Dialog` de Base UI (`role="dialog"`: pide datos), `initialFocus` (superior o nombre) y `finalFocus` (botón que lo abrió, o `#main`); `disablePointerDismissal`; Escape no cierra mientras guarda; `Field`/`Label`/`NativeSelect`/`Input`/`FieldDescription`, `OptionalHint`; tipo heredado con candado (`Lock`) en una caja `bg-background`; aviso de tildes en `text-warning-fg`; conflicto de versión con `ui/alert`; `SubmitButton` |
-| Hoja de acciones | `ActionsSheet.tsx` | `Drawer` (§7.11) como la hoja «Cuenta»: título + ruta, cerrar `ghost` de 44 px, filas de 48 px con icono lucide |
+| Hoja de acciones | `ActionsSheet.tsx` | `Drawer` (§7.11) como la hoja «Cuenta»: título + ruta, cerrar `ghost` de 44 px, filas de 48 px con icono lucide; `initialFocus` en la primera acción y `finalFocus` en el «⋯» que la abrió (`returnFocus`, un ref que rellena la página) |
 | Inicio | `pages/HomePage.tsx` | `EmptyState` (icono `House`, saludo, frase y «Ir a productos» `outline`) |
 
 - `EmptyState` ya no pinta el título si viene vacío.
 - **Tests**: mismos criterios de HU-15; la fila se busca por `data-slot="category-row"` (antes `.node-row`). Nuevos: foco de
-  vuelta al botón de la fila tras «Cancelar» y cerrar la hoja sin ejecutar acciones.
+  vuelta al botón de la fila tras «Cancelar» y cerrar la hoja sin ejecutar acciones; PR #25: pulsar fuera no cierra el
+  diálogo y Escape sí (foco de vuelta), Intro en el «⋯» lleva el foco a la hoja y Escape lo devuelve, «Cerrar» por
+  puntero lo devuelve, y el foco sigue en el botón tras «Activar».
 
 ### Productos y variantes en Tailwind (fase 4, propuesta B)
 | Pieza | Archivo | Qué lleva |

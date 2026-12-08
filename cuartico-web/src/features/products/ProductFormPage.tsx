@@ -22,6 +22,7 @@ import { useCurrentUser } from '../../auth/useSession'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { keepFocusOnPress } from '../../components/keepFocus'
 import { SubmitButton } from '../../components/SubmitButton'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { FieldErrorText, listError, msg, useFieldErrorText } from '../../components/fieldMessage'
@@ -693,7 +694,7 @@ function ProductForm({ product, listPath }: ProductFormProps) {
         )}
 
         <FormActions>
-          <Link className={buttonVariants({ variant: 'outline' })} to={listPath}>
+          <Link className={buttonVariants({ variant: 'outline' })} {...keepFocusOnPress} to={listPath}>
             {t('common.cancel')}
           </Link>
           <SubmitButton busy={busy}>{t(busy ? 'common.saving' : 'products.save')}</SubmitButton>

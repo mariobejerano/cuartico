@@ -14,6 +14,7 @@ import { isApiError } from '../../api/errors'
 import { productsApi } from '../../api/products'
 import type { ProductResponse, VariantResponse } from '../../api/types'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { keepFocusOnPress } from '../../components/keepFocus'
 import { SubmitButton } from '../../components/SubmitButton'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { FieldErrorText, useFieldErrorText } from '../../components/fieldMessage'
@@ -217,7 +218,7 @@ export function VariantEditRow({ product, variant, unitShort, onCancel, onSaved,
       )}
       {rowError && <ErrorAlert message={rowError} onRetry={() => void submit()} />}
       <FormActions>
-        <Button variant="outline" onClick={onCancel}>
+        <Button variant="outline" {...keepFocusOnPress} onClick={onCancel}>
           {t('common.cancel')}
         </Button>
         <SubmitButton busy={busy}>{t(busy ? 'common.saving' : 'variants.save_row')}</SubmitButton>

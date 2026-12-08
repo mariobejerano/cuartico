@@ -6,6 +6,13 @@ import { cn } from '@/lib/utils'
 import type { CategoryResponse } from '../../api/types'
 import { ACTION_LABEL, byName, categoryName, nodeActions, type CategoryAction, type CategoryIndex } from './tree'
 
+/**
+ * «Desactivar» y «Activar» comparten `key`: React conserva EL MISMO botón y solo cambia su texto. Así, al activar
+ * desde la fila (con «Mostrar inactivas»), el foco sigue en el botón, que ahora dice «Desactivar», en vez de caer en
+ * <body> porque el botón pulsado se borró (Vera, PR #25). Es la "identidad de elemento" del tema 31.2.
+ */
+const TOGGLES: ReadonlySet<CategoryAction> = new Set(['activate', 'deactivate'])
+
 export interface CategoryNodeProps {
   category: CategoryResponse
   index: CategoryIndex
@@ -16,7 +23,7 @@ export interface CategoryNodeProps {
   /** Fila recién creada: se ilumina un instante. */
   highlightId: number | null
   onAction: (action: CategoryAction, category: CategoryResponse) => void
-  onOpenSheet: (category: CategoryResponse) => void
+  onOpenSheet: (category: CategoryResponse, trigger: HTMLElement) => void
 }
 
 /**
@@ -47,11 +54,15 @@ export function CategoryNode(props: CategoryNodeProps) {
       <div
         data-slot="category-row"
         className={cn(
-          'flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3',
-          // Fila nueva: aparece en `brand-subtle` y, al quitarse la marca, vuelve a su fondo en 1 s (sin keyframes)
-          'transition-colors duration-1000 ease-(--easing-standard) motion-reduce:transition-none',
+          'relative isolate flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3',
+          'transition-colors duration-(--duration-fast)',
           isRoot ? 'bg-background' : 'border-0 border-t border-solid border-border hover:bg-muted/50',
-          c.id === highlightId && 'bg-brand-subtle',
+          // Fila nueva: una capa `brand-subtle` (pseudo-elemento ::before, DETRÁS del texto gracias a `isolate` + `-z-10`)
+          // que aparece de golpe y se apaga en 1 s al quitarse la marca. Va en una capa aparte para que el segundo de la
+          // transición no ralentice también el hover de la fila (Lupa, PR #25).
+          "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-brand-subtle before:content-['']",
+          'before:opacity-0 before:transition-opacity before:duration-1000 motion-reduce:before:transition-none',
+          c.id === highlightId && 'before:opacity-100',
         )}
       >
         <div className="min-w-0 flex-[1_1_12rem]">
@@ -81,7 +92,7 @@ export function CategoryNode(props: CategoryNodeProps) {
         {desktop ? (
           <div className="flex flex-wrap justify-end gap-1">
             {nodeActions(c).map((action) => (
-              <Button key={action} variant="ghost" size="sm" className="text-primary" onClick={() => onAction(action, c)}>
+              <Button key={TOGGLES.has(action) ? 'toggle' : action} variant="ghost" size="sm" className="text-primary" onClick={() => onAction(action, c)}>
                 {/* El nombre oculto completa el botón para el lector: «Renombrar Granos». El espacio va FUERA del span. */}
                 {t(ACTION_LABEL[action])} <span className="sr-only">{name}</span>
               </Button>
@@ -93,7 +104,7 @@ export function CategoryNode(props: CategoryNodeProps) {
             size="icon"
             aria-haspopup="dialog"
             aria-label={t('categories.actions_for', { name })}
-            onClick={() => onOpenSheet(c)}
+            onClick={(e) => onOpenSheet(c, e.currentTarget)}
           >
             <Ellipsis aria-hidden="true" />
           </Button>

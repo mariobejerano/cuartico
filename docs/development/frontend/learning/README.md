@@ -1000,13 +1000,31 @@ Ojo, sin Preflight (hasta la fase 6) un `<ul>` trae margen, sangría y viñetas 
 
 ### 34.5 Una transición en vez de una animación
 La categoría recién creada se ilumina en `brand-subtle` y vuelve a su fondo poco a poco. En v0.1 era un `@keyframes`;
-ahora basta con una **transición**: la fila nace con `bg-brand-subtle` y `transition-colors duration-1000`; a los 1,6 s
-el estado `highlightId` vuelve a `null`, la clase desaparece y el navegador interpola el color. Sin CSS propio y, con
-«reducir movimiento», `motion-reduce:transition-none` lo cambia de golpe.
+ahora basta con una **transición**: la fila nace con una capa `brand-subtle` encima de su fondo (un pseudo-elemento
+`before:` con `opacity-100` y `transition-opacity duration-1000`); a los 1,6 s el estado `highlightId` vuelve a `null`, la
+capa pasa a `opacity-0` y el navegador la desvanece. Sin CSS propio y, con «reducir movimiento»,
+`motion-reduce:before:transition-none` la quita de golpe.
+
+¿Por qué una capa aparte y no cambiar el fondo de la fila? (Lupa, PR #25). Una transición dura lo que diga el estado de
+destino: si el fondo de la fila tuviera `duration-1000`, el hover también tardaría un segundo en aparecer y desaparecer.
+Con la capa, el hover de la fila sigue siendo rápido (`duration-fast`) y solo la capa tarda 1 s. `isolate` + `-z-10`
+pintan la capa por encima del fondo de la fila pero por debajo del texto.
+
+### 34.6 Abrir algo "desde el código": dile a dónde va el foco
+Un `DropdownMenuTrigger` o un `DrawerTrigger` le dicen a Base UI qué botón abre el panel; con eso sabe a dónde devolver el
+foco. La hoja de acciones la abre la página cambiando `open` (no hay *trigger*), y Vera encontró dos fallos en un navegador
+real: con Intro el foco se quedaba en el «⋯» de detrás, y al cerrar con «Cerrar» con el ratón caía en `<body>`.
+Solución: el «⋯» se pasa a la página al pulsarlo (`onOpenSheet(c, e.currentTarget)`), se guarda en un **ref** y la hoja usa
+`initialFocus={primeraAccion}` y `finalFocus={() => ref.current}`. Analogía Java: pasar explícitamente el `callback` en vez
+de confiar en un `ThreadLocal` que a veces está vacío.
+
+Y otro caso del tema 31.2 (identidad de elementos): al pulsar «Activar» la fila pintaba un botón nuevo «Desactivar» y el
+pulsado desaparecía con el foco dentro. Dándoles la misma `key` (`'toggle'`), React conserva el mismo `<button>` y solo
+cambia su texto: el foco no se mueve.
 
 ### Qué aprendiste hoy (TT-19, fase 5)
 1. Los diálogos de Base UI se cierran en dos pasos: **pedir** (`onOpenChange`) y **terminar** (`onOpenChangeComplete`).
-2. `initialFocus` / `finalFocus` deciden a dónde va el foco al abrir y al cerrar.
+2. `initialFocus` / `finalFocus` deciden a dónde va el foco al abrir y al cerrar; si abres algo desde el código, dáselos siempre.
 3. Un `click` necesita `mousedown` y `mouseup` en el mismo sitio; `preventDefault()` en el `mousedown` evita mover el foco.
 4. La profundidad de un árbol se dibuja con CSS anidado (`ms-*` + `border-s-*`), sin calcular niveles en JavaScript.
 5. Para "volver poco a poco" a un estado basta una **transición**; los `@keyframes` son para movimientos con varios pasos.
