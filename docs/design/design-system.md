@@ -1,6 +1,7 @@
-# Design system de Cuartico (v0.2.1)
+# Design system de Cuartico (v0.2.2)
 
-> Responsable: Lienzo · Sprint 3 (TT-19) · **Estado: aprobado por la supervisión (2026-11-26).** v0.2.1 (2026-12-08) solo alinea §7.9, §7.11 y §7.13 con el código mergeado (PR #20); ver Historial.
+> Responsable: Lienzo · Sprint 3 (TT-19) · **Estado: la base v0.2 la aprobó la supervisión el 2026-11-26.** Las revisiones posteriores no son aprobaciones nuevas:
+> v0.2.1 (2026-12-08) alinea §7.9, §7.11 y §7.13 con el código mergeado (PR #20). v0.2.2 (2026-12-08) alinea el documento con las fases 3 y 4 (PR #22 y develop `ea3a8ec`), documenta el botón de contraseña con icono (aprobado por la supervisión para la fase 6) y recoge **tres cambios aprobados por la supervisión el 2026-12-08** para la fase 6 ([§14](#14-aprobación-de-la-supervisión-v022)). Ver Historial.
 > Base aprobada: propuesta B, tema claro y oscuro, botón sol/luna, densidad, badge «Activo» y filtro segmentado
 > ([redesign-proposals.md §6](redesign-proposals.md#6-decisiones-de-la-supervisión-2026-11-13), 2026-11-13).
 > Técnica: [ADR-004](../analysis/adr/ADR-004-tailwind-shadcn.md) (Tailwind v4 + shadcn/ui sobre Base UI, CSP intacta, sin Sonner); si algo de aquí lo contradice, manda el ADR.
@@ -138,8 +139,9 @@ Cada estado tiene `-bg` (fondo suave) y `-fg` (texto sobre ese fondo y sobre `ca
 
 | Uso | Móvil (< 768) | Escritorio (≥ 768) | Peso | Clase orientativa |
 |---|---|---|---|---|
-| Título de página (`h1`) | 24 px | 24 px | 700 | `text-2xl font-bold` |
+| Título de página (`h1`) | 24 px | 24 px | 700 | `text-2xl font-bold`. **Excepción**: en las páginas que son solo un estado (403 «Sin acceso», 404) el `h1` es el título del estado, a 16 px / 600 (§7.14). |
 | Título de tarjeta (`h2`) | 17 px | 17 px | 700 | `text-[1.0625rem] font-bold` |
+| Subsección dentro de una tarjeta (`h3`) | 15 px | 15 px | 700 | `text-[0.9375rem] font-bold` (p. ej. «Stock y costo» dentro de «Inventario», §7.4) |
 | Título de diálogo/hoja | 18 px | 18 px | 700 | `text-lg font-bold` |
 | Cuerpo, inputs, botones, segmentado | **16 px** | **14 px** | 400 / 500 | `text-control` |
 | Tabla, ayudas, errores, toasts | 14 px | 14 px | 400 / 500 | `text-sm` |
@@ -147,6 +149,7 @@ Cada estado tiene `-bg` (fondo suave) y `-fg` (texto sobre ese fondo y sobre `ca
 | Metadatos no esenciales (auditoría) | 12 px | 12 px | 400 | `text-xs`. Nunca errores. |
 
 Títulos en 700 (`--heading-weight`): en B dan presencia sin fuente propia. Interlineado 1.5 texto / 1.25 títulos.
+El nivel del encabezado (`h1`, `h2`…) lo marca la estructura de la página, y el tamaño, el papel visual: por eso un `h1` puede medir 16 px en una página de estado.
 
 ---
 
@@ -179,7 +182,8 @@ Por qué: más redondo que v0.1 = más cálido; los badges en píldora se distin
 **Sombras** (cálidas en claro, `rgb(68 52 34 / …)`; negras en oscuro): `shadow-xs` botones e inputs · `shadow-sm` tarjetas ·
 `shadow-md` menús · `shadow-lg` diálogos, hoja inferior y toasts. Por qué: una sombra gris fría sobre arena se ve sucia.
 
-**Capas** (sin cambios): sticky 10 · nav 20 · overlay 40 · modal 50 · toast 60. **Movimiento** (sin cambios): 120–200 ms, 0 con `prefers-reduced-motion`.
+**Capas** (sin cambios): sticky 10 · nav 20 · overlay 40 · modal 50 · toast 60. La barra inferior y el botón flotante «Nuevo» van en `nav`; los menús «⋯» y las hojas, en `modal`; los tooltips, en `toast`.
+El toast queda **por encima de todo**, también de la barra inferior y de un diálogo abierto (v0.2.2, decidido tras la fase 4): así se ve el error de una acción confirmada en un diálogo, y como en móvil el toast se coloca por encima de la barra y del botón flotante (§7.9), no los tapa. **Movimiento** (sin cambios): 120–200 ms, 0 con `prefers-reduced-motion`.
 **Breakpoints** (sin cambios, = Tailwind): móvil < 768 (`md`) · tablet 768–1023 · escritorio ≥ 1024 (`lg`).
 
 ---
@@ -211,7 +215,7 @@ Componentes de shadcn/ui (base **Base UI**) copiados al repo. Al copiarlos: sust
 | `default` | **Una** acción principal por vista (Nuevo producto, Guardar producto) | `bg-primary text-primary-foreground shadow-xs`, hover `primary-hover` |
 | `outline` | Alternativas (Cancelar, Editar en tarjeta, Añadir variantes). Sustituye al `secondary` de v0.1. | `bg-card border-border shadow-xs`, hover `accent` |
 | `secondary` | Relleno suave, poco uso | `bg-secondary`, hover `secondary-hover` |
-| `ghost` | Terciarias e iconos (⋯, Mostrar contraseña, sol/luna) | Sin fondo; hover `accent` (en la barra teal: `sidebar-accent`) |
+| `ghost` | Terciarias e iconos (⋯, mostrar contraseña §7.15, sol/luna) | Sin fondo; hover `accent` (en la barra teal: `sidebar-accent`) |
 | `destructive` | Eliminar/anular, solo dentro de una confirmación | `bg-destructive text-destructive-foreground` |
 | `link` | Navegación en línea | `text-primary underline` |
 
@@ -240,14 +244,22 @@ Componentes de shadcn/ui (base **Base UI**) copiados al repo. Al copiarlos: sust
 contenido y pie. Padding 16 px en móvil, 20 × 24 px en escritorio. Los formularios se dividen en tarjetas por sección
 (Datos del producto, Inventario, Tallas y colores, Estado). Por qué: agrupa sin líneas y deja respirar el fondo arena.
 
+- **Subsección dentro de una tarjeta** (v0.2.2, se queda así tras la fase 4): un bloque de solo lectura que pertenece al tema de la tarjeta va **dentro** de ella, con un `h3` de 15 px / 700 (§4), y no en una tarjeta propia. Caso real: «Stock y costo» (físico, reservado, disponible y costo promedio, en casillas `bg-muted` + nota con candado) dentro de «Inventario», debajo del SKU y del stock mínimo.
+  Por qué: SKU, mínimo y stock son el mismo tema, y una quinta tarjeta alargaría el formulario en móvil sin aportar nada. En un producto con variantes, el total va igual dentro de «Tallas y colores» (con `h3` oculto).
+
 ### 7.5 Tabla / listado **[Sustituye a v0.1]**
 
 - **Escritorio (≥ 768 px)**: `<table>` semántica **dentro de una `Card`**. Cabecera 44 px, 14 px 500 `muted-foreground`, divisor `border`.
   Celdas 14 px, padding 12 × 16 px; hover `muted/50`. Números a la derecha con `tabular-nums`. Primera columna: nombre (enlace, 500) + subtítulo 13 px (SKU o badge «N variantes»).
-  Última columna: menú «⋯» (§7.8). Pie de tabla: «Mostrando 1–20 de 134» + paginación.
+  Categoría: columna propia desde 1024 px; entre 768 y 1023 px va en el subtítulo, detrás del SKU (`SKU ARR-001 · Alimentos › Granos`).
+  Última columna: menú «⋯» (§7.8), o el botón «Editar» directo si el menú solo tendría «Editar» (OPERATOR; ver §7.8, aprobado el 2026-12-08 para la fase 6). Pie de tabla: «Mostrando 1–20 de 134» + paginación.
 - **Móvil (< 768 px)**: **lista de tarjetas** (`<ul>` + `<li class="card">`), no la tabla con `display: block`.
-  Título arriba a la izquierda, badge de estado arriba a la derecha, `dl` de dos columnas (Precio de referencia, Disponible), pie con «Editar» (outline, ancho flexible) + «⋯».
+  Título arriba a la izquierda, badge de estado arriba a la derecha, **línea secundaria de 13 px `muted-foreground` con SKU (o «N variantes») · ruta de categoría**, `dl` de dos columnas (Precio de referencia, Disponible), pie con «Editar» (outline, ancho flexible) + «⋯» (solo si el menú tiene más de una acción; §7.8).
   Por qué: v0.1 dejaba la elección abierta; la lista evita que Safari/VoiceOver pierda la semántica de tabla.
+  Por qué la categoría va en la línea del SKU (v0.2.2, se queda así tras la fase 4): son dos metadatos de identificación que se leen juntos, y una línea menos por tarjeta deja ver una tarjeta más en 360 px. Si la ruta es larga, la línea pasa a la siguiente (`overflow-wrap: anywhere`) y no se corta.
+- **Contador junto al título** (v0.2.2, se queda así tras la fase 4): píldora `bg-muted text-muted-foreground` de 14 px / 500, `rounded-full`, padding horizontal 10 px, con el total («134 productos», `products.results_*`), a la derecha del `h1` (pasa a la línea siguiente si no cabe).
+  No es un badge de estado: no lleva punto ni color de estado. Es `aria-hidden` porque la región `role="status"` del listado ya anuncia el total, y se oculta mientras carga o si hay error.
+  Por qué: dice de un vistazo cuánto hay sin bajar al pie, y confirma al instante que un filtro ha hecho efecto. Contraste 6.66:1 sobre `muted`.
 - Barra de filtros: búsqueda con icono (ancho completo en móvil), selects nativos (Tipo, Categoría) y filtro de estado segmentado (§7.7).
 - Estados: skeleton de 5 filas/tarjetas (`bg-muted`), vacío (§7.13), error (§7.14), sin resultados («Limpiar filtros»).
 
@@ -276,12 +288,16 @@ El texto siempre está: el color es refuerzo.
 
 ### 7.7 Filtro de estado segmentado **[Nuevo]**
 
-- Base UI **ToggleGroup** de selección única (shadcn `ToggleGroup`), etiqueta visible «Estado» asociada (`aria-labelledby`).
+- Base UI **ToggleGroup** de selección única (shadcn `ToggleGroup`; en el código, `SegmentedControl`), etiqueta visible «Estado» asociada (`aria-labelledby`). En la fase 6 pasa a RadioGroup (aprobado el 2026-12-08; ver el último punto).
 - Opciones: **Activos · Inactivos · Todos**; por defecto **Activos**. Siempre hay una elegida (no se puede deseleccionar).
-- Pista `bg-muted rounded-md p-[3px]`; opciones de ancho igual (grid), texto `text-control` 500 `muted-foreground`; seleccionada `bg-card text-foreground shadow-xs` y `aria-pressed="true"`.
+- Pista `bg-muted rounded-md p-[3px]`; opciones de ancho igual (grid), texto `text-control` 500 `muted-foreground`; seleccionada `bg-card text-foreground shadow-xs` y `aria-pressed="true"` hasta la fase 5; desde la fase 6, `aria-checked="true"` (ver el último punto).
 - Alto: móvil 44 px por opción y ancho completo; escritorio `h-control` en total (opciones de 34 px), ancho según texto.
 - Teclado: flechas entre opciones (foco itinerante de Base UI), Espacio/Intro elige. Foco con `outline-ring`.
 - Por qué: tres opciones a la vista = un toque menos que un select y el filtro activo se lee sin abrir nada.
+- **Semántica: pasa a grupo de radios en la fase 6** (v0.2.2, **aprobado por la supervisión el 2026-12-08**, §14). Hoy (fase 4) son botones con `aria-pressed`: al pulsar la opción ya elegida no pasa nada, pero el lector anuncia «pulsado», que promete que se puede «despulsar». Un filtro con una sola opción posible y que siempre tiene una elegida es, en WAI-ARIA, un grupo de radios.
+  Cambio: Base UI **RadioGroup** + **Radio** (`role="radiogroup"` con `aria-labelledby` a «Estado»; cada opción `role="radio"` + `aria-checked`). El aspecto y las medidas no cambian: se ocultan los círculos y la opción marcada usa los mismos estilos que hoy (`data-checked` en lugar de `data-pressed`).
+  Teclado: Tab entra en la opción marcada; las flechas mueven **y eligen** (patrón de radios). Cada flecha lanza una petición, pero con 3 opciones el coste es mínimo y React Query cancela las anteriores.
+  El lector anuncia «Activos, botón de opción, marcado, 1 de 3». Por qué: dice la verdad sobre cómo se comporta y además da la posición.
 
 ### 7.8 Menú «⋯» de fila (`DropdownMenu` = Base UI Menu) **[Nuevo]**
 
@@ -292,6 +308,15 @@ El texto siempre está: el color es refuerzo.
 - «Desactivar» no va en rojo (es reversible); abre un `AlertDialog` de confirmación (§7.10). «Activar» actúa directo y avisa con toast.
 - Teclado: Intro/Espacio/↓ abre con foco en el primer ítem, flechas recorren, Esc cierra y devuelve el foco al «⋯», Tab cierra.
 - Regla: ≤ 3 acciones cortas → menú (también en móvil). Más acciones o acciones con explicación → hoja inferior (§7.11), como `ActionsSheet` en categorías.
+- **Un menú nunca tiene un solo ítem** (v0.2.2, cambio para la fase 6, **aprobado por la supervisión el 2026-12-08**, §14). Hoy, con OPERATOR, el «⋯» de la fila de producto solo contiene «Editar» (Desactivar/Activar es solo de ADMIN): son dos toques para una acción, y en la tarjeta móvil repite el botón «Editar» que está justo al lado.
+  Cambio, solo cuando el menú tendría únicamente «Editar»:
+  - **Móvil**: se quita el «⋯»; queda «Editar» (outline) a todo el ancho del pie de la tarjeta.
+  - **Escritorio**: en lugar del «⋯», un enlace con aspecto de botón `ghost` `sm` con icono `Pencil` + «Editar» y el nombre del producto oculto para lectores (`Editar <span class="sr-only">Arroz blanco</span>`, el mismo patrón que la tarjeta móvil y las variantes). Se mantiene la columna de acciones para que el usuario vea la acción aunque no sepa que el nombre también es un enlace.
+  - Textos: los existentes (`products.edit`). Para ADMIN no cambia nada.
+  Por qué: un toque menos para la acción más frecuente de OPERATOR (principio 1), sin duplicados en la tarjeta.
+- **Excepción: acciones visibles en las filas de variantes** (v0.2.2, se queda así tras la fase 4). La lista «Tallas y colores» del formulario muestra dos botones `ghost` `sm` por fila («Editar» y, solo ADMIN, «Desactivar»/«Activar», con icono y el nombre de la variante oculto para lectores), no un «⋯».
+  Por qué: es una lista corta de trabajo dentro de una pantalla de edición, donde se edita variante tras variante; con los botones a la vista cada acción cuesta un toque. Desactivar una variante no pide confirmación porque se deshace desde el toast («Deshacer»).
+  En móvil los botones se colocan a la derecha de la mini-tarjeta y bajan de línea si no caben («Deactivate» en inglés). La regla del menú sigue valiendo para los **listados** (productos, categorías y los que vengan).
 
 ### 7.9 Toast (componente propio, **sin Sonner**) **[Sustituye a v0.1]**
 
@@ -311,7 +336,7 @@ El texto siempre está: el color es refuerzo.
 
 ### 7.11 Hoja inferior móvil (`Drawer` de Base UI) **[Nuevo; sustituye a los `<dialog>` de hoja de v0.1]**
 
-- Uso: «Cuenta» / «Más» (nombre, rol, idioma, cambiar contraseña, cerrar sesión, módulos ocasionales) y hojas de acciones largas (categorías). En < 768 px la abre el avatar de la barra superior; **en tablet (768–1023 px) la abre el avatar del pie de la barra contraída**, porque a ese ancho la barra solo tiene iconos y la hoja es el único acceso al nombre, al rol y al cambio de idioma (v0.2.1, aceptado por Lupa en el PR #20). En ≥ 1024 px no se usa: esas opciones viven en el pie de la barra lateral.
+- Uso: «Cuenta» / «Más» (nombre, rol, idioma, cambiar contraseña, cerrar sesión, módulos ocasionales) y hojas de acciones largas (categorías). En < 768 px la abren **dos disparadores**: el avatar de la barra superior y la última pestaña de la barra inferior, que es un botón (no un enlace) y se llama «Cuenta» (icono `UserRound`) para OPERATOR y «Más» (icono `Menu`) para ADMIN, que tiene módulos ocasionales detrás. Los dos abren la misma hoja (v0.2.2, nota de Lupa en el PR #21). **en tablet (768–1023 px) la abre el avatar del pie de la barra contraída**, porque a ese ancho la barra solo tiene iconos y la hoja es el único acceso al nombre, al rol y al cambio de idioma (v0.2.1, aceptado por Lupa en el PR #20). En ≥ 1024 px no se usa: esas opciones viven en el pie de la barra lateral.
 - Aspecto: sale de abajo, ancho completo (máx. 32 rem centrado), `bg-popover rounded-t-xl shadow-lg`, asa decorativa de 32 × 4 px `bg-border` centrada arriba, alto máx. 85 svh con scroll interno, `padding-bottom: env(safe-area-inset-bottom)`.
 - Cabecera: título visible 18 px 700 + botón cerrar `ghost icon` (44 px, `aria-label` «Cerrar»). Filas de 48 px con icono + texto, separadores `border`; «Cerrar sesión» al final, separada.
 - Cierre: botón, Esc, toque en el fondo y deslizar hacia abajo. Foco atrapado; al cerrar vuelve al disparador (avatar o «Más»).
@@ -386,10 +411,31 @@ Escritorio ≥1024px                       Móvil <768px (360 px)
 
 ### 7.14 Estado vacío, carga y error **[Sin cambios en el criterio; cambia el aspecto]**
 
-- **Vacío**: dentro de una `Card`, centrado: icono lineal 40 px `muted-foreground`, título 16 px 600, frase 14 px y la acción para salir del vacío (botón `outline`).
+- **Vacío**: dentro de una `Card`, centrado: icono lineal 40 px `muted-foreground`, título 16 px 600, frase 14 px y la acción para salir del vacío (botón `outline`). En el código es el componente `EmptyState`.
+  - El título es `h2` si el estado va dentro de una página con su propio `h1` (listado vacío, sin resultados), y **`h1`** si el estado es la página entera (403 «Sin acceso», 404). En ambos casos mide **16 px / 600**: es la excepción anotada en §4 (v0.2.2, se queda así tras la fase 3, como propuso Lupa).
+    Por qué: el estado es un mensaje dentro de una tarjeta y no la cabecera de una página; a 24 px «Sin acceso» gritaría, y todos los estados se verían distintos según dónde aparezcan.
+  - La acción va en `outline` **incluso cuando es «Nuevo producto»** (v0.2.2, se queda así tras la fase 4). Por qué: en escritorio el botón principal «Nuevo producto» ya está arriba, junto al título, y en móvil está el botón flotante. Un segundo botón `default` rompería la regla de una sola acción principal por vista (§7.1), y el teal llamaría la atención hacia dos sitios a la vez.
 - **Carga**: skeleton `bg-muted` con la forma de filas/tarjetas (pulso de opacidad, 0 con *reduced motion*). A los 10 s: «Está tardando más de lo normal. Revisa tu conexión.» En acciones: spinner en el botón.
 - **Error al cargar**: icono + título + `detail` de la API + [Reintentar]. **Sin conexión / servidor despertando**: `Alert` (`warning-bg` / `info-bg`, `rounded-lg`, icono + título + texto), persistente arriba del contenido.
 - **Errores de formulario de la API (400/409)**: al campo si se puede; si no, `Alert` `danger` arriba del formulario.
+
+### 7.15 Campo de contraseña con botón mostrar / ocultar **[Nuevo v0.2.2; aprobado por la supervisión para la fase 6]**
+
+Sustituye al botón de texto «Mostrar»/«Ocultar» del login (fases 1–3). Se usará igual en «Cambiar contraseña» cuando se migre.
+
+| Estado | Icono (`lucide-react`, 20 px) | `aria-label` y tooltip (= lo que hará al pulsar) |
+|---|---|---|
+| Contraseña oculta (`type="password"`) | Ojo (`Eye`) | `login.show_password` «Mostrar contraseña» / "Show password" |
+| Contraseña visible (`type="text"`) | Ojo tachado (`EyeOff`) | `login.hide_password` «Ocultar contraseña» / "Hide password" |
+
+- **Botón**: `<button type="button">` de **44 × 44 px en todos los anchos**, dentro del campo y pegado al borde final (`absolute inset-y-0 end-0`), con `aria-controls` apuntando al input. El icono es `aria-hidden`.
+- **Sin `aria-pressed`** (aprobado por la supervisión el 2026-12-08, §14): la etiqueta cambia y nombra la acción, como el botón de tema (§7.12). Juntar una etiqueta que cambia con `aria-pressed` haría que algunos lectores dijeran «Ocultar contraseña, pulsado», que es una doble negación. El código actual (fases 1–5) lleva `aria-pressed`: en la fase 6 se quita.
+- **Campo**: el input deja sitio al botón (`pe-12`) y en el login mide **44 px también en escritorio** (`h-11`, como el botón «Entrar», que ya mide 44 px). Por qué: un botón de 44 px no cabe en un campo de 40 px. El login es una pantalla suelta y de un solo uso, así que la excepción a la densidad (§5) no cuesta filas.
+- **Colores**: icono en `muted-foreground` (7.63:1 sobre `card`, ≥ 3:1 para iconos según 1.4.11). Con hover, `foreground`. **Sin fondo de hover**: un fondo `accent` taparía el borde del input por el lado derecho.
+- **Foco**: `outline-2 outline-ring` hacia dentro (`-outline-offset-4`), para que no se confunda con el anillo de foco del propio campo.
+- **Tooltip** (Base UI `Tooltip`, §7.12) solo en ≥ 768 px, con hover o foco y el mismo texto que el `aria-label`. En móvil no hay tooltip.
+- Al pulsar, el foco se queda en el botón, el cursor no salta y lo escrito no se borra. Al enviar con error de credenciales se vacía la contraseña y vuelve a ocultarse.
+- Por qué icono y no texto: es el patrón que todo el mundo conoce de su móvil, ocupa un ancho fijo (el inglés no lo descoloca) y deja más sitio para escribir. Lo que el texto aportaba lo cubren el `aria-label` y el tooltip.
 
 ---
 
@@ -398,7 +444,7 @@ Escritorio ≥1024px                       Móvil <768px (360 px)
 - [ ] Todo con teclado; orden de tabulación = visual; foco visible con `ring` / `sidebar-ring` (nunca `ring/50`).
 - [ ] Contraste AA según §3; ningún color fuera de los tokens. Borde de inputs con `input` (no `border`).
 - [ ] Inputs con `<label>`; errores con `aria-invalid` + `aria-describedby`.
-- [ ] Botones solo icono (⋯, sol/luna, cerrar) con `aria-label` traducido; textos fijos en inglés de shadcn sustituidos por `t()`.
+- [ ] Botones solo icono (⋯, sol/luna, mostrar contraseña, cerrar) con `aria-label` traducido; textos fijos en inglés de shadcn sustituidos por `t()`.
 - [ ] Estados con texto, no solo color («Activo» incluido).
 - [ ] Toasts y alertas anunciados; cambio de tema anunciado por `role="status"`.
 - [ ] Diálogos, menús y hojas: foco atrapado donde toque, Esc, retorno de foco.
@@ -483,6 +529,18 @@ Los cinco puntos fueron aprobados el 2026-11-26.
 4. Que las pantallas sin migrar tomen ya la paleta B a través de los alias (§10–11), en vez de convivir dos estilos durante la migración.
 5. Lista de tarjetas en móvil (no tabla transformada) y menú «⋯» también en móvil para ≤ 3 acciones.
 
+## 14. Aprobación de la supervisión (v0.2.2)
+
+Los tres puntos fueron **aprobados el 2026-12-08**. Se implementan en la fase 6 de TT-19.
+
+| # | Qué se aprobó | Dónde |
+|---|---|---|
+| 1 | Sin «⋯» cuando el menú solo tendría «Editar» (OPERATOR): en móvil se quita y en escritorio pasa a un botón «Editar» directo. Matiza el punto 5 de §13. | §7.8, §7.5 |
+| 2 | Filtro segmentado: de botones con `aria-pressed` a grupo de radios (Base UI RadioGroup), con el mismo aspecto. | §7.7 |
+| 3 | Botón de contraseña: la etiqueta cambia («Mostrar contraseña» / «Ocultar contraseña») y **sin** `aria-pressed`, como el botón de tema. | §7.15 |
+
+Lo demás de v0.2.2 documenta el código tal como está o lo ya aprobado; no necesita aprobación nueva.
+
 ## Historial
 | Versión | Fecha | Cambio |
 |---|---|---|
@@ -491,3 +549,4 @@ Los cinco puntos fueron aprobados el 2026-11-26.
 | 0.1.2 | 2026-11-05 | Barra inferior móvil del Sprint 1 y cómo crece hasta «Más» (§7.8) |
 | 0.2 | 2026-11-25 | TT-19: propuesta B con nombres de shadcn/ui, claro y oscuro, densidad por ancho, badges, segmentado, menú «⋯», toasts propios, Drawer, botón sol/luna, alias v0.1 para la migración |
 | 0.2.1 | 2026-12-08 | Alineado con el código de TT-19 fase 2 (PR #20): en tablet el avatar de la barra contraída abre la hoja «Cuenta» (§7.11, §7.13); en móvil los toasts van 5,5 rem por encima de la barra inferior para no tapar «Nuevo» (§7.9) |
+| 0.2.2 | 2026-12-08 | Alineado con TT-19 fases 3 y 4 (develop `ea3a8ec`). Se documenta el código como está: `h1` de 16 px en 403/404 como excepción (§4, §7.14), `h3` de subsección y «Stock y costo» dentro de «Inventario» (§4, §7.4), categoría en la línea del SKU y contador junto al título (§7.5), botones visibles en las filas de variantes (§7.8), botón `outline` en el estado vacío (§7.14), toast por encima de la barra inferior (§5) y la pestaña «Cuenta»/«Más» también abre la hoja (§7.11). Nuevo: botón de contraseña con icono (§7.15, aprobado para la fase 6). Aprobado por la supervisión el 2026-12-08 para la fase 6 (§14): sin «⋯» de un solo ítem, el filtro segmentado como grupo de radios y el botón de contraseña con etiqueta que cambia y sin `aria-pressed` |

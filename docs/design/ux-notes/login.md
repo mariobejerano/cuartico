@@ -14,7 +14,7 @@
 | Una sola tarjeta centrada, máx. 26 rem, sin imagen de fondo | Carga instantánea con datos caros; nada distrae del único objetivo. |
 | Monograma SVG en línea en vez de logo en imagen | ~300 bytes, nítido en cualquier pantalla y sin petición extra. |
 | Selector de idioma arriba a la derecha con «Español / English» en su propio idioma | Es donde se busca y quien no entiende el idioma actual reconoce el suyo. |
-| Botón «Mostrar/Ocultar» contraseña (texto, no icono) | Evita errores de tecleo en móvil; el texto es inequívoco en ambos idiomas. |
+| Botón para mostrar u ocultar la contraseña | Evita errores de tecleo en móvil. **Desde la fase 6 de TT-19 es un botón de icono** (ojo / ojo tachado, 44 × 44 px, con `aria-label` y tooltip «Mostrar contraseña» / «Ocultar contraseña», **sin `aria-pressed`**, como el botón de tema); hasta entonces era de texto, con `aria-pressed`. Cambio aprobado por la supervisión (sin `aria-pressed`: 2026-12-08); ver [design system §7.15](../design-system.md#715-campo-de-contraseña-con-botón-mostrar--ocultar-nuevo-v022-aprobado-por-la-supervisión-para-la-fase-6). |
 | «Entrar» a ancho completo | Objetivo grande al alcance del pulgar; crece con «Log in» sin romperse. |
 | Nota «¿Olvidaste tu contraseña? Pide a un administrador…» | No existe recuperación por correo: decirlo evita buscar un enlace que no hay. |
 | Foco inicial en «Usuario» solo en escritorio | En móvil abriría el teclado y taparía media pantalla antes de que el usuario mire. |
