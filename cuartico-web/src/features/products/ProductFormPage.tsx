@@ -373,7 +373,7 @@ function ProductForm({ product, listPath }: ProductFormProps) {
         </h1>
       </div>
 
-      <div className="alerts" ref={conflictRef}>
+      <div className="grid gap-3 empty:hidden" ref={conflictRef}>
         {versionConflict && (
           <Alert
             variant="danger"

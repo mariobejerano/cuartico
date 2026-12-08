@@ -1,6 +1,7 @@
+import { CloudOff } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert } from './Alert'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 
 function subscribe(onChange: () => void) {
   window.addEventListener('online', onChange)
@@ -16,10 +17,15 @@ function useOnline(): boolean {
   return useSyncExternalStore(subscribe, () => navigator.onLine)
 }
 
-/** Alerta ámbar persistente mientras no haya conexión (ux-notes/products.md §2, «Sin conexión»). */
+/** Aviso ámbar persistente mientras no haya conexión (design system v0.2 §7.14, «Sin conexión»). */
 export function OfflineNotice() {
   const { t } = useTranslation()
   const online = useOnline()
   if (online) return null
-  return <Alert variant="warning">{t('common.offline')}</Alert>
+  return (
+    <Alert variant="warning">
+      <CloudOff aria-hidden="true" />
+      <AlertDescription>{t('common.offline')}</AlertDescription>
+    </Alert>
+  )
 }

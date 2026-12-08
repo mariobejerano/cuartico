@@ -70,7 +70,7 @@ export default function CategoriesPage() {
   return (
     <>
       <div className="page-head">
-        <h1 className="mobile-sr">{t('categories.title')}</h1>
+        <h1>{t('categories.title')}</h1>
         {isDesktop && (
           <button type="button" className="c-btn c-btn--primary" onClick={openNew}>
             <Icon name="plus" />

@@ -205,7 +205,7 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
             {current ? t('categories.form_rename_title', { name: categoryName(current, lang) }) : t('categories.form_new_title')}
           </h2>
 
-          <div className="alerts">
+          <div className="grid gap-3 empty:hidden">
             <ServerWakingNotice />
             {versionConflict && (
               <Alert

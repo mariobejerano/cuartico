@@ -1,7 +1,9 @@
 /* eslint-disable react-refresh/only-export-components -- el proveedor y su hook van juntos a propósito */
+import { CircleAlert, CircleCheck, X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Icon } from './Icon'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 export interface ToastInput {
   /** Texto ya traducido (con el nombre del producto dentro, p. ej. «Producto «Arroz» creado.»). */
@@ -21,8 +23,9 @@ type ShowToast = (toast: ToastInput) => void
 const ToastContext = createContext<ShowToast | null>(null)
 
 /**
- * Avisos flotantes (design system §7, prototipo products.html). El proveedor vive en el layout, así que un
- * aviso lanzado desde el formulario sigue visible tras volver al listado.
+ * Avisos flotantes propios (design system v0.2 §7.9). **Sin Sonner**: Sonner crea un `<style>` al importarse y la CSP
+ * `style-src 'self'` lo bloquea (ADR-004). El proveedor vive en el layout, así que un aviso lanzado desde el formulario
+ * sigue visible tras volver al listado.
  *
  * CONTEXTO: `createContext` + `useContext` es la forma de React de compartir algo con todos los componentes de
  * debajo sin pasarlo por props en cada nivel. Analogía: un bean singleton que cualquiera puede inyectar.
@@ -40,8 +43,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      {/* Región siempre presente: los lectores de pantalla solo anuncian cambios en regiones que ya existían. */}
-      <div className="toast-region" aria-live="polite">
+      {/*
+        Región siempre presente: los lectores de pantalla solo anuncian cambios en regiones que ya existían.
+        Móvil: abajo al centro, por encima de la barra inferior y del botón flotante «Nuevo». Desde 768 px: abajo a la
+        derecha. `flex-col-reverse`: el más nuevo, arriba. `pointer-events-none`: el hueco entre avisos no tapa clics.
+      */}
+      <div
+        aria-live="polite"
+        className={cn(
+          'pointer-events-none fixed inset-x-4 z-(--z-toast) mx-auto flex max-w-[340px] flex-col-reverse gap-2',
+          'bottom-[calc(var(--layout-bottomnav-height)+5.5rem+env(safe-area-inset-bottom))]',
+          'md:inset-x-auto md:end-4 md:bottom-4 md:mx-0 md:w-[22rem] md:max-w-none',
+        )}
+      >
         {toasts.map((t) => (
           <Toast key={t.id} toast={t} onClose={dismiss} />
         ))}
@@ -56,6 +70,7 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
   const remaining = useRef(AUTO_CLOSE_MS)
   const danger = toast.variant === 'danger'
   const { id } = toast
+  const StateIcon = danger ? CircleAlert : CircleCheck
 
   // Los de éxito se cierran solos a los 5 s; se pausan con el ratón o el foco encima. Los de error, nunca.
   useEffect(() => {
@@ -70,30 +85,36 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
 
   return (
     <div
-      className={`c-toast c-toast--${danger ? 'danger' : 'success'}`}
       role={danger ? 'alert' : undefined}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      className={cn(
+        'pointer-events-auto flex items-center gap-3 rounded-lg border border-solid border-border bg-popover py-2 ps-4 pe-2',
+        'text-sm font-medium text-popover-foreground shadow-lg',
+        // Entrada de 200 ms desde abajo (`starting:` = @starting-style de CSS); sin movimiento si se pide.
+        'transition duration-(--duration-base) ease-(--easing-standard) starting:translate-y-2 starting:opacity-0',
+        'motion-reduce:transition-none',
+      )}
     >
-      <Icon name={danger ? 'alert' : 'check'} />
-      <span className="msg">{toast.text}</span>
+      <StateIcon aria-hidden="true" className={cn('size-5 shrink-0', danger ? 'text-destructive' : 'text-success-fg')} />
+      <span className="flex-1">{toast.text}</span>
       {toast.action && (
-        <button
-          type="button"
-          className="c-btn c-btn--ghost c-btn--sm"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => {
             onClose(id)
             toast.action?.run()
           }}
         >
           {toast.action.label}
-        </button>
+        </Button>
       )}
-      <button type="button" className="c-btn c-btn--ghost c-btn--icon" aria-label={t('common.close')} onClick={() => onClose(id)}>
-        <Icon name="x" />
-      </button>
+      <Button variant="ghost" size="icon-sm" aria-label={t('common.close')} onClick={() => onClose(id)}>
+        <X aria-hidden="true" />
+      </Button>
     </div>
   )
 }
