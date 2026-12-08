@@ -16,23 +16,19 @@ const focusRing =
 const invalidRing =
   'aria-invalid:border-destructive aria-invalid:shadow-[0_0_0_1px_var(--color-destructive)] aria-invalid:focus-visible:shadow-[0_0_0_1px_var(--color-destructive),0_0_0_4px_color-mix(in_srgb,var(--color-destructive)_20%,transparent)]'
 
+/** Clases del campo: las comparte `NativeSelect` (mismo alto, borde, foco y error). */
+const inputClass = cn(
+  'h-control w-full min-w-0 rounded-md border border-solid border-input bg-card px-3 shadow-xs',
+  '[font-family:inherit] text-control text-foreground placeholder:text-muted-foreground',
+  'transition-[border-color,box-shadow] duration-(--duration-fast) outline-none',
+  focusRing,
+  invalidRing,
+  'disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:shadow-none',
+)
+
 function Input({ className, type = 'text', ...props }: ComponentProps<'input'>) {
-  return (
-    <input
-      type={type}
-      data-slot="input"
-      className={cn(
-        'h-control w-full min-w-0 rounded-md border border-solid border-input bg-card px-3 shadow-xs',
-        '[font-family:inherit] text-control text-foreground placeholder:text-muted-foreground',
-        'transition-[border-color,box-shadow] duration-(--duration-fast) outline-none',
-        focusRing,
-        invalidRing,
-        'disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:shadow-none',
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <input type={type} data-slot="input" className={cn(inputClass, className)} {...props} />
 }
 
-export { Input }
+// eslint-disable-next-line react-refresh/only-export-components -- inputClass da el aspecto de campo a NativeSelect
+export { Input, inputClass }

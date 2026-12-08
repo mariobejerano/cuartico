@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- utilidades de formulario: funciones y un componente pequeño juntos */
 import type { FieldError as RhfFieldError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Icon } from './Icon'
+import { FieldError } from '@/components/ui/field'
 
 /**
  * Mensajes de error de los formularios (productos, categorías…).
@@ -40,13 +40,15 @@ export function listError(e: { root?: RhfFieldError; message?: string; type?: st
   return e?.message ? { type: e.type ?? 'validate', message: e.message } : undefined
 }
 
-/** El párrafo rojo bajo un campo. `id` debe coincidir con el `aria-describedby` del campo. */
+/**
+ * El párrafo rojo bajo un campo. `id` debe coincidir con el `aria-describedby` del campo.
+ * Desde la fase 4 de TT-19 es la primitiva `FieldError` (Tailwind) con el texto ya traducido.
+ */
 export function FieldErrorText({ id, text }: { id: string; text: string | null }) {
   if (!text) return null
   return (
-    <p className="c-error" id={id}>
-      <Icon name="alert" />
-      <span>{text}</span>
-    </p>
+    <FieldError id={id} className="m-0">
+      {text}
+    </FieldError>
   )
 }

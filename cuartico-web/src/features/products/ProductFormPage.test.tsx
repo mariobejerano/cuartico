@@ -144,7 +144,7 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     // Costo promedio vacío: «—» con aria-hidden + «Sin definir» para lectores de pantalla.
     const avgCost = screen.getByText('Costo promedio').nextElementSibling as HTMLElement
     expect(within(avgCost).getByText('—')).toHaveAttribute('aria-hidden', 'true')
-    expect(within(avgCost).getByText('Sin definir')).toHaveClass('visually-hidden')
+    expect(within(avgCost).getByText('Sin definir')).toHaveClass('sr-only')
     expect(screen.getByText(/^Creado por admin el/)).toBeInTheDocument()
   })
 
