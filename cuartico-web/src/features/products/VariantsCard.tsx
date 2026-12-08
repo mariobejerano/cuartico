@@ -188,7 +188,7 @@ export function VariantsCard(props: VariantsCardProps) {
               aria-hidden="true"
               className={cn(
                 variantGrid(isAdmin),
-                'hidden rounded-t-lg border border-b-0 border-solid border-border bg-muted px-4 py-2.5 text-sm font-medium text-muted-foreground md:grid',
+                'hidden rounded-t-lg border border-b-0 border-solid border-border bg-muted px-4 py-2.5 text-sm font-medium text-muted-foreground xl:grid',
               )}
             >
               <span>{t('variants.col_variant')}</span>
@@ -199,7 +199,7 @@ export function VariantsCard(props: VariantsCardProps) {
             </div>
             <ul
               aria-label={t('variants.section')}
-              className="m-0 list-none overflow-hidden rounded-lg border border-solid border-border p-0 md:rounded-t-none"
+              className="m-0 list-none overflow-hidden rounded-lg border border-solid border-border p-0 xl:rounded-t-none"
             >
               {variants.map((v) => (
                 <li key={v.id} className="border-0 border-t border-solid border-border first:border-t-0">
@@ -271,13 +271,13 @@ const variantGrid = (isAdmin: boolean) =>
   cn(
     'gap-x-3',
     isAdmin
-      ? 'md:grid-cols-[minmax(7rem,1.3fr)_minmax(7rem,1fr)_6.5rem_6.5rem_14rem]'
-      : 'md:grid-cols-[minmax(7rem,1.3fr)_minmax(7rem,1fr)_6.5rem_6.5rem_6.5rem]',
+      ? 'xl:grid-cols-[minmax(7rem,1.3fr)_minmax(7rem,1fr)_6.5rem_6.5rem_14rem]'
+      : 'xl:grid-cols-[minmax(7rem,1.3fr)_minmax(7rem,1fr)_6.5rem_6.5rem_6.5rem]',
   )
 
 /** Etiqueta de una celda: visible en móvil (tarjeta), solo para lectores en escritorio (allí está la cabecera). */
 function CellLabel({ children }: { children: string }) {
-  return <span className="text-muted-foreground md:sr-only">{children} </span>
+  return <span className="text-muted-foreground xl:sr-only">{children} </span>
 }
 
 /**
@@ -308,7 +308,7 @@ function VariantReadRow({
     <div
       className={cn(
         variantGrid(isAdmin),
-        'grid grid-cols-[minmax(0,1fr)_auto] gap-y-0.5 px-4 py-3 text-sm md:items-center md:gap-y-0 md:py-2 md:hover:bg-muted/50',
+        'grid grid-cols-[minmax(0,1fr)_auto] gap-y-0.5 px-4 py-3 text-sm xl:items-center xl:gap-y-0 xl:py-2 xl:hover:bg-muted/50',
       )}
     >
       <div className="col-start-1 row-start-1 flex flex-wrap items-center gap-2 text-[0.9375rem] font-semibold [overflow-wrap:anywhere]">
@@ -316,19 +316,19 @@ function VariantReadRow({
         {!v.active && <Badge variant="neutral" dot={false}>{t('variants.badge_inactive')}</Badge>}
         {badge && <Badge variant={badge.variant}>{t(badge.labelKey)}</Badge>}
       </div>
-      <div className="col-start-1 row-start-2 [overflow-wrap:anywhere] md:col-start-2 md:row-start-1">
+      <div className="col-start-1 row-start-2 [overflow-wrap:anywhere] xl:col-start-2 xl:row-start-1">
         <CellLabel>{t('products.sku')}</CellLabel>
         <span className="font-mono">{v.sku ?? '—'}</span>
       </div>
-      <div className="col-start-1 row-start-3 tabular-nums md:col-start-3 md:row-start-1 md:text-end">
+      <div className="col-start-1 row-start-3 tabular-nums xl:col-start-3 xl:row-start-1 xl:text-end">
         <CellLabel>{t('products.min_stock')}</CellLabel>
         {fmt.quantity(v.minStock, product.unit)}
       </div>
-      <div className="col-start-2 row-start-1 text-end tabular-nums md:col-start-4">
-        <span className="block text-xs text-muted-foreground md:sr-only">{t('products.available')}</span>
+      <div className="col-start-2 row-start-1 text-end tabular-nums xl:col-start-4">
+        <span className="block text-xs text-muted-foreground xl:sr-only">{t('products.available')}</span>
         <strong className="font-semibold">{fmt.quantity(v.stock.available, product.unit)}</strong>
       </div>
-      <div className="col-start-2 row-start-2 row-span-2 flex flex-wrap items-end justify-end gap-1 self-end md:col-start-5 md:row-start-1 md:row-span-1 md:self-center">
+      <div className="col-start-2 row-start-2 row-span-2 flex flex-wrap items-end justify-end gap-1 self-end xl:col-start-5 xl:row-start-1 xl:row-span-1 xl:self-center">
         {/* El espacio va FUERA del span oculto: nombre accesible «Editar M · Blanco» */}
         <Button variant="ghost" size="sm" id={`v-${v.id}-edit`} onClick={onEdit}>
           <Pencil aria-hidden="true" />
