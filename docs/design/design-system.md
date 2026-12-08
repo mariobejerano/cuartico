@@ -1,6 +1,6 @@
-# Design system de Cuartico (v0.2)
+# Design system de Cuartico (v0.2.1)
 
-> Responsable: Lienzo · Sprint 3 (TT-19) · **Estado: aprobado por la supervisión (2026-11-26).**
+> Responsable: Lienzo · Sprint 3 (TT-19) · **Estado: aprobado por la supervisión (2026-11-26).** v0.2.1 (2026-12-08) solo alinea §7.9, §7.11 y §7.13 con el código mergeado (PR #20); ver Historial.
 > Base aprobada: propuesta B, tema claro y oscuro, botón sol/luna, densidad, badge «Activo» y filtro segmentado
 > ([redesign-proposals.md §6](redesign-proposals.md#6-decisiones-de-la-supervisión-2026-11-13), 2026-11-13).
 > Técnica: [ADR-004](../analysis/adr/ADR-004-tailwind-shadcn.md) (Tailwind v4 + shadcn/ui sobre Base UI, CSP intacta, sin Sonner); si algo de aquí lo contradice, manda el ADR.
@@ -297,7 +297,7 @@ El texto siempre está: el color es refuerzo.
 
 - Implementación: Toast de Base UI o el `toast.tsx` actual reestilado (lo decide el spike: el que no inyecte `<style>`). **Sonner prohibido** (ADR-004).
 - Aspecto: `bg-popover border rounded-lg shadow-lg`, padding 8 × 8 × 8 × 16 px, icono 20 px de color de estado (`success-fg`, `destructive`, `info-fg`) + texto 14 px 500 + botón cerrar `ghost icon-sm` con `aria-label` «Cerrar». Sustituye al borde izquierdo de color de v0.1: el icono lleva el estado con menos ruido.
-- Posición: escritorio abajo-derecha (16 px de margen, ancho máx. 352 px); móvil abajo-centro **por encima de la barra inferior** (64 px + 16 px), ancho máx. 340 px.
+- Posición: escritorio abajo-derecha (16 px de margen, ancho máx. 352 px); móvil abajo-centro **por encima de la barra inferior y del botón flotante «Nuevo»**: `bottom: calc(var(--layout-bottomnav-height) + 5.5rem + env(safe-area-inset-bottom))`, ancho máx. 340 px. Por qué 5,5 rem y no 16 px: con 16 px el toast tapaba el botón flotante «Nuevo», que es justo lo que se pulsa después de guardar (v0.2.1, aceptado por Lupa en el PR #20).
 - Éxito/info: se cierran a los 5 s (pausa con hover o foco). Error: no se cierra solo. Máximo 3 apilados (el más nuevo arriba).
 - Región `aria-live="polite"` (éxito/info) y `role="alert"` (error). Puede llevar acción («Deshacer»). Entrada 200 ms desde abajo; 0 con *reduced motion*.
 
@@ -311,7 +311,7 @@ El texto siempre está: el color es refuerzo.
 
 ### 7.11 Hoja inferior móvil (`Drawer` de Base UI) **[Nuevo; sustituye a los `<dialog>` de hoja de v0.1]**
 
-- Uso: «Cuenta» / «Más» (nombre, rol, idioma, cambiar contraseña, cerrar sesión, módulos ocasionales) y hojas de acciones largas (categorías). Solo en < 768 px; en escritorio esas opciones viven en la barra lateral.
+- Uso: «Cuenta» / «Más» (nombre, rol, idioma, cambiar contraseña, cerrar sesión, módulos ocasionales) y hojas de acciones largas (categorías). En < 768 px la abre el avatar de la barra superior; **en tablet (768–1023 px) la abre el avatar del pie de la barra contraída**, porque a ese ancho la barra solo tiene iconos y la hoja es el único acceso al nombre, al rol y al cambio de idioma (v0.2.1, aceptado por Lupa en el PR #20). En ≥ 1024 px no se usa: esas opciones viven en el pie de la barra lateral.
 - Aspecto: sale de abajo, ancho completo (máx. 32 rem centrado), `bg-popover rounded-t-xl shadow-lg`, asa decorativa de 32 × 4 px `bg-border` centrada arriba, alto máx. 85 svh con scroll interno, `padding-bottom: env(safe-area-inset-bottom)`.
 - Cabecera: título visible 18 px 700 + botón cerrar `ghost icon` (44 px, `aria-label` «Cerrar»). Filas de 48 px con icono + texto, separadores `border`; «Cerrar sesión» al final, separada.
 - Cierre: botón, Esc, toque en el fondo y deslizar hacia abajo. Foco atrapado; al cerrar vuelve al disparador (avatar o «Más»).
@@ -379,7 +379,7 @@ Escritorio ≥1024px                       Móvil <768px (360 px)
 └───────────────┴────────────────────┘
 ```
 - **Escritorio**: barra lateral `sidebar` de 240 px. Ítem 40 px, 14 px 500, icono `sidebar-muted-foreground`; activo `sidebar-accent` + indicador ámbar de 3 px a la izquierda + `aria-current="page"`. Pie: usuario + botón de tema + «Cerrar sesión».
-- **Tablet (768–1023)**: barra contraída a 64 px, solo iconos con tooltip; el pie apila avatar, tema y cerrar sesión.
+- **Tablet (768–1023)**: barra contraída a 64 px, solo iconos con tooltip; el pie apila avatar (botón que abre la hoja «Cuenta», §7.11), tema y cerrar sesión.
 - **Móvil**: barra superior `sidebar` de 56 px (logo, botón de tema, avatar → hoja «Cuenta») y barra inferior `card` con borde superior: ítems icono + texto 12 px, activo con píldora `brand-subtle` de 56 × 30 px detrás del icono, texto `foreground` 600.
 - Navegación móvil (decisión de v0.1, sin cambios): barra inferior + «Más»; Sprint 1–3: Inicio · Productos · Cuenta/Más.
 - «Saltar al contenido» como primer enfocable; área segura de iOS en la barra inferior.
@@ -490,3 +490,4 @@ Los cinco puntos fueron aprobados el 2026-11-26.
 | 0.1.1 | 2026-10-30 | Posición de los botones en móvil (§7.1); enlace a `copy.md` (§9) |
 | 0.1.2 | 2026-11-05 | Barra inferior móvil del Sprint 1 y cómo crece hasta «Más» (§7.8) |
 | 0.2 | 2026-11-25 | TT-19: propuesta B con nombres de shadcn/ui, claro y oscuro, densidad por ancho, badges, segmentado, menú «⋯», toasts propios, Drawer, botón sol/luna, alias v0.1 para la migración |
+| 0.2.1 | 2026-12-08 | Alineado con el código de TT-19 fase 2 (PR #20): en tablet el avatar de la barra contraída abre la hoja «Cuenta» (§7.11, §7.13); en móvil los toasts van 5,5 rem por encima de la barra inferior para no tapar «Nuevo» (§7.9) |
