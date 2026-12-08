@@ -161,7 +161,7 @@ describe('Página «Categorías» (HU-15 CA-25)', () => {
     const u = userEvent.setup()
     await screen.findByRole('list', { name: 'Categorías' })
     await u.click(within(rowOf('Alimentos')).getByRole('button', { name: 'Desactivar Alimentos' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Todavía no se puede desactivar «Alimentos»' })
+    const dialog = await screen.findByRole('alertdialog', { name: 'Todavía no se puede desactivar «Alimentos»' })
     expect(within(dialog).getByText('Primero desactiva sus subcategorías activas: «Granos», «Lácteos».')).toBeInTheDocument()
     expect(within(dialog).queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument()
     await u.click(within(dialog).getByRole('button', { name: 'Entendido' }))
@@ -178,7 +178,7 @@ describe('Página «Categorías» (HU-15 CA-25)', () => {
     const u = userEvent.setup()
     await screen.findByRole('list', { name: 'Categorías' })
     await u.click(within(rowOf('Granos')).getByRole('button', { name: 'Desactivar Granos' }))
-    const dialog = await screen.findByRole('dialog', { name: '¿Desactivar «Granos»?' })
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Desactivar «Granos»?' })
     expect(within(dialog).getByText('3 productos conservan esta categoría.')).toBeInTheDocument()
     await u.click(within(dialog).getByRole('button', { name: 'Desactivar' }))
     expect(await screen.findByText('«Granos» desactivada.')).toBeInTheDocument()
@@ -193,13 +193,13 @@ describe('Página «Categorías» (HU-15 CA-25)', () => {
     const u = userEvent.setup()
     await screen.findByRole('list', { name: 'Categorías' })
     await u.click(within(rowOf('Lácteos')).getByRole('button', { name: 'Desactivar Lácteos' }))
-    const dialog = await screen.findByRole('dialog', { name: '¿Desactivar «Lácteos»?' })
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Desactivar «Lácteos»?' })
     expect(within(dialog).queryByText(/conservan? esta categoría/)).not.toBeInTheDocument()
     await u.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
 
     await u.click(screen.getByLabelText(/^Mostrar inactivas/))
     await u.click(within(rowOf('Mermeladas')).getByRole('button', { name: 'Activar Mermeladas' }))
-    expect(await screen.findByRole('dialog', { name: 'Primero activa «Alimentos › Confituras»' })).toBeInTheDocument()
+    expect(await screen.findByRole('alertdialog', { name: 'Primero activa «Alimentos › Confituras»' })).toBeInTheDocument()
   })
 
   it('móvil: «⋯» abre la hoja de acciones con la nota de último nivel', async () => {

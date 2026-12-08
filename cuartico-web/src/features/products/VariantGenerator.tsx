@@ -1,7 +1,15 @@
+import { Toggle } from '@base-ui/react/toggle'
+import { Check, Info, X } from 'lucide-react'
 import { useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Icon } from '../../components/Icon'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Field, FieldDescription } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 import { useFocusAfterRender } from '../../components/useFocusAfterRender'
+import { OptionalHint, SuffixInput } from './formParts'
 import {
   addColors,
   addSizes,
@@ -112,16 +120,27 @@ export function VariantGenerator({ idPrefix, existing, takenSkus, unitShort, onA
   const noSubmit = (e: KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && e.preventDefault()
 
   const chips = (axis: Axis, list: string[]) => (
-    <ul className="chips" ref={chipLists[axis]} aria-label={t(axis === 'size' ? 'gen.chosen_sizes' : 'gen.chosen_colors')}>
+    <ul
+      className="m-0 flex list-none flex-wrap gap-1.5 p-0 empty:hidden"
+      ref={chipLists[axis]}
+      aria-label={t(axis === 'size' ? 'gen.chosen_sizes' : 'gen.chosen_colors')}
+    >
       {list.map((v, i) => (
-        <li className="chip" key={v}>
+        <li
+          key={v}
+          className="inline-flex items-center gap-0.5 rounded-full border border-solid border-primary/25 bg-brand-subtle ps-2.5 text-sm font-medium text-brand-subtle-foreground"
+        >
           {v}
           <button
             type="button"
+            className={cn(
+              'grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-current md:size-8',
+              'hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+            )}
             aria-label={t(axis === 'size' ? 'gen.remove_size' : 'gen.remove_color', { v })}
             onClick={() => remove(axis, i)}
           >
-            <Icon name="x" />
+            <X aria-hidden="true" className="size-4" />
           </button>
         </li>
       ))}
@@ -129,10 +148,9 @@ export function VariantGenerator({ idPrefix, existing, takenSkus, unitShort, onA
   )
 
   const tagField = (axis: Axis) => (
-    <div className="tag-row">
-      <input
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+      <Input
         ref={inputs[axis]}
-        className="c-input"
         id={id(axis)}
         maxLength={60}
         autoComplete="off"
@@ -143,69 +161,68 @@ export function VariantGenerator({ idPrefix, existing, takenSkus, unitShort, onA
         onChange={onChange(axis)}
         onKeyDown={onKeyDown(axis)}
       />
-      <button type="button" className="c-btn c-btn--secondary" onClick={() => onAddClick(axis)}>
+      <Button variant="outline" onClick={() => onAddClick(axis)}>
         {t('gen.add')}
         <span className="sr-only"> {t(axis === 'size' ? 'gen.sizes' : 'gen.colors')}</span>
-      </button>
+      </Button>
     </div>
   )
 
   return (
-    <div className="gen">
-      <h3>{t('gen.title')}</h3>
-      <div className="c-field">
-        <label className="c-label" htmlFor={id('size')}>
-          {t('gen.sizes')}
-        </label>
+    // Borde discontinuo (propuesta B): es un "taller" dentro de la tarjeta, no otra tarjeta.
+    <div className="grid gap-4 rounded-lg border border-dashed border-input p-4">
+      <h3 className="text-[0.9375rem] leading-tight font-semibold">{t('gen.title')}</h3>
+      <Field>
+        <Label htmlFor={id('size')}>{t('gen.sizes')}</Label>
         {tagField('size')}
-        <p className="c-help" id={id('size-help')}>
-          {t('gen.sizes_help')}
-        </p>
-        <div className="presets" role="group" aria-labelledby={id('presets-label')}>
-          <span className="c-help" id={id('presets-label')}>
+        <FieldDescription id={id('size-help')}>{t('gen.sizes_help')}</FieldDescription>
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-labelledby={id('presets-label')}>
+          <span className="me-1 text-sm text-muted-foreground" id={id('presets-label')}>
             {t('gen.presets')}
           </span>
           {SIZE_PRESETS.map((s) => (
-            <button
+            <Toggle
               key={s}
-              type="button"
-              className="c-btn c-btn--secondary c-btn--sm preset"
-              aria-pressed={sizes.includes(s)}
-              onClick={() => togglePreset(s)}
+              pressed={sizes.includes(s)}
+              onPressedChange={() => togglePreset(s)}
+              className={cn(
+                'inline-flex min-h-11 min-w-12 cursor-pointer items-center justify-center gap-1 rounded-full border border-solid border-border bg-card px-3 md:min-h-9',
+                '[font-family:inherit] text-sm font-medium text-foreground hover:bg-accent',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                // Elegida: color de marca Y una marca ✓ (el estado no va solo en el color)
+                'data-pressed:border-primary data-pressed:bg-brand-subtle data-pressed:text-brand-subtle-foreground',
+              )}
             >
+              {sizes.includes(s) && <Check aria-hidden="true" className="size-3.5" />}
               {s}
-            </button>
+            </Toggle>
           ))}
         </div>
         {chips('size', sizes)}
-      </div>
+      </Field>
 
-      <div className="c-field">
-        <label className="c-label" htmlFor={id('color')}>
-          {t('gen.colors')}
-        </label>
+      <Field>
+        <Label htmlFor={id('color')}>{t('gen.colors')}</Label>
         {tagField('color')}
-        <p className="c-help" id={id('color-help')}>
-          {t('gen.colors_help')}
-        </p>
+        <FieldDescription id={id('color-help')}>{t('gen.colors_help')}</FieldDescription>
         {chips('color', colors)}
         <div role="status">
           {similar && (
-            <div className="c-alert c-alert--warning c-alert--sm">
-              <Icon name="info" />
-              <span>{t('variant.similar_color', similar)}</span>
-            </div>
+            <Alert variant="warning" role="none" className="py-2">
+              <Info aria-hidden="true" />
+              <AlertDescription>{t('variant.similar_color', similar)}</AlertDescription>
+            </Alert>
           )}
         </div>
-      </div>
+      </Field>
 
-      <div className="grid-2">
-        <div className="c-field">
-          <label className="c-label" htmlFor={id('prefix')}>
-            {t('gen.prefix')} <span className="hint">{t('common.optional')}</span>
-          </label>
-          <input
-            className="c-input"
+      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+        <Field>
+          <Label htmlFor={id('prefix')}>
+            {t('gen.prefix')} <OptionalHint required={false} />
+          </Label>
+          <Input
+            className="font-mono"
             id={id('prefix')}
             maxLength={20}
             autoComplete="off"
@@ -217,40 +234,30 @@ export function VariantGenerator({ idPrefix, existing, takenSkus, unitShort, onA
             onBlur={() => setPrefix(cleanPrefix(prefix))}
             onKeyDown={noSubmit}
           />
-          <p className="c-help" id={id('prefix-help')}>
-            {t('gen.prefix_help')}
-          </p>
-        </div>
-        <div className="c-field">
-          <label className="c-label" htmlFor={id('min')}>
-            {t('gen.min')}
-          </label>
-          <div className="c-input-group">
-            <input
-              className="c-input num"
-              id={id('min')}
-              inputMode="decimal"
-              autoComplete="off"
-              value={min}
-              onChange={(e) => setMin(e.target.value)}
-              onKeyDown={noSubmit}
-            />
-            <span className="suffix" aria-hidden="true">
-              {unitShort}
-            </span>
-          </div>
-        </div>
+          <FieldDescription id={id('prefix-help')}>{t('gen.prefix_help')}</FieldDescription>
+        </Field>
+        <Field>
+          <Label htmlFor={id('min')}>{t('gen.min')}</Label>
+          <SuffixInput
+            suffix={unitShort}
+            id={id('min')}
+            inputMode="decimal"
+            autoComplete="off"
+            value={min}
+            onChange={(e) => setMin(e.target.value)}
+            onKeyDown={noSubmit}
+          />
+        </Field>
       </div>
 
-      <div className="gen-foot">
-        <p className="gen-preview" role="status">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm font-medium" role="status">
           {preview}
         </p>
-        <button type="button" className="c-btn c-btn--secondary" disabled={fresh.length === 0} onClick={apply}>
+        <Button variant="outline" className="w-full md:w-auto" disabled={fresh.length === 0} onClick={apply}>
           {t('gen.apply', { count: fresh.length })}
-        </button>
+        </Button>
       </div>
     </div>
   )
 }
-

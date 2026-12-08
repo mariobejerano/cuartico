@@ -51,18 +51,18 @@ describe('Button (shadcn/ui sobre Base UI)', () => {
   })
 })
 
-describe('ConfirmDialog (Dialog de shadcn/ui sobre Base UI)', () => {
+describe('ConfirmDialog (AlertDialog de shadcn/ui sobre Base UI)', () => {
   it('abre un diálogo con título y descripción accesibles; Cancelar cierra y devuelve el foco', async () => {
     const ue = userEvent.setup()
     render(<Harness />)
     await ue.click(screen.getByRole('button', { name: 'Abrir' }))
 
-    const dialog = await screen.findByRole('dialog', { name: '¿Desactivar «Arroz»?' })
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Desactivar «Arroz»?' })
     expect(dialog).toHaveAccessibleDescription(/Podrás activarlo de nuevo\./)
     expect(dialog).toContainElement(document.activeElement as HTMLElement) // el foco entra en el diálogo
 
     await ue.click(screen.getByRole('button', { name: 'Cancelar' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Abrir' })).toHaveFocus()
   })
 
@@ -72,9 +72,9 @@ describe('ConfirmDialog (Dialog de shadcn/ui sobre Base UI)', () => {
     render(<Harness onConfirm={onConfirm} />)
 
     await ue.click(screen.getByRole('button', { name: 'Abrir' }))
-    await screen.findByRole('dialog')
+    await screen.findByRole('alertdialog')
     await ue.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(onConfirm).not.toHaveBeenCalled()
 
     await ue.click(screen.getByRole('button', { name: 'Abrir' }))
@@ -86,12 +86,12 @@ describe('ConfirmDialog (Dialog de shadcn/ui sobre Base UI)', () => {
     const ue = userEvent.setup()
     render(<Harness busy />)
     await ue.click(screen.getByRole('button', { name: 'Abrir' }))
-    await screen.findByRole('dialog')
+    await screen.findByRole('alertdialog')
 
     expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Desactivar' })).toHaveAttribute('aria-busy', 'true')
     await ue.keyboard('{Escape}')
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
   })
 
   it('si el botón que lo abrió ya no existe al cerrar, el foco va a #main', async () => {
@@ -123,16 +123,47 @@ describe('ConfirmDialog (Dialog de shadcn/ui sobre Base UI)', () => {
     await ue.click(screen.getByRole('button', { name: 'Abrir' }))
     await ue.click(await screen.findByRole('button', { name: 'Desactivar' }))
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Abrir' })).not.toBeInTheDocument()
     await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
+  })
+
+  it('kind="form" (pide datos): role="dialog", el foco va al primer campo y pulsar fuera no cierra', async () => {
+    function AsksData() {
+      const [open, setOpen] = useState(false)
+      return (
+        <CSPProvider disableStyleElements>
+          <Button onClick={() => setOpen(true)}>Abrir</Button>
+          <ConfirmDialog
+            kind="form"
+            open={open}
+            title="Convertir"
+            cancelLabel="Cancelar"
+            confirmLabel="Convertir"
+            onCancel={() => setOpen(false)}
+            onConfirm={() => setOpen(false)}
+          >
+            <label htmlFor="size">Talla</label>
+            <input id="size" />
+          </ConfirmDialog>
+        </CSPProvider>
+      )
+    }
+    const ue = userEvent.setup()
+    render(<AsksData />)
+    await ue.click(screen.getByRole('button', { name: 'Abrir' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Convertir' })
+    await waitFor(() => expect(screen.getByLabelText('Talla')).toHaveFocus())
+    await ue.click(document.body)
+    expect(dialog).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('informativo: un solo botón', async () => {
     const ue = userEvent.setup()
     render(<Harness info />)
     await ue.click(screen.getByRole('button', { name: 'Abrir' }))
-    const dialog = await screen.findByRole('dialog')
+    const dialog = await screen.findByRole('alertdialog')
     expect(screen.getAllByRole('button').filter((b) => dialog.contains(b))).toHaveLength(1)
   })
 })
@@ -142,7 +173,7 @@ describe('Guardarraíl CSP: ningún <style> en el DOM (ADR-004)', () => {
     const ue = userEvent.setup()
     render(<Harness />)
     await ue.click(screen.getByRole('button', { name: 'Abrir' }))
-    await screen.findByRole('dialog')
+    await screen.findByRole('alertdialog')
     expect(styleCount()).toBe(0)
   })
 

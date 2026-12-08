@@ -1,20 +1,29 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
+import { ChevronLeft, CircleAlert, Info, PackageOpen, Power } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FocusEvent, type ReactNode } from 'react'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button, ButtonSpinner, buttonVariants } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Field, FieldDescription } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { cn } from '@/lib/utils'
 import { isApiError } from '../../api/errors'
 import { productsApi } from '../../api/products'
 import { UNITS, type ProductResponse, type ProductType } from '../../api/types'
 import { hasRole } from '../../auth/roles'
 import { useCurrentUser } from '../../auth/useSession'
-import { Alert } from '../../components/Alert'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { FieldErrorText, listError, msg, useFieldErrorText } from '../../components/fieldMessage'
-import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/toast'
 import { DESKTOP_QUERY } from '../../components/useMediaQuery'
 import { useDocumentTitle } from '../../components/useDocumentTitle'
@@ -24,7 +33,7 @@ import { useCategories, useRefreshCategories } from '../categories/queries'
 import { categoryPath, productFormOptions } from '../categories/tree'
 import { ConvertToVariantsCard } from './ConvertToVariantsCard'
 import { DraftVariantList } from './DraftVariantList'
-import { MoneyValue } from './MoneyValue'
+import { FormActions, OptionalHint, SuffixInput } from './formParts'
 import { useListPath } from './navigation'
 import {
   buildProductFormSchema,
@@ -36,6 +45,7 @@ import {
   type ProductFormValues,
 } from './productSchema'
 import { productKeys, useProduct, useSaveProduct } from './queries'
+import { ReadOnlyNote, StockStats } from './StockStats'
 import { isUnitLocked, LOCKED_UNIT, typeChangeNotes, usesApplianceFields, type TypeChangeNotes } from './typeRules'
 import { useProductFormat } from './useProductFormat'
 import { useToggleActive } from './useToggleActive'
@@ -74,24 +84,42 @@ export default function ProductFormPage() {
   else if (product.data) body = <ProductForm key={product.data.id} product={product.data} listPath={listPath} />
   else if (notFound)
     body = (
-      <section className="c-empty">
-        <Icon name="empty" />
-        <h2>{t('products.not_found_title')}</h2>
-        <p>{t('products.not_found_body')}</p>
-        <Link className="c-btn c-btn--secondary" to={listPath}>
-          {t('products.back_to_list')}
-        </Link>
-      </section>
+      <EmptyState
+        icon={PackageOpen}
+        title={t('products.not_found_title')}
+        action={
+          <Link className={buttonVariants({ variant: 'outline' })} to={listPath}>
+            {t('products.back_to_list')}
+          </Link>
+        }
+      >
+        <p className="m-0">{t('products.not_found_body')}</p>
+      </EmptyState>
     )
   else if (product.isError)
     body = <ErrorAlert message={messageForError(product.error)} onRetry={() => void product.refetch()} />
-  else body = <div className="spinner spinner--lg" role="status" aria-label={t('common.loading')} />
+  else
+    body = (
+      <div
+        role="status"
+        aria-label={t('common.loading')}
+        className="mx-auto my-8 size-8 animate-spin rounded-full border-3 border-solid border-primary border-r-transparent motion-reduce:[animation-duration:2.4s]"
+      />
+    )
 
   return (
     <>
-      <Link className="back-link desktop-only" to={listPath}>
-        <Icon name="left" />
-        <span>{t('products.back_to_list')}</span>
+      {/* En móvil, «Volver» está en la barra superior (TopBar) */}
+      <Link
+        to={listPath}
+        className={cn(
+          'hidden min-h-11 items-center gap-1.5 justify-self-start rounded-sm md:inline-flex',
+          'text-sm font-medium text-muted-foreground no-underline hover:text-foreground',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        )}
+      >
+        <ChevronLeft aria-hidden="true" className="size-4" />
+        {t('products.back_to_list')}
       </Link>
       {body}
     </>
@@ -357,7 +385,7 @@ function ProductForm({ product, listPath }: ProductFormProps) {
     'aria-describedby': [...describedBy, errors[name] ? `f-${name}-error` : ''].filter(Boolean).join(' ') || undefined,
   })
   const fieldError = (name: ProductFormField) => <FieldErrorText id={`f-${name}-error`} text={errorText(errors[name])} />
-  const hint = (required: boolean) => <span className="hint">{t(required ? 'common.required' : 'common.optional')}</span>
+  const hint = (required: boolean) => <OptionalHint required={required} />
 
   const currencyOptions = currency && !(CURRENCIES as readonly string[]).includes(currency) ? [...CURRENCIES, currency] : CURRENCIES
   const busy = save.isPending
@@ -365,53 +393,50 @@ function ProductForm({ product, listPath }: ProductFormProps) {
   const lockedName = notes.unitLockedBy ? t(`product_type.${notes.unitLockedBy}`) : ''
 
   return (
-    <div className="form-layout">
-      <div className="page-head">
-        <h1 className="mobile-sr">
-          {t(current ? 'products.edit_title' : 'products.new')}
-          {current && !current.active && <span className="c-badge c-badge--neutral">{t('products.badge_inactive')}</span>}
-        </h1>
-      </div>
+    <div className="grid max-w-[52rem] gap-4">
+      {/* En móvil el título vive en la barra superior (TopBar): el h1 queda solo para lectores de pantalla */}
+      <h1 className="text-2xl leading-tight font-bold max-md:sr-only md:flex md:flex-wrap md:items-center md:gap-3">
+        {t(current ? 'products.edit_title' : 'products.new')}
+        {current && !current.active && <Badge variant="neutral">{t('products.badge_inactive')}</Badge>}
+      </h1>
 
       <div className="grid gap-3 empty:hidden" ref={conflictRef}>
         {versionConflict && (
-          <Alert
-            variant="danger"
-            title={t('products.version_conflict_title')}
-            action={
-              <button type="button" className="c-btn c-btn--secondary" onClick={() => void reload()}>
+          <Alert variant="danger">
+            <CircleAlert aria-hidden="true" />
+            <AlertTitle>{t('products.version_conflict_title')}</AlertTitle>
+            <AlertDescription>
+              <p>{t('products.version_conflict_body')}</p>
+              <Button variant="outline" size="sm" className="mt-1 justify-self-start" onClick={() => void reload()}>
                 {t('products.reload')}
-              </button>
-            }
-          >
-            {t('products.version_conflict_body')}
+              </Button>
+            </AlertDescription>
           </Alert>
         )}
         {submitError && <ErrorAlert message={submitError} onRetry={() => void submit()} />}
       </div>
 
-      <form className="form-layout" onSubmit={submit} noValidate>
-        <div className="card">
-          <h2>{t('products.section_data')}</h2>
-          <div className="fields">
-            <div className="c-field">
-              <label className="c-label" htmlFor="f-name">
+      <form className="grid gap-4" onSubmit={submit} noValidate>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('products.section_data')}</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 md:gap-5">
+            <Field>
+              <Label htmlFor="f-name">
                 {t('products.name')} {hint(true)}
-              </label>
-              <input className="c-input" autoComplete="off" maxLength={120} {...a11y('name')} {...register('name')} />
-              <p className="c-help" id="f-name-help">
-                {t('products.name_help')}
-              </p>
+              </Label>
+              <Input autoComplete="off" maxLength={120} {...a11y('name')} {...register('name')} />
+              <FieldDescription id="f-name-help">{t('products.name_help')}</FieldDescription>
               {fieldError('name')}
-            </div>
+            </Field>
 
             {/* Categoría a ancho completo: las rutas («Electrodomésticos › Cocina › Ollas») son largas */}
-            <div className="c-field">
-              <label className="c-label" htmlFor="f-categoryId">
+            <Field>
+              <Label htmlFor="f-categoryId">
                 {t('products.category')} {hint(true)}
-              </label>
-              <select
-                className="c-select"
+              </Label>
+              <NativeSelect
                 {...a11y('categoryId', type ? ['f-categoryId-type', 'f-categoryId-help'] : ['f-categoryId-help'])}
                 {...register('categoryId', { onChange: onCategoryChange })}
               >
@@ -421,15 +446,13 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                     {o.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
               {type && (
-                <p className="type-line" id="f-categoryId-type">
-                  <span className="c-tag">{t('products.type_tag', { type: typeName })}</span>
+                <p className="flex flex-wrap gap-2" id="f-categoryId-type">
+                  <Badge variant="brand">{t('products.type_tag', { type: typeName })}</Badge>
                 </p>
               )}
-              <p className="c-help" id="f-categoryId-help">
-                {t('products.category_help')}
-              </p>
+              <FieldDescription id="f-categoryId-help">{t('products.category_help')}</FieldDescription>
               {fieldError('categoryId')}
               {categories.isError && (
                 <ErrorAlert message={messageForError(categories.error)} onRetry={() => void categories.refetch()} />
@@ -437,58 +460,57 @@ function ProductForm({ product, listPath }: ProductFormProps) {
               {/* Región viva: el lector de pantalla anuncia lo que cambia al elegir otro tipo */}
               <div role="status">
                 {(notes.dropsApplianceFields || notes.unitLockedBy) && (
-                  <div className="c-alert c-alert--warning c-alert--sm">
-                    <Icon name="info" />
-                    <ul className="plain-list">
+                  <Alert variant="warning" role="none" className="py-2">
+                    <Info aria-hidden="true" />
+                    <ul className="col-start-2 m-0 grid list-none gap-1 p-0">
                       {notes.dropsApplianceFields && <li>{t('products.type_change_attrs')}</li>}
                       {notes.unitLockedBy && (
                         <li>{t('products.type_change_unit', { unit: t(`unit.${LOCKED_UNIT}`), type: lockedName })}</li>
                       )}
                     </ul>
-                  </div>
+                  </Alert>
                 )}
               </div>
-            </div>
+            </Field>
 
-            <div className="grid-2">
-              <div className="c-field">
-                <label className="c-label" htmlFor="f-brand">
+            <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+              <Field>
+                <Label htmlFor="f-brand">
                   {t('products.brand')} {hint(false)}
-                </label>
-                <input className="c-input" autoComplete="off" maxLength={80} {...a11y('brand', [])} {...register('brand')} />
+                </Label>
+                <Input autoComplete="off" maxLength={80} {...a11y('brand', [])} {...register('brand')} />
                 {fieldError('brand')}
-              </div>
+              </Field>
 
-              <div className="c-field">
-                <label className="c-label" htmlFor="f-unit">
+              <Field>
+                <Label htmlFor="f-unit">
                   {t('products.unit')} {hint(true)}
-                </label>
+                </Label>
                 {/* Con el tipo que la fija, se ve «Unidad (u)» deshabilitada y la ayuda explica por qué (CA-17) */}
-                <select className="c-select" {...a11y('unit')} {...register('unit')} disabled={unitLocked}>
+                <NativeSelect {...a11y('unit')} {...register('unit')} disabled={unitLocked}>
                   <option value="">{t('products.unit_placeholder')}</option>
                   {UNITS.map((u) => (
                     <option key={u} value={u}>
                       {t(`unit.${u}`)}
                     </option>
                   ))}
-                </select>
-                <p className="c-help" id="f-unit-help">
+                </NativeSelect>
+                <FieldDescription id="f-unit-help">
                   {unitLocked ? t('products.unit_locked_help', { type: typeName }) : t('products.unit_help')}
-                </p>
+                </FieldDescription>
                 {fieldError('unit')}
-              </div>
+              </Field>
             </div>
 
             {/* Solo electrodomésticos (CA-16). Si se cambia a otro tipo, los valores quedan ocultos (no se envían)
                 y reaparecen si se vuelve a un electrodoméstico. */}
             {usesApplianceFields(type) && (
-              <div className="grid-2">
-                <div className="c-field">
-                  <label className="c-label" htmlFor="f-model">
+              <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+                <Field>
+                  <Label htmlFor="f-model">
                     {t('products.model')} {hint(false)}
-                  </label>
-                  <input
-                    className="c-input"
+                  </Label>
+                  <Input
                     autoComplete="off"
                     autoCapitalize="characters"
                     spellCheck={false}
@@ -496,215 +518,188 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                     {...a11y('model')}
                     {...register('model')}
                   />
-                  <p className="c-help" id="f-model-help">
-                    {t('products.model_help')}
-                  </p>
+                  <FieldDescription id="f-model-help">{t('products.model_help')}</FieldDescription>
                   {fieldError('model')}
-                </div>
-                <div className="c-field">
-                  <label className="c-label" htmlFor="f-warrantyMonths">
+                </Field>
+                <Field>
+                  <Label htmlFor="f-warrantyMonths">
                     {t('products.warranty')} {hint(false)}
-                  </label>
-                  <div className="c-input-group">
-                    <input
-                      className="c-input num"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      maxLength={3}
-                      {...a11y('warrantyMonths')}
-                      {...register('warrantyMonths')}
-                    />
-                    <span className="suffix" aria-hidden="true">
-                      {t('products.months')}
-                    </span>
-                  </div>
-                  <p className="c-help" id="f-warrantyMonths-help">
-                    {t('products.warranty_help')}
-                  </p>
+                  </Label>
+                  <SuffixInput
+                    suffix={t('products.months')}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={3}
+                    {...a11y('warrantyMonths')}
+                    {...register('warrantyMonths')}
+                  />
+                  <FieldDescription id="f-warrantyMonths-help">{t('products.warranty_help')}</FieldDescription>
                   {fieldError('warrantyMonths')}
-                </div>
+                </Field>
               </div>
             )}
 
-            <fieldset aria-describedby="f-salePrice-help">
-              <legend>
+            <fieldset aria-describedby="f-salePrice-help" className="m-0 grid min-w-0 gap-1.5 border-0 p-0">
+              <legend className="mb-1.5 p-0 text-sm leading-tight font-medium">
                 {t('products.sale_price')} {hint(false)}
               </legend>
-              <div className="price-row">
-                <div className="c-field">
+              <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-3">
+                <div>
                   <label className="sr-only" htmlFor="f-salePrice">
                     {t('products.amount')}
                   </label>
-                  <input className="c-input num" inputMode="decimal" autoComplete="off" {...a11y('salePrice')} {...register('salePrice')} />
+                  <Input
+                    className="tabular-nums"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    {...a11y('salePrice')}
+                    {...register('salePrice')}
+                  />
                 </div>
-                <div className="c-field">
+                <div>
                   <label className="sr-only" htmlFor="f-salePriceCurrency">
                     {t('products.currency')}
                   </label>
-                  <select className="c-select" {...a11y('salePriceCurrency', [])} {...register('salePriceCurrency')}>
+                  <NativeSelect {...a11y('salePriceCurrency', [])} {...register('salePriceCurrency')}>
                     {currencyOptions.map((c) => (
                       <option key={c} value={c}>
                         {c}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
               </div>
-              <p className="c-help" id="f-salePrice-help">
-                {t('products.sale_price_help')}
-              </p>
+              <FieldDescription id="f-salePrice-help">{t('products.sale_price_help')}</FieldDescription>
               {fieldError('salePrice')}
             </fieldset>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        {/* «Inventario» (prototipo products-v2): SKU y stock mínimo, o (alta con variantes) el generador y sus filas.
-            Un producto con variantes en edición no la tiene: sus variantes van en su propia tarjeta (CA-22). */}
+        {/* «Inventario» (prototipo products-v2 y propuesta B): SKU y stock mínimo y, en una edición, el stock en solo
+            lectura; o (alta con variantes) el generador y sus filas. Un producto con variantes en edición no la tiene:
+            sus variantes van en su propia tarjeta (CA-22). */}
         {!(current && current.hasVariants) && (
-        <div className="card">
-          <h2>{t('products.section_inventory')}</h2>
-          <div className="fields">
-            {!current && (
-              // Casilla nativa, no interruptor: el cambio se aplica al «Guardar», no al tocarla (ux-notes §4).
-              <div className="c-field">
-                <label className="c-check">
-                  <input
-                    type="checkbox"
-                    aria-describedby="f-hasVariants-help"
-                    {...register('hasVariants', { onChange: () => setHasVariantsTouched(true) })}
-                  />{' '}
-                  <span>{t('products.has_variants')}</span>
-                </label>
-                <p className="c-help" id="f-hasVariants-help">
-                  {t('products.has_variants_help')}
-                </p>
-              </div>
-            )}
-            {hasVariants ? (
-              // Las filas generadas no se pierden si se desmarca y se vuelve a marcar (solo se envían si está marcada).
-              <div>
-                <VariantGenerator
-                  idPrefix={GEN_ID}
-                  existing={draftRows ?? []}
-                  takenSkus={(draftRows ?? []).map((r) => r.sku)}
-                  unitShort={unitShort}
-                  onApply={onGenerate}
-                />
-                <div className="v-count">
-                  <span role="status">{draftFields.length > 0 ? t('variants.count', { count: draftFields.length }) : ''}</span>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('products.section_inventory')}</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 md:gap-5">
+              {!current && (
+                // Casilla nativa, no interruptor: el cambio se aplica al «Guardar», no al tocarla (ux-notes §4).
+                <Field>
+                  <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-control font-medium">
+                    <input
+                      type="checkbox"
+                      className="m-0 size-5 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      aria-describedby="f-hasVariants-help"
+                      {...register('hasVariants', { onChange: () => setHasVariantsTouched(true) })}
+                    />
+                    <span>{t('products.has_variants')}</span>
+                  </label>
+                  <FieldDescription id="f-hasVariants-help">{t('products.has_variants_help')}</FieldDescription>
+                </Field>
+              )}
+              {hasVariants ? (
+                // Las filas generadas no se pierden si se desmarca y se vuelve a marcar (solo se envían si está marcada).
+                <div className="grid gap-3">
+                  <VariantGenerator
+                    idPrefix={GEN_ID}
+                    existing={draftRows ?? []}
+                    takenSkus={(draftRows ?? []).map((r) => r.sku)}
+                    unitShort={unitShort}
+                    onApply={onGenerate}
+                  />
+                  <p className="text-sm text-muted-foreground empty:hidden" role="status">
+                    {draftFields.length > 0 ? t('variants.count', { count: draftFields.length }) : ''}
+                  </p>
+                  <DraftVariantList
+                    idPrefix="draft"
+                    rows={draftFields.map((f, i) => ({ ...(draftRows?.[i] ?? f), fieldId: f.id }))}
+                    label={t('variants.count', { count: draftFields.length })}
+                    unitShort={unitShort}
+                    registerField={(i, field) =>
+                      register(`variants.${i}.${field}`, {
+                        onBlur:
+                          field === 'sku'
+                            ? (e: FocusEvent<HTMLInputElement>) =>
+                                setValue(`variants.${i}.sku`, e.target.value.trim().toUpperCase(), {
+                                  shouldValidate: true,
+                                  shouldDirty: true,
+                                })
+                            : undefined,
+                      })
+                    }
+                    errorOf={(i, field) => errorText(errors.variants?.[i]?.[field === 'options' ? 'size' : field])}
+                    onRemove={removeDraft}
+                    focusWhenEmpty={focusGenerator}
+                  />
+                  <FieldErrorText id="f-variants-error" text={errorText(listError(errors.variants))} />
+                  <FieldDescription>{t('products.stock_new_note_variants')}</FieldDescription>
                 </div>
-                <DraftVariantList
-                  idPrefix="draft"
-                  rows={draftFields.map((f, i) => ({ ...(draftRows?.[i] ?? f), fieldId: f.id }))}
-                  label={t('variants.count', { count: draftFields.length })}
-                  unitShort={unitShort}
-                  registerField={(i, field) =>
-                    register(`variants.${i}.${field}`, {
-                      onBlur:
-                        field === 'sku'
-                          ? (e: FocusEvent<HTMLInputElement>) =>
-                              setValue(`variants.${i}.sku`, e.target.value.trim().toUpperCase(), {
-                                shouldValidate: true,
-                                shouldDirty: true,
-                              })
-                          : undefined,
-                    })
-                  }
-                  errorOf={(i, field) => errorText(errors.variants?.[i]?.[field === 'options' ? 'size' : field])}
-                  onRemove={removeDraft}
-                  focusWhenEmpty={focusGenerator}
-                />
-                <FieldErrorText
-                  id="f-variants-error"
-                  text={errorText(listError(errors.variants))}
-                />
-                <p className="c-help">{t('products.stock_new_note_variants')}</p>
-              </div>
-            ) : (
-            <div className="grid-2">
-              <div className="c-field">
-                <label className="c-label" htmlFor="f-sku">
-                  {t('products.sku')} {hint(false)}
-                </label>
-                <input
-                  className="c-input"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  maxLength={50}
-                  {...a11y('sku')}
-                  {...register('sku', {
-                    // Al salir, en mayúsculas: el usuario ve lo que guardará el backend (CA-2).
-                    onBlur: (e: FocusEvent<HTMLInputElement>) =>
-                      setValue('sku', e.target.value.trim().toUpperCase(), { shouldValidate: true, shouldDirty: true }),
-                  })}
-                />
-                <p className="c-help" id="f-sku-help">
-                  {t('products.sku_help')}
-                </p>
-                {fieldError('sku')}
-              </div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+                  <Field>
+                    <Label htmlFor="f-sku">
+                      {t('products.sku')} {hint(false)}
+                    </Label>
+                    <Input
+                      className="font-mono"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                      maxLength={50}
+                      {...a11y('sku')}
+                      {...register('sku', {
+                        // Al salir, en mayúsculas: el usuario ve lo que guardará el backend (CA-2).
+                        onBlur: (e: FocusEvent<HTMLInputElement>) =>
+                          setValue('sku', e.target.value.trim().toUpperCase(), { shouldValidate: true, shouldDirty: true }),
+                      })}
+                    />
+                    <FieldDescription id="f-sku-help">{t('products.sku_help')}</FieldDescription>
+                    {fieldError('sku')}
+                  </Field>
 
-              <div className="c-field">
-                <label className="c-label" htmlFor="f-minStock">
-                  {t('products.min_stock')} {hint(true)}
-                </label>
-                <div className="c-input-group">
-                  <input className="c-input num" inputMode="decimal" autoComplete="off" {...a11y('minStock')} {...register('minStock')} />
-                  <span className="suffix" aria-hidden="true">
-                    {shownUnit ? t(`unit_short.${shownUnit}`) : ''}
-                  </span>
+                  <Field>
+                    <Label htmlFor="f-minStock">
+                      {t('products.min_stock')} {hint(true)}
+                    </Label>
+                    <SuffixInput
+                      suffix={shownUnit ? t(`unit_short.${shownUnit}`) : ''}
+                      inputMode="decimal"
+                      autoComplete="off"
+                      {...a11y('minStock')}
+                      {...register('minStock')}
+                    />
+                    <FieldDescription id="f-minStock-help">{t('products.min_stock_help')}</FieldDescription>
+                    {fieldError('minStock')}
+                  </Field>
                 </div>
-                <p className="c-help" id="f-minStock-help">
-                  {t('products.min_stock_help')}
-                </p>
-                {fieldError('minStock')}
-              </div>
-            </div>
-            )}
-            {!current && !hasVariants && <p className="c-help">{t('products.stock_new_note')}</p>}
-          </div>
-        </div>
+              )}
+              {!current && !hasVariants && <FieldDescription>{t('products.stock_new_note')}</FieldDescription>}
+
+              {current && (
+                // Solo lectura: texto, nunca inputs, para que nadie intente cambiarlo (CA-7, CA-25).
+                <section aria-labelledby="f-stock-title" className="grid gap-3">
+                  <h3 id="f-stock-title" className="text-[0.9375rem] leading-tight font-bold">
+                    {t('products.section_stock')}
+                  </h3>
+                  <StockStats product={current} />
+                  <ReadOnlyNote>{t('products.stock_readonly_note')}</ReadOnlyNote>
+                </section>
+              )}
+            </CardContent>
+          </Card>
         )}
 
-        {current && !current.hasVariants && (
-          // Solo lectura: texto, nunca inputs, para que nadie intente cambiarlo (CA-7, CA-25).
-          <div className="card">
-            <h2>{t('products.section_stock')}</h2>
-            <dl className="ro-grid">
-              <div>
-                <dt>{t('products.on_hand')}</dt>
-                <dd>{fmt.quantity(current.stock.onHand, current.unit)}</dd>
-              </div>
-              <div>
-                <dt>{t('products.reserved')}</dt>
-                <dd>{fmt.quantity(current.stock.reserved, current.unit)}</dd>
-              </div>
-              <div>
-                <dt>{t('products.available')}</dt>
-                <dd>{fmt.quantity(current.stock.available, current.unit)}</dd>
-              </div>
-              <div>
-                <dt>{t('products.avg_cost')}</dt>
-                <dd><MoneyValue amount={current.stock.averageCost} currency={current.stock.costCurrency} /></dd>
-              </div>
-            </dl>
-            <p className="ro-note">
-              <Icon name="lock" />
-              <span>{t('products.stock_readonly_note')}</span>
-            </p>
-          </div>
-        )}
-
-        <div className="btn-bar">
-          <Link className="c-btn c-btn--secondary" to={listPath}>
+        <FormActions>
+          <Link className={buttonVariants({ variant: 'outline' })} to={listPath}>
             {t('common.cancel')}
           </Link>
-          <button className="c-btn c-btn--primary" type="submit" disabled={busy} aria-busy={busy || undefined}>
-            {busy && <span className="spinner" aria-hidden="true" />}
-            <span>{t(busy ? 'common.saving' : 'products.save')}</span>
-          </button>
-        </div>
+          <Button type="submit" disabled={busy} aria-busy={busy || undefined}>
+            {busy && <ButtonSpinner />}
+            {t(busy ? 'common.saving' : 'products.save')}
+          </Button>
+        </FormActions>
       </form>
 
       {/* HU-16: tallas y colores. Fuera del formulario: se guarda al momento, como el estado del producto. */}
@@ -732,21 +727,24 @@ function ProductForm({ product, listPath }: ProductFormProps) {
 
       {current && isAdmin && (
         // Separado del formulario: cambiar el estado no depende de «Guardar» (CA-24: solo ADMIN).
-        <div className="card status-card">
-          <div>
-            <h2>{t('products.section_status')}</h2>
-            <p className="muted small">
-              {t(current.active ? 'products.status_text_active' : 'products.status_text_inactive')}
-            </p>
-          </div>
-          <button type="button" className="c-btn c-btn--secondary" onClick={() => toggle(current)}>
-            {t(current.active ? 'products.deactivate_product' : 'products.activate_product')}
-          </button>
-        </div>
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <div className="grid gap-1">
+              <CardTitle>{t('products.section_status')}</CardTitle>
+              <CardDescription>
+                {t(current.active ? 'products.status_text_active' : 'products.status_text_inactive')}
+              </CardDescription>
+            </div>
+            <Button variant="outline" className="w-full md:w-auto" onClick={() => toggle(current)}>
+              <Power aria-hidden="true" />
+              {t(current.active ? 'products.deactivate_product' : 'products.activate_product')}
+            </Button>
+          </CardContent>
+        </Card>
       )}
 
       {current && (
-        <p className="audit">
+        <p className="text-xs text-muted-foreground">
           {t('products.audit', {
             createdBy: current.createdBy ?? '—',
             createdAt: fmt.dateTime(current.createdAt),

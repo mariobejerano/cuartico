@@ -1,7 +1,8 @@
+import { TriangleAlert } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProductResponse } from '../../api/types'
-import { Alert } from '../../components/Alert'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { messageForError } from '../../components/errorMessage'
 import { useToast } from '../../components/toast'
@@ -78,7 +79,7 @@ export function useToggleActive(onChanged?: (saved: ProductResponse) => void): {
       open={!!p}
       title={p ? t('products.deactivate_title', { name: p.name }) : ''}
       cancelLabel={t('common.cancel')}
-      confirmLabel={<span>{t(mutation.isPending ? 'products.deactivating' : 'products.deactivate')}</span>}
+      confirmLabel={t(mutation.isPending ? 'products.deactivating' : 'products.deactivate')}
       busy={mutation.isPending}
       onCancel={() => setConfirming(null)}
       onConfirm={confirmDeactivate}
@@ -86,10 +87,13 @@ export function useToggleActive(onChanged?: (saved: ProductResponse) => void): {
       <p>{t('products.deactivate_body')}</p>
       {p && hasStock && (
         <Alert variant="warning">
-          {t('products.deactivate_stock', {
-            onHand: fmt.quantity(p.stock.onHand, p.unit),
-            reserved: fmt.quantity(p.stock.reserved, p.unit),
-          })}
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription>
+            {t('products.deactivate_stock', {
+              onHand: fmt.quantity(p.stock.onHand, p.unit),
+              reserved: fmt.quantity(p.stock.reserved, p.unit),
+            })}
+          </AlertDescription>
         </Alert>
       )}
     </ConfirmDialog>

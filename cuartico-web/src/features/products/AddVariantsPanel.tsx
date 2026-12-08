@@ -2,6 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Button, ButtonSpinner } from '@/components/ui/button'
+import { FieldError } from '@/components/ui/field'
 import { isApiError } from '../../api/errors'
 import type { ProductResponse } from '../../api/types'
 import { ErrorAlert } from '../../components/ErrorAlert'
@@ -9,6 +11,7 @@ import { useFocusAfterRender } from '../../components/useFocusAfterRender'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { listError, useFieldErrorText } from '../../components/fieldMessage'
 import { DraftVariantList } from './DraftVariantList'
+import { FormActions } from './formParts'
 import { buildAddVariantsSchema, type AddVariantsFormValues } from './productSchema'
 import { useAddVariants } from './queries'
 import { RACE_CODES } from './useErrorToast'
@@ -93,7 +96,7 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
   const busy = add.isPending
 
   return (
-    <form className="add-panel" id="add-variants-panel" noValidate onSubmit={save}>
+    <form className="grid gap-4" id="add-variants-panel" noValidate onSubmit={save}>
       <VariantGenerator
         idPrefix={GEN_ID}
         existing={[...existing, ...(rows ?? [])]}
@@ -102,10 +105,10 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
         onApply={onApply}
       />
       {count > 0 && (
-        <div>
-          <div className="v-count">
-            <span role="status">{t('variants.staged', { count })}</span>
-          </div>
+        <div className="grid gap-2">
+          <p className="text-sm text-muted-foreground" role="status">
+            {t('variants.staged', { count })}
+          </p>
           <DraftVariantList
             idPrefix="staged"
             rows={fields.map((f, i) => ({ ...(rows?.[i] ?? f), fieldId: f.id }))}
@@ -126,17 +129,17 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
           />
         </div>
       )}
-      {rootError && <p className="c-error">{rootError}</p>}
+      {rootError && <FieldError className="m-0">{rootError}</FieldError>}
       <div className="grid gap-3 empty:hidden">{submitError && <ErrorAlert message={submitError} onRetry={() => void save()} />}</div>
-      <div className="btn-bar">
-        <button type="button" className="c-btn c-btn--secondary" onClick={onCancel}>
+      <FormActions>
+        <Button variant="outline" onClick={onCancel}>
           {t('common.cancel')}
-        </button>
-        <button type="submit" className="c-btn c-btn--primary" disabled={count === 0 || busy} aria-busy={busy || undefined}>
-          {busy && <span className="spinner" aria-hidden="true" />}
-          <span>{t(busy ? 'common.saving' : 'variants.save_new', { count })}</span>
-        </button>
-      </div>
+        </Button>
+        <Button type="submit" disabled={count === 0 || busy} aria-busy={busy || undefined}>
+          {busy && <ButtonSpinner />}
+          {t(busy ? 'common.saving' : 'variants.save_new', { count })}
+        </Button>
+      </FormActions>
     </form>
   )
 }

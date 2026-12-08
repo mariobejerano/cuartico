@@ -1,16 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CircleAlert } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type FocusEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button, ButtonSpinner } from '@/components/ui/button'
+import { Field } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { isApiError } from '../../api/errors'
 import { productsApi } from '../../api/products'
 import type { ProductResponse, VariantResponse } from '../../api/types'
-import { Alert } from '../../components/Alert'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { FieldErrorText, useFieldErrorText } from '../../components/fieldMessage'
 import { inputToDecimal } from './format'
+import { FormActions, SuffixInput } from './formParts'
 import {
   buildVariantEditSchema,
   isVariantField,
@@ -136,7 +143,7 @@ export function VariantEditRow({ product, variant, unitShort, onCancel, onSaved,
 
   return (
     <form
-      className="v-row v-row--edit"
+      className="grid gap-4 bg-muted/60 p-4 outline-2 -outline-offset-2 outline-ring outline-solid"
       noValidate
       onSubmit={submit}
       onKeyDown={(e) => {
@@ -147,17 +154,18 @@ export function VariantEditRow({ product, variant, unitShort, onCancel, onSaved,
       }}
       aria-labelledby={`${id}-t`}
     >
-      <div className="v-title" id={`${id}-t`}>
-        <span className="vt">{variantName(variant)}</span>
-        {!variant.active && <span className="c-badge c-badge--neutral">{t('variants.badge_inactive')}</span>}
+      <div className="flex flex-wrap items-center gap-2 text-[0.9375rem] font-semibold" id={`${id}-t`}>
+        <span>{variantName(variant)}</span>
+        {!variant.active && (
+          <Badge variant="neutral" dot={false}>
+            {t('variants.badge_inactive')}
+          </Badge>
+        )}
       </div>
-      <div className="v-fields">
-        <div className="c-field">
-          <label className="c-label" htmlFor={`${id}-size`}>
-            {t('variants.size')}
-          </label>
-          <input
-            className="c-input"
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Field>
+          <Label htmlFor={`${id}-size`}>{t('variants.size')}</Label>
+          <Input
             maxLength={20}
             autoComplete="off"
             autoCapitalize="characters"
@@ -167,20 +175,16 @@ export function VariantEditRow({ product, variant, unitShort, onCancel, onSaved,
               onBlur: (e: FocusEvent<HTMLInputElement>) => setValue('size', e.target.value.trim().toUpperCase()),
             })}
           />
-        </div>
-        <div className="c-field">
-          <label className="c-label" htmlFor={`${id}-color`}>
-            {t('variants.color')}
-          </label>
-          <input className="c-input" maxLength={30} autoComplete="off" {...a11y('color')} {...register('color')} />
+        </Field>
+        <Field>
+          <Label htmlFor={`${id}-color`}>{t('variants.color')}</Label>
+          <Input maxLength={30} autoComplete="off" {...a11y('color')} {...register('color')} />
           <FieldErrorText id={`${id}-color-error`} text={errorText(errors.color)} />
-        </div>
-        <div className="c-field">
-          <label className="c-label" htmlFor={`${id}-sku`}>
-            {t('products.sku')}
-          </label>
-          <input
-            className="c-input"
+        </Field>
+        <Field>
+          <Label htmlFor={`${id}-sku`}>{t('products.sku')}</Label>
+          <Input
+            className="font-mono"
             maxLength={50}
             autoComplete="off"
             autoCapitalize="characters"
@@ -191,43 +195,35 @@ export function VariantEditRow({ product, variant, unitShort, onCancel, onSaved,
             })}
           />
           <FieldErrorText id={`${id}-sku-error`} text={errorText(errors.sku)} />
-        </div>
-        <div className="c-field">
-          <label className="c-label" htmlFor={`${id}-minStock`}>
-            {t('products.min_stock')}
-          </label>
-          <div className="c-input-group">
-            <input className="c-input num" inputMode="decimal" autoComplete="off" {...a11y('minStock')} {...register('minStock')} />
-            <span className="suffix" aria-hidden="true">
-              {unitShort}
-            </span>
-          </div>
+        </Field>
+        <Field>
+          <Label htmlFor={`${id}-minStock`}>{t('products.min_stock')}</Label>
+          <SuffixInput suffix={unitShort} inputMode="decimal" autoComplete="off" {...a11y('minStock')} {...register('minStock')} />
           <FieldErrorText id={`${id}-minStock-error`} text={errorText(errors.minStock)} />
-        </div>
+        </Field>
       </div>
       <FieldErrorText id={`${id}-options-error`} text={optionsError} />
       {conflict && (
-        <Alert
-          variant="danger"
-          action={
-            <button type="button" className="c-btn c-btn--secondary" onClick={() => void reloadRow()}>
+        <Alert variant="danger">
+          <CircleAlert aria-hidden="true" />
+          <AlertDescription>
+            <p>{t('variants.version_conflict')}</p>
+            <Button variant="outline" size="sm" className="justify-self-start" onClick={() => void reloadRow()}>
               {t('variants.reload_row')}
-            </button>
-          }
-        >
-          {t('variants.version_conflict')}
+            </Button>
+          </AlertDescription>
         </Alert>
       )}
       {rowError && <ErrorAlert message={rowError} onRetry={() => void submit()} />}
-      <div className="btn-bar">
-        <button type="button" className="c-btn c-btn--secondary" onClick={onCancel}>
+      <FormActions>
+        <Button variant="outline" onClick={onCancel}>
           {t('common.cancel')}
-        </button>
-        <button type="submit" className="c-btn c-btn--primary" disabled={busy} aria-busy={busy || undefined}>
-          {busy && <span className="spinner" aria-hidden="true" />}
-          <span>{t(busy ? 'common.saving' : 'variants.save_row')}</span>
-        </button>
-      </div>
+        </Button>
+        <Button type="submit" disabled={busy} aria-busy={busy || undefined}>
+          {busy && <ButtonSpinner />}
+          {t(busy ? 'common.saving' : 'variants.save_row')}
+        </Button>
+      </FormActions>
     </form>
   )
 }
