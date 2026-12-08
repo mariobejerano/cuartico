@@ -1,6 +1,6 @@
 # Textos de interfaz (es / en) — Sprints 1 a 3
 
-> Responsable: Lienzo · **Estado: §1–7 aprobadas por la supervisión (2026-11-07); §8–10 (Sprint 2) Aprobado (2026-11-09); §11 (Sprint 3, tema) aprobada (2026-11-26).**
+> Responsable: Lienzo · **Estado: §1–7 aprobadas por la supervisión (2026-11-07); §8–10 (Sprint 2) Aprobado (2026-11-09); §11 (Sprint 3, tema) aprobada (2026-11-26).** v0.2.2 (2026-12-08): se añade `products.badge_active` (§5) y se cambian `login.show_password` / `login.hide_password` (§3, aprobado para la fase 6).
 > Complementa el [§9 del design system](design-system.md#9-textos-de-interfaz-comunes-sin-cambios) (textos comunes).
 > Las claves son orientativas para `react-i18next` (Forja-Front fija la estructura); **el texto sí es el propuesto**.
 > Los prototipos usan exactamente estas claves: [`login.html`](prototypes/login.html) y [`products.html`](prototypes/products.html).
@@ -39,8 +39,8 @@
 | `login.subtitle` | Panel de gestión del negocio | Business management panel |
 | `login.username` | Usuario | Username |
 | `login.password` | Contraseña | Password |
-| `login.show_password` | Mostrar | Show |
-| `login.hide_password` | Ocultar | Hide |
+| `login.show_password` | Mostrar contraseña | Show password |
+| `login.hide_password` | Ocultar contraseña | Hide password |
 | `login.submit` | Entrar | Log in |
 | `login.submitting` | Entrando… | Logging in… |
 | `login.username_required` | Escribe tu usuario. | Enter your username. |
@@ -48,6 +48,10 @@
 | `login.forgot_help` | ¿Olvidaste tu contraseña? Pide a un administrador que te la restablezca. | Forgot your password? Ask an administrator to reset it. |
 | `session.ended` | Tu sesión ha terminado, vuelve a iniciar sesión. | Your session has ended. Please log in again. |
 | `session.password_changed` | Contraseña cambiada, inicia sesión de nuevo. | Password changed. Please log in again. |
+
+> **v0.2.2 (2026-12-08), cambio aprobado por la supervisión para la fase 6**: `login.show_password` / `login.hide_password` pasan de «Mostrar»/«Ocultar» (texto del botón)
+> a «Mostrar contraseña» / «Ocultar contraseña» (en: "Show password" / "Hide password"), porque ahora son el `aria-label` y el tooltip de un **botón de icono** (ojo / ojo tachado).
+> Sin el texto visible, la etiqueta tiene que decir qué se muestra. Ver [design system §7.15](design-system.md#715-campo-de-contraseña-con-botón-mostrar--ocultar-nuevo-v022-aprobado-por-la-supervisión-para-la-fase-6).
 
 El selector de idioma muestra **«Español» / «English»** escritos en su propio idioma (con `lang="es"`/`lang="en"`), nunca traducidos.
 
@@ -90,10 +94,12 @@ El selector de idioma muestra **«Español» / «English»** escritos en su prop
 | `products.sku_inline` | SKU {{sku}} | SKU {{sku}} |
 | `products.no_sku` | Sin SKU | No SKU |
 | `products.no_category` | Sin categoría | No category |
+| `products.badge_active` | Activo | Active |
 | `products.badge_inactive` | Inactivo | Inactive |
 | `products.badge_low_stock` | Stock bajo | Low stock |
 | `products.badge_out_of_stock` | Sin stock | Out of stock |
 
+> `badge_active` (añadida en v0.2.2, 2026-12-08): el badge «Activo» siempre visible que aprobó la supervisión el 2026-11-13 ([design system §7.6](design-system.md#76-badge-sustituye-a-v01)). El código ya la usa desde la fase 4 de TT-19; faltaba en este documento.
 > `badge_low_stock` y `badge_out_of_stock` se incluyen ya en los archivos de traducción, pero **no se muestran hasta HU-04** (ver [ux-notes/products.md §5](ux-notes/products.md#5-etiquetas-de-stock-ocultas-hasta-hu-04-decisión-2026-11-05)).
 
 | Clave | es | en |
