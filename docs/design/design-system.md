@@ -254,7 +254,7 @@ contenido y pie. Padding 16 px en móvil, 20 × 24 px en escritorio. Los formula
   Categoría: columna propia desde 1024 px; entre 768 y 1023 px va en el subtítulo, detrás del SKU (`SKU ARR-001 · Alimentos › Granos`).
   Última columna: menú «⋯» (§7.8), o el botón «Editar» directo si el menú solo tendría «Editar» (OPERATOR; ver §7.8, aprobado el 2026-12-08 para la fase 6). Pie de tabla: «Mostrando 1–20 de 134» + paginación.
 - **Móvil (< 768 px)**: **lista de tarjetas** (`<ul>` + `<li class="card">`), no la tabla con `display: block`.
-  Título arriba a la izquierda, badge de estado arriba a la derecha, **línea secundaria de 13 px `muted-foreground` con SKU (o «N variantes») · ruta de categoría**, `dl` de dos columnas (Precio de referencia, Disponible), pie con «Editar» (outline, ancho flexible) + «⋯» (solo si el menú tiene más de una acción; §7.8).
+  Título arriba a la izquierda, badge de estado arriba a la derecha, **línea secundaria de 13 px `muted-foreground` con SKU (o «N variantes») · ruta de categoría**, `dl` de dos columnas (Precio de referencia, Disponible), pie con «Editar» (outline, ancho flexible) + «⋯» (desde la fase 6, solo si el menú tiene más de una acción; §7.8).
   Por qué: v0.1 dejaba la elección abierta; la lista evita que Safari/VoiceOver pierda la semántica de tabla.
   Por qué la categoría va en la línea del SKU (v0.2.2, se queda así tras la fase 4): son dos metadatos de identificación que se leen juntos, y una línea menos por tarjeta deja ver una tarjeta más en 360 px. Si la ruta es larga, la línea pasa a la siguiente (`overflow-wrap: anywhere`) y no se corta.
 - **Contador junto al título** (v0.2.2, se queda así tras la fase 4): píldora `bg-muted text-muted-foreground` de 14 px / 500, `rounded-full`, padding horizontal 10 px, con el total («134 productos», `products.results_*`), a la derecha del `h1` (pasa a la línea siguiente si no cabe).
@@ -336,7 +336,7 @@ El texto siempre está: el color es refuerzo.
 
 ### 7.11 Hoja inferior móvil (`Drawer` de Base UI) **[Nuevo; sustituye a los `<dialog>` de hoja de v0.1]**
 
-- Uso: «Cuenta» / «Más» (nombre, rol, idioma, cambiar contraseña, cerrar sesión, módulos ocasionales) y hojas de acciones largas (categorías). En < 768 px la abren **dos disparadores**: el avatar de la barra superior y la última pestaña de la barra inferior, que es un botón (no un enlace) y se llama «Cuenta» (icono `UserRound`) para OPERATOR y «Más» (icono `Menu`) para ADMIN, que tiene módulos ocasionales detrás. Los dos abren la misma hoja (v0.2.2, nota de Lupa en el PR #21). **en tablet (768–1023 px) la abre el avatar del pie de la barra contraída**, porque a ese ancho la barra solo tiene iconos y la hoja es el único acceso al nombre, al rol y al cambio de idioma (v0.2.1, aceptado por Lupa en el PR #20). En ≥ 1024 px no se usa: esas opciones viven en el pie de la barra lateral.
+- Uso: «Cuenta» / «Más» (nombre, rol, idioma, cambiar contraseña, cerrar sesión, módulos ocasionales) y hojas de acciones largas (categorías). En < 768 px la abren **dos disparadores**: el avatar de la barra superior y la última pestaña de la barra inferior, que es un botón (no un enlace) y se llama «Cuenta» (icono `UserRound`) para OPERATOR y «Más» (icono `Menu`) para ADMIN, que tiene módulos ocasionales detrás. Los dos abren la misma hoja (v0.2.2, nota de Lupa en el PR #21). **En tablet (768–1023 px) la abre el avatar del pie de la barra contraída**, porque a ese ancho la barra solo tiene iconos y la hoja es el único acceso al nombre, al rol y al cambio de idioma (v0.2.1, aceptado por Lupa en el PR #20). En ≥ 1024 px no se usa: esas opciones viven en el pie de la barra lateral.
 - Aspecto: sale de abajo, ancho completo (máx. 32 rem centrado), `bg-popover rounded-t-xl shadow-lg`, asa decorativa de 32 × 4 px `bg-border` centrada arriba, alto máx. 85 svh con scroll interno, `padding-bottom: env(safe-area-inset-bottom)`.
 - Cabecera: título visible 18 px 700 + botón cerrar `ghost icon` (44 px, `aria-label` «Cerrar»). Filas de 48 px con icono + texto, separadores `border`; «Cerrar sesión» al final, separada.
 - Cierre: botón, Esc, toque en el fondo y deslizar hacia abajo. Foco atrapado; al cerrar vuelve al disparador (avatar o «Más»).
@@ -367,7 +367,7 @@ Por qué: el botón es una acción (verbo) y el estado actual ya se ve en la pan
 | Móvil (< 768, probado a 360 px) | **Barra superior**, entre la marca y el avatar «Cuenta»: `[logo Cuartico ……… ☾ (DR)]`. A 360 px sobran ~150 px. | 44 × 44 px (`size-control`), icono 20 px | `text-sidebar-foreground` (9.09 / 15.2), hover `sidebar-accent`, foco `outline-sidebar-ring` |
 | Tablet (768–1023, barra contraída a 64 px) | Pie de la barra lateral: avatar, debajo el botón de tema, debajo «Cerrar sesión», todos centrados. | 40 × 40 px, icono 20 px | ídem |
 | Escritorio (≥ 1024) | Pie de la barra lateral, **a la derecha de la fila del usuario** (avatar · nombre y rol · ☾), encima de «Cerrar sesión». | 40 × 40 px, icono 20 px | ídem |
-| Login (todas) | Pie de la tarjeta de acceso, en la misma fila que el selector «Idioma». | 44 × 44 px | `text-foreground`, hover `accent`, foco `outline-ring` |
+| Login (todas) | Debajo de la tarjeta de acceso, en la misma fila que el selector «Idioma». | 44 × 44 px | `text-foreground`, hover `accent`, foco `outline-ring` |
 
 Por qué ahí: en móvil queda a un toque y siempre visible (meterlo en «Cuenta» serían dos); en escritorio se agrupa con
 las preferencias del usuario sin competir con la acción principal de la página; en el login porque la preferencia es del
@@ -421,7 +421,7 @@ Escritorio ≥1024px                       Móvil <768px (360 px)
 
 ### 7.15 Campo de contraseña con botón mostrar / ocultar **[Nuevo v0.2.2; aprobado por la supervisión para la fase 6]**
 
-Sustituye al botón de texto «Mostrar»/«Ocultar» del login (fases 1–3). Se usará igual en «Cambiar contraseña» cuando se migre.
+Sustituye al botón de texto «Mostrar»/«Ocultar» del login (fases 1–5). Se usará igual en «Cambiar contraseña» cuando se migre.
 
 | Estado | Icono (`lucide-react`, 20 px) | `aria-label` y tooltip (= lo que hará al pulsar) |
 |---|---|---|
@@ -434,7 +434,7 @@ Sustituye al botón de texto «Mostrar»/«Ocultar» del login (fases 1–3). Se
 - **Colores**: icono en `muted-foreground` (7.63:1 sobre `card`, ≥ 3:1 para iconos según 1.4.11). Con hover, `foreground`. **Sin fondo de hover**: un fondo `accent` taparía el borde del input por el lado derecho.
 - **Foco**: `outline-2 outline-ring` hacia dentro (`-outline-offset-4`), para que no se confunda con el anillo de foco del propio campo.
 - **Tooltip** (Base UI `Tooltip`, §7.12) solo en ≥ 768 px, con hover o foco y el mismo texto que el `aria-label`. En móvil no hay tooltip.
-- Al pulsar, el foco se queda en el botón, el cursor no salta y lo escrito no se borra. Al enviar con error de credenciales se vacía la contraseña y vuelve a ocultarse.
+- Al pulsar, el foco se queda en el botón, el cursor no salta y lo escrito no se borra. Al enviar con error de credenciales se vacía la contraseña (como hoy) y **vuelve a ocultarse** (cambio nuevo de la fase 6; hoy se queda visible si lo estaba), para que la siguiente no quede a la vista por descuido.
 - Por qué icono y no texto: es el patrón que todo el mundo conoce de su móvil, ocupa un ancho fijo (el inglés no lo descoloca) y deja más sitio para escribir. Lo que el texto aportaba lo cubren el `aria-label` y el tooltip.
 
 ---
