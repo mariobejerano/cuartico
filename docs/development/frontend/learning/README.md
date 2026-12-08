@@ -36,6 +36,7 @@ Se amplía con cada historia. Orden recomendado de lectura: de arriba abajo.
 | 29 | [Tailwind CSS, cascade layers y shadcn/ui](#29-tailwind-css-cascade-layers-y-shadcnui) | 3 (TT-19) |
 | 30 | [Tokens de diseño, tema claro/oscuro y el botón sol/luna](#30-tokens-de-diseño-tema-clarooscuro-y-el-botón-solluna-tt-19-fase-1) | 3 (TT-19) |
 | 31 | [El esqueleto del panel: layout responsive, identidad de elementos y hojas](#31-el-esqueleto-del-panel-layout-responsive-identidad-de-elementos-y-hojas-tt-19-fase-2) | 3 (TT-19) |
+| 32 | [Pantallas de acceso: composición, enlaces con aspecto de botón y pseudo-elementos](#32-pantallas-de-acceso-composición-enlaces-con-aspecto-de-botón-y-pseudo-elementos-tt-19-fase-3) | 3 (TT-19) |
 
 ---
 
@@ -810,6 +811,67 @@ foco tras borrar algo) sin meterlo en el orden del Tab.
 mira cuándo aparece la barra superior (< 768 px) y cuándo la barra lateral muestra los textos (≥ 1024 px). Después, a unos
 900 px, navega con Tab por la barra lateral: cada icono enseña su nombre en un tooltip. Por último, recarga, pulsa Tab una
 vez y fíjate en «Saltar al contenido».
+
+---
+
+## 32. Pantallas de acceso: composición, enlaces con aspecto de botón y pseudo-elementos (TT-19, fase 3)
+
+### 32.1 Componer en vez de heredar: `EmptyState`
+Las páginas 403 y 404 tienen la misma forma (§7.14): tarjeta centrada, icono, título, frase y una acción. En vez de copiar
+el marcado dos veces, `components/EmptyState.tsx` **combina** primitivas que ya teníamos (`Card`) y recibe lo que cambia:
+```tsx
+<EmptyState as="h1" icon={Lock} title={t('forbidden.title')} action={<Link …/>}>
+  <p>{t('forbidden.body')}</p>
+</EmptyState>
+```
+**Analogía Java.** Composición sobre herencia: no hay un `abstract class ErrorPage` con métodos que sobreescribir; hay
+un objeto que recibe sus partes por el constructor (aquí, por props). `icon={Lock}` pasa **el componente**, no un icono
+ya pintado: como pasar una `Class<?>` o un `Supplier` para que el otro lo instancie a su manera (tamaño y color).
+`children` es el "cuerpo" que va entre las etiquetas, como el contenido de un fragmento de Thymeleaf.
+`as="h1"`: el mismo componente sirve como página entera (su título es el `h1`) o dentro de otra página (`h2`).
+
+### 32.2 Un enlace con aspecto de botón
+«Ir a productos» **navega**, así que es un enlace (`<Link>` de React Router → `<a>`), no un `<button>`: el lector de
+pantalla lo anuncia como enlace, se puede abrir en otra pestaña y funciona con el botón "atrás". Para que **parezca** un
+botón, `buttonVariants({ variant: 'outline' })` devuelve solo las clases de Tailwind del botón:
+```tsx
+<Link className={buttonVariants({ variant: 'outline' })} to="/products">…</Link>
+```
+Regla práctica: **¿cambia la URL? enlace. ¿Hace algo en la página? botón.** El aspecto es otra decisión distinta.
+
+### 32.3 Pseudo-elementos: adornos sin nodos
+La franja teal → ámbar de la tarjeta del login es un `::before`, un "hijo" que crea el CSS y que no existe en el DOM:
+```tsx
+"before:absolute before:inset-x-0 before:top-0 before:h-1 before:content-['']
+ before:bg-linear-to-r before:from-primary before:to-sidebar-primary"
+```
+Por qué: es pura decoración; no debe leerla un lector de pantalla ni ensuciar los tests. `content-['']` es obligatorio:
+sin contenido, el navegador no dibuja el pseudo-elemento. Y la CSP no se queja: son clases en el `.css` del build.
+
+### 32.4 Cuando cambia el rol, se ajusta el test, no el criterio
+El idioma del login pasó de dos botones a un desplegable (propuesta B). El criterio CA-22 no cambia ("cambiar el idioma
+traduce todo y se recuerda"); lo que cambia es **cómo** lo encuentra el test:
+```ts
+await user.selectOptions(screen.getByRole('combobox', { name: 'Idioma' }), 'English')
+```
+Testing Library busca por **rol y nombre accesible**, como lo haría una persona con lector de pantalla. Por eso, al
+rediseñar, los tests fallan solo donde la experiencia de verdad cambia.
+
+### 32.5 Borrar CSS con red de seguridad
+Antes de borrar una clase de `global.css`, `grep` en `src/` para ver que ninguna pantalla sin migrar la usa (en la fase 2
+se rompió `.alerts` por saltarse este paso). Cuidado con las clases **construidas**: `components/Alert.tsx` usa
+`` `c-alert--${variant}` `` y un `grep` de `c-alert--info` no lo encuentra; por eso `.c-alert--*` sigue vivo.
+
+### Qué aprendiste hoy (TT-19, fase 3)
+1. **Composición**: un componente que recibe sus partes (icono, título, acción, `children`) en vez de heredar de otro.
+2. Un **enlace** navega, un **botón** actúa; `buttonVariants` da el aspecto de botón a un enlace sin cambiar lo que es.
+3. `before:` crea un adorno con CSS que no existe en el DOM (y necesita `content-['']`).
+4. Los tests por rol y nombre accesible se ajustan cuando cambia la interacción, no cuando cambia el estilo.
+5. Antes de borrar CSS, `grep`… y piensa en los nombres de clase construidos con plantillas.
+
+**Mini-ejercicio (opcional):** en `NotFoundPage.tsx` cambia `icon={FileQuestionMark}` por `icon={Compass}` (importado de
+`lucide-react`), abre `npm run dev` en `/no-existe` y mira el cambio. Después, en el navegador, haz clic derecho en
+«Ir al inicio» → «Abrir en pestaña nueva»: funciona porque es un enlace. Deja el icono como estaba.
 
 ---
 
