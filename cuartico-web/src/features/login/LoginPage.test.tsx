@@ -187,14 +187,37 @@ describe('Login (HU-01)', () => {
     renderApp('/login')
     await screen.findByRole('heading', { name: 'Inicia sesión' })
 
-    await userEvent.setup().click(screen.getByRole('button', { name: 'English' }))
+    // Propuesta B (TT-19, fase 3): un desplegable «Idioma» al pie de la tarjeta, no botones.
+    await userEvent.setup().selectOptions(screen.getByRole('combobox', { name: 'Idioma' }), 'English')
 
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     expect(screen.getByLabelText('Username')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('combobox', { name: 'Language' })).toHaveValue('en')
+    expect(screen.getByRole('option', { name: 'English' })).toHaveAttribute('lang', 'en')
     expect(localStorage.getItem('cuartico.lang')).toBe('en')
     expect(document.documentElement.lang).toBe('en')
     expect(document.title).toBe('Cuartico · Log in')
+  })
+
+  it('idioma y sol/luna van juntos al pie, después de «Entrar» y de la ayuda (design system §7.12)', async () => {
+    installFakeApi()
+    renderApp('/login')
+    await screen.findByRole('heading', { name: 'Inicia sesión', level: 1 })
+
+    const submit = screen.getByRole('button', { name: 'Entrar' })
+    const help = screen.getByText(/¿Olvidaste tu contraseña\?/)
+    const language = screen.getByRole('combobox', { name: 'Idioma' })
+    const theme = screen.getByRole('button', { name: 'Cambiar a modo oscuro' })
+
+    // Orden del documento = orden de tabulación: primero el formulario, luego la ayuda y las preferencias.
+    const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(follows(submit, help)).toBe(true)
+    expect(follows(help, language)).toBe(true)
+    expect(follows(language, theme)).toBe(true)
+    // En la misma fila: comparten contenedor.
+    expect(language.closest('div')?.parentElement).toBe(theme.parentElement)
+    // Todo dentro del único landmark <main id="main">.
+    expect(screen.getByRole('main')).toContainElement(theme)
   })
 
   it('mostrar y ocultar la contraseña', async () => {

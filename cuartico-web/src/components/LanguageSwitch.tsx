@@ -4,45 +4,32 @@ import { cn } from '@/lib/utils'
 import { changeLanguage, SUPPORTED_LANGUAGES, type Language } from '../i18n'
 
 /**
- * Selector de idioma (HU-01 CA-22). Los nombres se muestran en su propio idioma («Español», «English»).
- * - `buttons`: grupo de botones con `aria-pressed` (login, arriba a la derecha).
- * - `select`: desplegable con etiqueta (zona de cuenta: hoja «Cuenta» y pie de la barra lateral). Con Tailwind
- *   (TT-19, fase 2): la etiqueta hereda el color de donde esté (claro sobre la barra teal) y el desplegable es
- *   siempre `card`. `className` va al `<select>` (p. ej. el foco ámbar claro sobre la barra teal).
+ * Selector de idioma (HU-01 CA-22): un `<select>` nativo con su etiqueta «Idioma». Los nombres se muestran en su
+ * propio idioma («Español», «English», con `lang`), nunca traducidos.
+ * - `layout="stacked"` (por defecto): etiqueta encima (zona de cuenta: hoja «Cuenta» y pie de la barra lateral). La
+ *   etiqueta hereda el color de donde esté (claro sobre la barra teal).
+ * - `layout="inline"`: etiqueta a la izquierda en `muted-foreground` y desplegable de 44 px (pie de la tarjeta del
+ *   login, en la misma fila que el botón sol/luna; design system v0.2 §7.12, propuesta B). Desde la fase 3 (TT-19)
+ *   sustituye a los botones «Español | English» de v0.1.
+ * El desplegable es siempre `card`. `className` va al `<select>` (p. ej. el foco ámbar claro sobre la barra teal).
  */
-export function LanguageSwitch({ variant, className }: { variant: 'buttons' | 'select'; className?: string }) {
+export function LanguageSwitch({ layout = 'stacked', className }: { layout?: 'stacked' | 'inline'; className?: string }) {
   const { t, i18n } = useTranslation()
   const id = useId()
   const current = i18n.language as Language
-
-  if (variant === 'buttons') {
-    return (
-      <div className="lang-switch" role="group" aria-label={t('common.language')}>
-        {SUPPORTED_LANGUAGES.map((lng) => (
-          <button
-            key={lng}
-            type="button"
-            lang={lng}
-            aria-pressed={current === lng}
-            onClick={() => void changeLanguage(lng)}
-          >
-            {t(`language.${lng}`)}
-          </button>
-        ))}
-      </div>
-    )
-  }
+  const inline = layout === 'inline'
 
   return (
-    <div className="grid gap-1">
-      <label className="text-sm font-medium" htmlFor={id}>
+    <div className={inline ? 'flex items-center gap-2' : 'grid gap-1'}>
+      <label className={cn('text-sm', inline ? 'text-muted-foreground' : 'font-medium')} htmlFor={id}>
         {t('common.language')}
       </label>
       <select
         id={id}
         className={cn(
-          'h-control w-full cursor-pointer rounded-md border border-solid border-input bg-card px-2 text-control text-foreground',
+          'cursor-pointer rounded-md border border-solid border-input bg-card px-2 text-foreground',
           '[font-family:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          inline ? 'h-11 w-auto text-sm' : 'h-control w-full text-control',
           className,
         )}
         value={current}

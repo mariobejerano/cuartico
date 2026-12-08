@@ -107,7 +107,7 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
           <ThemeToggle tooltipSide="right" className={sidebarIconButton} />
         </div>
         <div className="hidden px-1 lg:block">
-          <LanguageSwitch variant="select" className="focus-visible:outline-sidebar-ring" />
+          <LanguageSwitch className="focus-visible:outline-sidebar-ring" />
         </div>
         <LogoutButton collapsed={collapsed} />
       </div>
