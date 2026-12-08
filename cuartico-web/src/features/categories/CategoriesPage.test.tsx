@@ -19,8 +19,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-/** La fila (`node-row`) de una categoría por su encabezado. */
-const rowOf = (name: string) => screen.getByRole('heading', { name: new RegExp(`^${name}`) }).closest('.node-row') as HTMLElement
+/** La fila (`data-slot="category-row"`) de una categoría por su encabezado. */
+const rowOf = (name: string) => screen.getByRole('heading', { name: new RegExp(`^${name}`) }).closest('[data-slot="category-row"]') as HTMLElement
 
 describe('Página «Categorías» (HU-15 CA-25)', () => {
   it('árbol: 4 raíces con su tipo, subcategorías anidadas, nombre en el otro idioma; inactivas ocultas por defecto', async () => {
@@ -31,7 +31,7 @@ describe('Página «Categorías» (HU-15 CA-25)', () => {
     const tree = await screen.findByRole('list', { name: 'Categorías' })
     const roots = within(tree).getAllByRole('heading', { level: 2 })
     // Orden alfabético por nombre visible
-    expect(roots.map((h) => h.querySelector('.nm')?.textContent)).toEqual(['Alimentos', 'Aseo y hogar', 'Electrodomésticos', 'Ropa'])
+    expect(roots.map((h) => h.querySelector('[data-slot="category-name"]')?.textContent)).toEqual(['Alimentos', 'Aseo y hogar', 'Electrodomésticos', 'Ropa'])
     expect(within(rowOf('Aseo y hogar')).getByText('Tipo: Aseo y hogar')).toBeInTheDocument() // D-1
     expect(screen.getByRole('heading', { level: 3, name: 'Arroz' })).toBeInTheDocument() // nivel 3
     expect(within(rowOf('Granos')).getByText('EN: Grains')).toBeInTheDocument()
@@ -212,6 +212,33 @@ describe('Página «Categorías» (HU-15 CA-25)', () => {
     expect(within(sheet).getByText('Último nivel: no admite subcategorías.')).toBeInTheDocument()
     await u.click(within(sheet).getByRole('button', { name: 'Renombrar' }))
     expect(await screen.findByRole('dialog', { name: 'Renombrar «Arroz»' })).toBeInTheDocument()
+  })
+
+  it('diálogo: «Cancelar» lo cierra sin guardar y el foco vuelve al botón de la fila (§7.10)', async () => {
+    desktop()
+    const api = loggedInWithProducts()
+    renderApp('/categories')
+    const u = userEvent.setup()
+    await screen.findByRole('list', { name: 'Categorías' })
+    const renameGranos = within(rowOf('Granos')).getByRole('button', { name: 'Renombrar Granos' })
+    await u.click(renameGranos)
+    const dialog = await screen.findByRole('dialog', { name: 'Renombrar «Granos»' })
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Nombre en español/)).toHaveFocus())
+    await u.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(renameGranos).toHaveFocus())
+    expect(api.calls('PUT /api/v1/categories/5')).toHaveLength(0)
+  })
+
+  it('móvil: la hoja se cierra con «Cerrar» sin ejecutar ninguna acción', async () => {
+    loggedInWithProducts()
+    renderApp('/categories')
+    const u = userEvent.setup()
+    await u.click(await screen.findByRole('button', { name: 'Acciones de «Granos»' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Granos' })
+    await u.click(within(sheet).getByRole('button', { name: 'Cerrar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('error de red al cargar: «No pudimos conectar» con «Reintentar»', async () => {

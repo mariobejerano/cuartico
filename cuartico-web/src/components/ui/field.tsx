@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
  *     <FieldError id="sku-error">…</FieldError>
  *   </Field>
  * Son solo maquetación: el `id`, `aria-invalid` y `aria-describedby` los pone la pantalla (con React Hook Form),
- * igual que hoy con las clases `c-field`.
+ * como hacían las clases `c-field` de v0.1 (borradas en la fase 5).
  */
 function Field({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="field" className={cn('grid content-start gap-1.5', className)} {...props} />

@@ -8,8 +8,8 @@
  *   - tokens.css va SIN capa (fase 1): `@custom-variant` no puede ir dentro de `@layer`. Solo declara variables
  *     (`--primary`, `--radius-md`…) en `:root`, así que no compite con ninguna regla de estilo; donde un nombre coincide
  *     con uno de Tailwind (--radius-md, --text-sm, --shadow-lg…), manda el valor de Lienzo.
- *   - Sin Preflight (el reset de Tailwind, capa base) ni tw-animate-css: las pantallas sin migrar mantienen su forma
- *     (con la paleta nueva, gracias a los alias de tokens.css §6). Preflight se activa en la fase 6.
+ *   - Sin Preflight (el reset de Tailwind, capa base) ni tw-animate-css. Desde la fase 5 todas las pantallas están
+ *     migradas y global.css solo guarda una base mínima; Preflight se activa (y global.css se borra) en la fase 6.
  * Todo acaba en un único .css estático del build (CSP style-src 'self').
  */
 @layer theme, base, legacy, components, utilities;

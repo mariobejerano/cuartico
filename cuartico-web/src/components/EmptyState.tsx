@@ -31,7 +31,7 @@ export function EmptyState({ icon: IconCmp, as: Heading = 'h2', title, children,
         className={cn('size-10', tone === 'danger' ? 'text-destructive' : 'text-muted-foreground')}
       />
       <div className="grid max-w-md gap-1">
-        <Heading className="text-base leading-tight font-semibold">{title}</Heading>
+        {title && <Heading className="text-base leading-tight font-semibold">{title}</Heading>}
         {children && <div className="text-sm text-muted-foreground">{children}</div>}
       </div>
       {action}
