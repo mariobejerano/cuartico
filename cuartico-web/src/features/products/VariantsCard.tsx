@@ -281,8 +281,8 @@ function CellLabel({ children }: { children: string }) {
 }
 
 /**
- * Una variante en modo lectura. UNA SOLA MARCACIÓN para móvil y escritorio: en móvil es una mini-tarjeta (nombre y
- * disponible arriba, SKU y mínimo debajo, botones a la derecha); desde 768 px, una fila alineada con la cabecera.
+ * Una variante en modo lectura. UNA SOLA MARCACIÓN para móvil y escritorio: hasta 1279 px es una mini-tarjeta (nombre y
+ * disponible arriba, SKU y mínimo debajo, botones a la derecha); desde 1280 px (`xl:`), una fila alineada con la cabecera.
  * Lo decide la rejilla con `col-start` / `row-start` distintos por tamaño (CA-24: sin scroll lateral a 360 px).
  */
 function VariantReadRow({

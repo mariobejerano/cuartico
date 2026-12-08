@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { Button, ButtonSpinner } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -14,6 +14,7 @@ import { isApiError } from '../../api/errors'
 import { productsApi } from '../../api/products'
 import type { ProductResponse, VariantResponse } from '../../api/types'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { SubmitButton } from '../../components/SubmitButton'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { FieldErrorText, useFieldErrorText } from '../../components/fieldMessage'
 import { inputToDecimal } from './format'
@@ -219,10 +220,7 @@ export function VariantEditRow({ product, variant, unitShort, onCancel, onSaved,
         <Button variant="outline" onClick={onCancel}>
           {t('common.cancel')}
         </Button>
-        <Button type="submit" disabled={busy} aria-busy={busy || undefined}>
-          {busy && <ButtonSpinner />}
-          {t(busy ? 'common.saving' : 'variants.save_row')}
-        </Button>
+        <SubmitButton busy={busy}>{t(busy ? 'common.saving' : 'variants.save_row')}</SubmitButton>
       </FormActions>
     </form>
   )

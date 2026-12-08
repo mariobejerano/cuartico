@@ -233,6 +233,29 @@ describe('Listado de productos (HU-02)', () => {
     expect(api.calls('POST /api/v1/products/1/deactivate')).toHaveLength(0)
   })
 
+  it('ADMIN en la tabla de escritorio: el «⋯» de la fila ofrece «Editar» y «Desactivar» (CA-24, §7.8)', async () => {
+    desktop()
+    loggedInWithProducts().on(LIST, () => json(200, page([product()])))
+    renderApp('/products')
+    const table = await screen.findByRole('table')
+    await userEvent.setup().click(within(table).getByRole('button', { name: 'Acciones de «Arroz blanco»' }))
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getByRole('menuitem', { name: 'Editar' })).toHaveAttribute('href', '/products/1/edit')
+    expect(within(menu).getByRole('menuitem', { name: 'Desactivar' })).toBeInTheDocument()
+  })
+
+  it('cancelar la confirmación devuelve el foco al «⋯» de la fila (§7.10)', async () => {
+    desktop()
+    loggedInWithProducts().on(LIST, () => json(200, page([product()])))
+    renderApp('/products')
+    const u = userEvent.setup()
+    await rowAction(u, 'Arroz blanco', 'Desactivar')
+    const dialog = await screen.findByRole('alertdialog')
+    await u.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Acciones de «Arroz blanco»' })).toHaveFocus())
+  })
+
   it('activar un inactivo no pide confirmación', async () => {
     const off = product({ active: false })
     const api = loggedInWithProducts()
