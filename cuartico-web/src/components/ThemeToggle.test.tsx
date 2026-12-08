@@ -100,7 +100,7 @@ describe('Botón sol/luna (design system §7.12, copy.md §11)', () => {
 
     // En el login: elegimos oscuro.
     await ue.click(await screen.findByRole('button', { name: 'Cambiar a modo oscuro' }))
-    expect(screen.getByRole('group', { name: 'Idioma' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Idioma' })).toBeInTheDocument()
 
     // Entrar: sigue en oscuro.
     await ue.type(screen.getByLabelText('Usuario'), 'mario')

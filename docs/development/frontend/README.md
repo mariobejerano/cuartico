@@ -169,6 +169,23 @@ Migración por fases (plan en ADR-004). Estado:
   Avisos (`OfflineNotice`, `ServerWakingNotice`) sobre el `Alert` de `ui/`; toasts propios (`components/toast.tsx`, sin
   Sonner) con el aspecto de §7.9; hoja «Cuenta» con el `Drawer` de Base UI (`ui/drawer.tsx`). Los `h1` de Inicio,
   Productos y Categorías vuelven a verse en móvil (la barra superior ya no lleva el título, lleva la marca).
+- **Fase 3 (acceso) en curso** (`feature/tt-19-phase-3`): login, pantallas de arranque de sesión y 403/404 en Tailwind,
+  sin CSS de `global.css` (ver «Pantallas de acceso» abajo). `ErrorAlert` pasa al `Alert` de `ui/` (lo usan también
+  productos y categorías: sus errores ya se ven con el aspecto v0.2). Borrado de `global.css` el CSS v0.1 que quedó sin
+  uso (`.login-*`, `.lang-switch`, `.pw-*`, `.help-foot`, `.brand`, `.fullscreen-status*`, `.c-empty h1`); se conservan
+  `.c-empty`, `.c-alert`, `.spinner` y `.spinner--lg` porque Inicio, `LoadError`, productos y categorías aún los usan.
+
+### Pantallas de acceso (fase 3, propuesta B)
+| Pantalla | Archivo | Qué lleva |
+|---|---|---|
+| Login | `features/login/LoginPage.tsx` | Fondo `--login-bg` (arena con halos teal y ámbar); marca `LogoMark` 36 px + `h1` «Inicia sesión» + subtítulo; `Card` con franja de 4 px teal → ámbar (`before:`); `Field`/`Label`/`Input`/`FieldError`; «Mostrar» como `Button` `ghost` `sm` dentro del campo; «Entrar» de 44 px a todo el ancho; pie con la ayuda y, en una fila, `LanguageSwitch layout="inline"` y el sol/luna de 44 px |
+| Comprobando / sin conexión al arrancar | `auth/SessionScreens.tsx` | Capa fija a pantalla completa con el mismo fondo que el login; spinner `primary` o `ErrorAlert` con «Reintentar» |
+| 403 / 404 | `pages/ForbiddenPage.tsx`, `pages/NotFoundPage.tsx` | `components/EmptyState.tsx` (§7.14: `Card` centrada, icono lucide 40 px, título 16 px 600, frase 14 px, acción). El título es el `h1` de la página; la acción es un `Link` con `buttonVariants` (`outline` en 403, principal en 404) |
+
+- **Idioma en el login**: desde la fase 3 es el mismo `<select>` que en la zona de cuenta (propuesta B), no los botones
+  «Español | English» de v0.1. El test de CA-22 elige la opción con `selectOptions` (cambia el rol, no el criterio).
+- `EmptyState` es una pieza de composición (no está en `ui/`): la reutilizarán los vacíos de las fases 4 y 5.
+- `BrandMark` (monograma v0.1 de `Icon.tsx`) se ha borrado: el login usa `LogoMark`, como la barra teal.
 
 ### Esqueleto del panel (design system §7.13)
 | Ancho | Qué se ve | Archivo |
@@ -212,8 +229,8 @@ Migración por fases (plan en ADR-004). Estado:
   `role="status"` oculto anuncia «Modo oscuro activado». Tooltip solo en ≥ 768 px, cargado con `lazy()` (`LabelTooltip.tsx`)
   para no meter Floating UI en la primera carga, y precargado en cuanto hace falta (`useLabelTooltip`). Posiciones
   definitivas (fase 2): barra superior móvil entre la marca y el avatar; ≥ 1024 px a la derecha del nombre en el pie de la
-  barra lateral; 768–1023 px bajo el avatar; con colores `sidebar-*` sobre la barra teal. Login: en la fila del idioma (la
-  fase 3 lo lleva al pie de la tarjeta).
+  barra lateral; 768–1023 px bajo el avatar; con colores `sidebar-*` sobre la barra teal. Login (fase 3): al pie, bajo la
+  tarjeta, en la misma fila que «Idioma», 44 px en todos los anchos y foco `outline-ring`.
 - **`VITE_API_BASE_URL` en `npm run preview`** tiene que ser absoluta (`http://localhost:8080`): con una relativa no se
   puede calcular el origen para `connect-src` y `vite.config.ts` falla con un mensaje que lo dice.
 

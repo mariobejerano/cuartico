@@ -41,13 +41,3 @@ export function Icon({ name, className = 'icon' }: { name: IconName; className?:
     </svg>
   )
 }
-
-/** Monograma de la marca (~300 bytes, sin imagen que descargar). */
-export function BrandMark() {
-  return (
-    <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-      <rect width="28" height="28" rx="6" fill="currentColor" />
-      <path d="M19 9.5a6 6 0 1 0 0 9" fill="none" stroke="var(--color-surface)" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  )
-}

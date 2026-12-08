@@ -1,26 +1,37 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
+import { TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button, ButtonSpinner } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Field, FieldError } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 import { wakeServer } from '../../api/auth'
 import { isApiError } from '../../api/errors'
 import { session } from '../../auth/session'
 import { useSession } from '../../auth/useSession'
-import { Alert } from '../../components/Alert'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
-import { BrandMark, Icon } from '../../components/Icon'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { ServerWakingNotice } from '../../components/ServerWakingNotice'
 import { ThemeToggle } from '../../components/ThemeToggle'
 import { useDocumentTitle } from '../../components/useDocumentTitle'
+import { LogoMark } from '../../layout/LogoMark'
 import { loginSchema, type LoginForm } from './loginSchema'
 
 /**
- * Pantalla de login (HU-01, prototipo docs/design/prototypes/login.html).
+ * Pantalla de login (HU-01; design system v0.2, propuesta B del prototipo redesign-proposals.html).
  * Solo pinta y recoge datos: la lógica de sesión vive en `auth/session.ts`.
  * Al iniciar sesión no navegamos desde aquí: la guarda `GuestOnly` ve la sesión nueva y redirige (CA-1, CA-6).
+ *
+ * Estructura (de arriba abajo): marca + título → tarjeta con el formulario (franja teal→ámbar arriba) →
+ * pie con la ayuda y, en una fila, «Idioma» y el botón sol/luna (§7.12: la preferencia es del navegador y quien
+ * entra de noche no tiene que deslumbrarse primero).
  */
 export function LoginPage() {
   const { t } = useTranslation()
@@ -71,39 +82,46 @@ export function LoginPage() {
   const showEnded = sessionState.status === 'anonymous' && sessionState.reason === 'ended' && !hideEndedNotice
 
   return (
-    <div className="login-page">
-      {/* Tema e idioma en la misma fila (design system §7.12); en el login el botón mide 44 px también en escritorio.
-          La fase 3 (acceso) los lleva al pie de la tarjeta. */}
-      <header className="login-top items-center gap-2">
-        <ThemeToggle className="md:size-11" />
-        <LanguageSwitch variant="buttons" />
-      </header>
-
-      <main className="login-main" id="main">
-        <div className="login-card">
-          <div className="brand" aria-hidden="true">
-            <BrandMark />
+    // `--login-bg` (tokens.css): arena con dos halos suaves, teal arriba a la izquierda y ámbar abajo a la derecha.
+    <main
+      id="main"
+      className="grid min-h-svh place-items-center px-4 py-6 text-foreground [background:var(--login-bg)]"
+    >
+      <div className="grid w-full max-w-sm gap-5">
+        <div className="grid justify-items-center gap-1 text-center">
+          {/* La marca es decorativa: el título de la página ya es el <h1>. */}
+          <div aria-hidden="true" className="mb-3 flex items-center gap-2 text-xl font-bold">
+            <LogoMark className="size-9" />
             {t('app.name')}
           </div>
-          <div className="login-head">
-            <h1>{t('login.title')}</h1>
-            <p className="muted">{t('login.subtitle')}</p>
-          </div>
+          <h1 className="text-2xl leading-tight font-bold">{t('login.title')}</h1>
+          <p className="text-muted-foreground">{t('login.subtitle')}</p>
+        </div>
 
-          <form className="login-form" onSubmit={submit} noValidate>
+        {/* La franja de 4 px (teal → ámbar) es un pseudo-elemento `before:`: puro adorno, sin nodo en el DOM. */}
+        <Card
+          className={cn(
+            'relative overflow-hidden py-0 md:py-0',
+            "before:absolute before:inset-x-0 before:top-0 before:h-1 before:content-['']",
+            'before:bg-linear-to-r before:from-primary before:to-sidebar-primary',
+          )}
+        >
+          <form className="grid gap-4 px-5 py-6" onSubmit={submit} noValidate>
             <div className="grid gap-3 empty:hidden">
-              {showEnded && <Alert variant="warning">{t('session.ended')}</Alert>}
+              {showEnded && (
+                <Alert variant="warning">
+                  <TriangleAlert aria-hidden="true" />
+                  <AlertDescription>{t('session.ended')}</AlertDescription>
+                </Alert>
+              )}
               {login.isPending && <ServerWakingNotice />}
               {error && <ErrorAlert message={error} onRetry={() => void submit()} />}
             </div>
 
-            <div className="c-field">
-              <label className="c-label" htmlFor="username">
-                {t('login.username')}
-              </label>
-              <input
+            <Field>
+              <Label htmlFor="username">{t('login.username')}</Label>
+              <Input
                 id="username"
-                className="c-input"
                 autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -112,55 +130,51 @@ export function LoginPage() {
                 aria-describedby={errors.username ? 'username-error' : undefined}
                 {...register('username')}
               />
-              {errors.username?.message && (
-                <p className="c-error" id="username-error">
-                  <Icon name="alert" />
-                  <span>{t(errors.username.message)}</span>
-                </p>
-              )}
-            </div>
+              <FieldError id="username-error">{errors.username?.message && t(errors.username.message)}</FieldError>
+            </Field>
 
-            <div className="c-field">
-              <label className="c-label" htmlFor="password">
-                {t('login.password')}
-              </label>
-              <div className="pw-group">
-                <input
+            <Field>
+              <Label htmlFor="password">{t('login.password')}</Label>
+              <div className="relative flex items-center">
+                <Input
                   id="password"
-                  className="c-input"
+                  className="pe-[4.75rem]"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   aria-invalid={errors.password ? true : undefined}
                   aria-describedby={errors.password ? 'password-error' : undefined}
                   {...register('password')}
                 />
-                <button
-                  type="button"
-                  className="pw-toggle"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="absolute end-1 h-[calc(var(--control-height)-0.5rem)]"
                   aria-controls="password"
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((v) => !v)}
                 >
                   {t(showPassword ? 'login.hide_password' : 'login.show_password')}
-                </button>
+                </Button>
               </div>
-              {errors.password?.message && (
-                <p className="c-error" id="password-error">
-                  <Icon name="alert" />
-                  <span>{t(errors.password.message)}</span>
-                </p>
-              )}
-            </div>
+              <FieldError id="password-error">{errors.password?.message && t(errors.password.message)}</FieldError>
+            </Field>
 
-            <button className="c-btn c-btn--primary c-btn--block" type="submit" disabled={busy} aria-busy={busy}>
-              {busy && <span className="spinner" aria-hidden="true" />}
-              <span>{t(busy ? 'login.submitting' : 'login.submit')}</span>
-            </button>
+            <Button type="submit" className="h-11 w-full text-base" disabled={busy} aria-busy={busy}>
+              {busy && <ButtonSpinner />}
+              {t(busy ? 'login.submitting' : 'login.submit')}
+            </Button>
           </form>
+        </Card>
 
-          <p className="help-foot">{t('login.forgot_help')}</p>
+        <div className="grid justify-items-center gap-3 text-center">
+          <p className="max-w-xs text-sm text-muted-foreground">{t('login.forgot_help')}</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <LanguageSwitch layout="inline" />
+            {/* 44 px también en escritorio (§7.12, fila del login). */}
+            <ThemeToggle className="md:size-11" />
+          </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   )
 }
