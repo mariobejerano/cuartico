@@ -1,9 +1,15 @@
+import { X } from 'lucide-react'
 import { useRef } from 'react'
 import type { UseFormRegisterReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Field } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 import { FieldErrorText } from '../../components/fieldMessage'
-import { Icon } from '../../components/Icon'
 import { useFocusAfterRender } from '../../components/useFocusAfterRender'
+import { SuffixInput } from './formParts'
 import { variantName, type VariantOptions } from './variants'
 
 type RowField = 'sku' | 'minStock' | 'options'
@@ -30,7 +36,8 @@ interface DraftVariantListProps {
  * COMPONENTE DE PRESENTACIÓN: no sabe de qué formulario son las filas; recibe funciones para conectar los campos
  * (`registerField`) y leer sus errores (`errorOf`). Así lo reutilizan dos formularios distintos.
  *
- * Una sola marcación para móvil y escritorio (`<ul>` de filas; el CSS las pinta como tarjetas o como tabla):
+ * Una sola marcación para móvil y escritorio (`<ul>` de filas; la rejilla de Tailwind las pinta como tarjetas en móvil
+ * y como filas alineadas con la cabecera desde 768 px):
  * sin scroll lateral a 360 px (CA-24) y sin inputs duplicados. Cada campo se nombra con su fila («M · Blanco SKU»).
  */
 export function DraftVariantList({ idPrefix, rows, label, unitShort, registerField, errorOf, onRemove, focusWhenEmpty }: DraftVariantListProps) {
@@ -52,14 +59,25 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
 
   if (rows.length === 0) return null
   return (
-    <>
-      <div className="v-head v-head--draft" aria-hidden="true">
+    <div>
+      {/* Cabecera solo visual en escritorio: cada campo se nombra con su fila («M · Blanco SKU») */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          draftGrid,
+          'hidden rounded-t-lg border border-b-0 border-solid border-border bg-muted px-3 py-2 text-sm font-medium text-muted-foreground md:grid',
+        )}
+      >
         <span>{t('variants.col_variant')}</span>
         <span>{t('products.sku')}</span>
         <span>{t('products.min_stock')}</span>
         <span />
       </div>
-      <ul className="v-list" ref={listRef} aria-label={label}>
+      <ul
+        ref={listRef}
+        aria-label={label}
+        className="m-0 grid list-none gap-3 p-0 md:gap-0 md:overflow-hidden md:rounded-b-lg md:border md:border-solid md:border-border"
+      >
         {rows.map((row, i) => {
           const id = `${idPrefix}-${row.key}`
           const name = variantName(row)
@@ -67,20 +85,25 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
           const minError = errorOf(i, 'minStock')
           const optionsError = errorOf(i, 'options')
           return (
-            <li className="v-row v-row--draft" key={row.fieldId}>
-              <div className="v-title">
+            <li
+              key={row.fieldId}
+              className={cn(
+                draftGrid,
+                'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-y-2 rounded-md border border-solid border-border bg-card p-3',
+                'md:rounded-none md:border-0 md:border-t md:py-2 md:first:border-t-0',
+              )}
+            >
+              <div className="col-span-2 col-start-1 row-start-1 flex min-h-11 flex-col justify-center gap-1 font-semibold [overflow-wrap:anywhere] md:col-span-1 md:min-h-10">
                 {/* Solo el nombre da nombre a los campos («M · Blanco SKU»); el error va aparte */}
-                <span className="vt" id={`${id}-t`}>
-                  {name}
-                </span>
+                <span id={`${id}-t`}>{name}</span>
                 <FieldErrorText id={`${id}-options-error`} text={optionsError} />
               </div>
-              <div className="c-field f-sku">
-                <label className="c-label v-lbl" id={`${id}-sku-l`} htmlFor={`${id}-sku`}>
+              <Field className="col-start-1 row-start-2 md:col-start-2 md:row-start-1">
+                <Label className="md:sr-only" id={`${id}-sku-l`} htmlFor={`${id}-sku`}>
                   {t('products.sku')}
-                </label>
-                <input
-                  className="c-input"
+                </Label>
+                <Input
+                  className="font-mono"
                   id={`${id}-sku`}
                   maxLength={50}
                   autoComplete="off"
@@ -92,41 +115,40 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
                   {...registerField(i, 'sku')}
                 />
                 <FieldErrorText id={`${id}-sku-error`} text={skuError} />
-              </div>
-              <div className="c-field f-min">
-                <label className="c-label v-lbl" id={`${id}-min-l`} htmlFor={`${id}-min`}>
+              </Field>
+              <Field className="col-span-2 col-start-2 row-start-2 md:col-span-1 md:col-start-3 md:row-start-1">
+                <Label className="md:sr-only" id={`${id}-min-l`} htmlFor={`${id}-min`}>
                   {t('products.min_stock')}
-                </label>
-                <div className="c-input-group">
-                  <input
-                    className="c-input num"
-                    id={`${id}-min`}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    aria-labelledby={`${id}-t ${id}-min-l`}
-                    aria-invalid={minError ? true : undefined}
-                    aria-describedby={minError ? `${id}-min-error` : undefined}
-                    {...registerField(i, 'minStock')}
-                  />
-                  <span className="suffix" aria-hidden="true">
-                    {unitShort}
-                  </span>
-                </div>
+                </Label>
+                <SuffixInput
+                  suffix={unitShort}
+                  id={`${id}-min`}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  aria-labelledby={`${id}-t ${id}-min-l`}
+                  aria-invalid={minError ? true : undefined}
+                  aria-describedby={minError ? `${id}-min-error` : undefined}
+                  {...registerField(i, 'minStock')}
+                />
                 <FieldErrorText id={`${id}-min-error`} text={minError} />
-              </div>
-              <button
-                type="button"
-                className="c-btn c-btn--ghost c-btn--icon rm"
+              </Field>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="col-start-3 row-start-1 md:col-start-4"
                 data-remove=""
                 aria-label={t('variants.remove', { name })}
                 onClick={() => removeAt(i)}
               >
-                <Icon name="x" />
-              </button>
+                <X aria-hidden="true" />
+              </Button>
             </li>
           )
         })}
       </ul>
-    </>
+    </div>
   )
 }
+
+/** Columnas en escritorio (cabecera y filas, para que se alineen): Variante · SKU · Stock mínimo · quitar. */
+const draftGrid = 'gap-x-3 md:grid-cols-[minmax(8rem,1.2fr)_minmax(9rem,1.4fr)_10rem_2.75rem]'

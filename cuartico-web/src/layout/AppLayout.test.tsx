@@ -176,7 +176,7 @@ describe('Layout del panel (HU-01 CA-24)', () => {
   it('una ruta desconocida muestra la página 404 con enlace al inicio (CA-26)', async () => {
     loggedIn()
     renderApp('/no-existe')
-    expect(await screen.findByRole('heading', { name: 'Esta página no existe' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir al inicio' })).toHaveAttribute('href', '/')
   })
 })
@@ -207,7 +207,7 @@ describe('Navegación de Categorías (HU-15 CA-24, CA-25)', () => {
   it('OPERATOR que llega por URL: «No tienes acceso a esta página» + «Ir a productos», sin pedir categorías', async () => {
     const api = loggedIn('OPERATOR')
     renderApp('/categories')
-    expect(await screen.findByRole('heading', { name: 'No tienes acceso a esta página' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'No tienes acceso a esta página' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir a productos' })).toHaveAttribute('href', '/products')
     expect(api.calls('GET /api/v1/categories')).toHaveLength(0)
     expect(document.title).toBe('No tienes acceso a esta página') // título genérico, no el de la página protegida

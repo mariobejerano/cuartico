@@ -224,7 +224,7 @@ describe('Edición de un producto con variantes (CA-22)', () => {
     await u.click(await screen.findByRole('button', { name: 'Desactivar XL · Azul marino' }))
 
     expect(await screen.findByText('Variante «XL · Azul marino» desactivada.')).toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(screen.getByText('3 variantes · 1 inactivas')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Activar XL · Azul marino' })).toBeInTheDocument()
 
@@ -287,7 +287,7 @@ describe('Convertir simple ↔ con variantes (CA-12, CA-13, CA-13b)', () => {
     const name = await screen.findByLabelText(/^Nombre/)
     await u.type(name, 'x')
     await u.click(screen.getByRole('button', { name: 'Convertir en producto con variantes' }))
-    const info = await screen.findByRole('dialog', { name: 'Guarda antes los cambios del producto' })
+    const info = await screen.findByRole('alertdialog', { name: 'Guarda antes los cambios del producto' })
     await u.click(within(info).getByRole('button', { name: 'Entendido' }))
     await u.type(name, '{Backspace}') // vuelve a ser igual que lo guardado: sin cambios
 
@@ -317,7 +317,7 @@ describe('Convertir simple ↔ con variantes (CA-12, CA-13, CA-13b)', () => {
     renderApp('/products/2/edit')
     const u = userEvent.setup()
     await u.click(await screen.findByRole('button', { name: 'Convertir en producto simple' }))
-    const dialog = await screen.findByRole('dialog', { name: '¿Convertir en producto simple?' })
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Convertir en producto simple?' })
     expect(dialog).toHaveTextContent('«M · Blanco» deja de tener talla y color y se vuelve a activar.')
     await u.click(within(dialog).getByRole('button', { name: 'Convertir en producto simple' }))
 
@@ -335,7 +335,7 @@ describe('Convertir simple ↔ con variantes (CA-12, CA-13, CA-13b)', () => {
     renderApp('/products/2/edit')
     const u = userEvent.setup()
     await u.click(await screen.findByRole('button', { name: 'Convertir en producto simple' }))
-    await u.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Convertir en producto simple' }))
+    await u.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Convertir en producto simple' }))
     expect(await screen.findByText('Solo se puede convertir en simple si tiene una sola variante.')).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Tallas y colores (3)' })).toBeInTheDocument()
     expect(api.calls(SHIRT)).toHaveLength(2)

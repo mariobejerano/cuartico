@@ -1,10 +1,30 @@
-import { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Ellipsis, PackageOpen, Pencil, Plus, Power, Search } from 'lucide-react'
+import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
+import { Badge } from '@/components/ui/badge'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLinkItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Field } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { SegmentedControl, SegmentedItem } from '@/components/ui/toggle-group'
+import { cn } from '@/lib/utils'
 import { PRODUCT_TYPES, type PageResponse, type ProductResponse, type ProductType } from '../../api/types'
 import { hasRole } from '../../auth/roles'
 import { useCurrentUser } from '../../auth/useSession'
-import { Icon } from '../../components/Icon'
+import { EmptyState } from '../../components/EmptyState'
 import { LoadError } from '../../components/LoadError'
 import { DESKTOP_QUERY, useMediaQuery } from '../../components/useMediaQuery'
 import { useDocumentTitle } from '../../components/useDocumentTitle'
@@ -26,6 +46,7 @@ import { useProductFormat } from './useProductFormat'
 import { useToggleActive } from './useToggleActive'
 
 const SEARCH_DEBOUNCE_MS = 300
+const STATUSES: StatusFilter[] = ['active', 'inactive', 'all']
 
 /**
  * Estado del listado guardado en la URL (CA-26). La URL es la "fuente de verdad": recargar, compartir el enlace o
@@ -42,7 +63,11 @@ function useListQuery() {
   return [query, update] as const
 }
 
-/** Listado de productos (HU-02 CA-17 a CA-22, CA-24, CA-26, CA-27; HU-15 CA-19, CA-27). */
+/**
+ * Listado de productos (HU-02 CA-17 a CA-22, CA-24, CA-26, CA-27; HU-15 CA-19, CA-27), con el aspecto de la
+ * propuesta B (TT-19, fase 4; design system v0.2 §7.5–§7.8): tabla dentro de una tarjeta en escritorio, lista de
+ * tarjetas en móvil, filtro de estado segmentado, badge «Activo» siempre visible y menú «⋯» por fila.
+ */
 export default function ProductsListPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language || 'es'
@@ -123,30 +148,56 @@ export default function ProductsListPage() {
 
   const loading = list.isPending || outOfRange
   const ids = { q: useId(), type: useId(), cat: useId(), status: useId() }
+  const filtered = hasFilters(query)
+  const range =
+    data &&
+    t('common.pagination', {
+      from: data.page * data.size + 1,
+      to: data.page * data.size + data.content.length,
+      total: data.totalElements,
+    })
 
   return (
     <>
-      <div className="page-head">
-        <h1>{t('products.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="text-2xl leading-tight font-bold">{t('products.title')}</h1>
+          {/* El total, a la vista (propuesta B). Para lectores de pantalla ya lo anuncia la región `status` de abajo. */}
+          {data && !loading && !list.isError && (
+            <span aria-hidden="true" className="rounded-full bg-muted px-2.5 text-sm font-medium text-muted-foreground">
+              {t('products.results', { count: data.totalElements })}
+            </span>
+          )}
+        </div>
         {isDesktop && (
-          <Link className="c-btn c-btn--primary" to="/products/new" state={returnState}>
-            <Icon name="plus" />
-            <span>{t('products.new')}</span>
+          <Link className={buttonVariants()} to="/products/new" state={returnState}>
+            <Plus aria-hidden="true" />
+            {t('products.new')}
           </Link>
         )}
       </div>
 
-      <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
-        <div className="c-field f-q">
-          <label className="c-label" htmlFor={ids.q}>
-            {t('products.search_label')}
-          </label>
-          <div className="c-search">
-            <Icon name="search" />
-            <input
+      {/* Filtros: móvil en 2 columnas (búsqueda y estado a todo el ancho); 768–1023 en 3; desde 1024 en una fila. */}
+      <form
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+        className={cn(
+          'grid grid-cols-2 gap-3',
+          'md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end',
+          'lg:grid-cols-[minmax(10rem,2fr)_minmax(7rem,1fr)_minmax(9rem,1.3fr)_auto]',
+        )}
+      >
+        <Field className="col-span-full lg:col-span-1">
+          <Label htmlFor={ids.q}>{t('products.search_label')}</Label>
+          <div className="relative">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
               id={ids.q}
-              className="c-input"
               type="search"
+              className="ps-9"
               autoComplete="off"
               enterKeyHint="search"
               maxLength={100}
@@ -154,14 +205,11 @@ export default function ProductsListPage() {
               onChange={(e) => setText(e.target.value)}
             />
           </div>
-        </div>
-        <div className="c-field f-type">
-          <label className="c-label" htmlFor={ids.type}>
-            {t('products.type')}
-          </label>
-          <select
+        </Field>
+        <Field>
+          <Label htmlFor={ids.type}>{t('products.type')}</Label>
+          <NativeSelect
             id={ids.type}
-            className="c-select"
             value={query.type}
             onChange={(e) => changeType(e.target.value as ProductType | '')}
           >
@@ -171,15 +219,12 @@ export default function ProductsListPage() {
                 {t(`product_type.${type}`)}
               </option>
             ))}
-          </select>
-        </div>
-        <div className="c-field f-cat">
-          <label className="c-label" htmlFor={ids.cat}>
-            {t('products.category')}
-          </label>
-          <select
+          </NativeSelect>
+        </Field>
+        <Field>
+          <Label htmlFor={ids.cat}>{t('products.category')}</Label>
+          <NativeSelect
             id={ids.cat}
-            className="c-select"
             value={categoryOptions.some((c) => c.id === query.cat) ? query.cat : ''}
             onChange={(e) => update({ cat: e.target.value, page: 1 })}
           >
@@ -189,23 +234,25 @@ export default function ProductsListPage() {
                 {c.label}
               </option>
             ))}
-          </select>
-        </div>
-        <div className="c-field f-status">
-          <label className="c-label" htmlFor={ids.status}>
+          </NativeSelect>
+        </Field>
+        <Field className="col-span-full md:col-span-1">
+          {/* Etiqueta visible del grupo (no es un <label>: un grupo de botones no es un campo) */}
+          <span id={ids.status} className="text-sm leading-tight font-medium">
             {t('products.status')}
-          </label>
-          <select
-            id={ids.status}
-            className="c-select"
+          </span>
+          <SegmentedControl
+            aria-labelledby={ids.status}
             value={query.status}
-            onChange={(e) => update({ status: e.target.value as StatusFilter, page: 1 })}
+            onValueChange={(status) => update({ status, page: 1 })}
           >
-            <option value="active">{t('products.status_active')}</option>
-            <option value="inactive">{t('products.status_inactive')}</option>
-            <option value="all">{t('products.status_all')}</option>
-          </select>
-        </div>
+            {STATUSES.map((s) => (
+              <SegmentedItem key={s} value={s}>
+                {t(`products.status_${s}`)}
+              </SegmentedItem>
+            ))}
+          </SegmentedControl>
+        </Field>
       </form>
 
       {/* Anuncia el resultado a lectores de pantalla sin mover el foco */}
@@ -217,48 +264,47 @@ export default function ProductsListPage() {
             : ''}
       </p>
 
-      <div aria-busy={loading} className="list-region">
+      <div aria-busy={loading} className="grid gap-3">
         {loading ? (
           <ListSkeleton desktop={isDesktop} />
         ) : list.isError ? (
           <LoadError error={list.error} titleKey="products.load_error_title" onRetry={() => void list.refetch()} />
         ) : data && data.totalElements === 0 ? (
-          hasFilters(query) ? (
-            <section className="c-empty">
-              <Icon name="search" />
-              <h2>{query.q ? t('products.no_results_query', { q: query.q }) : t('products.no_results_filters')}</h2>
-              <p>{t('products.no_results_body')}</p>
-              <button type="button" className="c-btn c-btn--secondary" onClick={clearFilters}>
-                {t('common.clear_filters')}
-              </button>
-            </section>
+          filtered ? (
+            <EmptyState
+              icon={Search}
+              title={query.q ? t('products.no_results_query', { q: query.q }) : t('products.no_results_filters')}
+              action={
+                <Button variant="outline" onClick={clearFilters}>
+                  {t('common.clear_filters')}
+                </Button>
+              }
+            >
+              <p className="m-0">{t('products.no_results_body')}</p>
+            </EmptyState>
           ) : (
-            <section className="c-empty">
-              <Icon name="empty" />
-              <h2>{t('products.empty_title')}</h2>
-              <p>{t('products.empty_body')}</p>
-              <Link className="c-btn c-btn--primary" to="/products/new" state={returnState}>
-                <Icon name="plus" />
-                <span>{t('products.new')}</span>
-              </Link>
-            </section>
+            <EmptyState
+              icon={PackageOpen}
+              title={t('products.empty_title')}
+              action={
+                <Link className={buttonVariants({ variant: 'outline' })} to="/products/new" state={returnState}>
+                  <Plus aria-hidden="true" />
+                  {t('products.new')}
+                </Link>
+              }
+            >
+              <p className="m-0">{t('products.empty_body')}</p>
+            </EmptyState>
           )
         ) : data ? (
           <>
-            <div className="list-meta">
-              <span>
-                {t('common.pagination', {
-                  from: data.page * data.size + 1,
-                  to: data.page * data.size + data.content.length,
-                  total: data.totalElements,
-                })}
-              </span>
-              {hasFilters(query) && (
-                <button type="button" className="c-btn c-btn--ghost c-btn--sm" onClick={clearFilters}>
+            {filtered && (
+              <div className="flex justify-end">
+                <Button variant="ghost" size="sm" onClick={clearFilters}>
                   {t('common.clear_filters')}
-                </button>
-              )}
-            </div>
+                </Button>
+              </div>
+            )}
             {isDesktop ? (
               <ProductTable
                 page={data}
@@ -267,19 +313,37 @@ export default function ProductsListPage() {
                 returnState={returnState}
                 onToggle={toggle}
                 onSort={() => update({ sort: query.sort === 'name,asc' ? 'name,desc' : 'name,asc', page: 1 })}
+                footer={
+                  <>
+                    <span>{range}</span>
+                    {data.totalPages > 1 && <Pager page={data.page + 1} pages={data.totalPages} onGo={goToPage} />}
+                  </>
+                }
               />
             ) : (
-              <ProductCards page={data} isAdmin={isAdmin} returnState={returnState} onToggle={toggle} />
+              <>
+                <ProductCards page={data} isAdmin={isAdmin} returnState={returnState} onToggle={toggle} />
+                <p className="m-0 text-center text-sm text-muted-foreground">{range}</p>
+                {data.totalPages > 1 && <Pager page={data.page + 1} pages={data.totalPages} onGo={goToPage} />}
+              </>
             )}
-            {data.totalPages > 1 && <Pager page={data.page + 1} pages={data.totalPages} onGo={goToPage} />}
           </>
         ) : null}
       </div>
 
       {!isDesktop && (
-        <Link className="c-btn c-btn--primary fab" to="/products/new" state={returnState}>
-          <Icon name="plus" />
-          <span>{t('products.new')}</span>
+        // Botón flotante (móvil): la acción principal al alcance del pulgar, encima de la barra inferior.
+        <Link
+          className={cn(
+            buttonVariants(),
+            'fixed end-4 z-(--z-nav) h-14 rounded-full px-5 shadow-lg md:hidden',
+            'bottom-[calc(var(--layout-bottomnav-height)+1rem+env(safe-area-inset-bottom))]',
+          )}
+          to="/products/new"
+          state={returnState}
+        >
+          <Plus aria-hidden="true" />
+          {t('products.new')}
         </Link>
       )}
       {dialog}
@@ -312,85 +376,141 @@ function useRowText() {
   }
 }
 
-/** Botones de una fila. Llevan el nombre del producto oculto para lectores («Editar Arroz blanco»). */
-function RowActions({ product, isAdmin, returnState, onToggle, size }: Omit<RowsProps, 'page'> & { product: ProductResponse; size: string }) {
+/**
+ * Menú «⋯» de una fila (design system v0.2 §7.8): «Editar» y, solo para ADMIN (CA-24), «Desactivar» / «Activar».
+ * «Desactivar» no va en rojo (es reversible) y pide confirmación; «Activar» actúa directo y avisa con un toast.
+ * El botón se nombra con el producto («Acciones de «Arroz blanco»»): hay uno por fila.
+ */
+function RowMenu({
+  product,
+  isAdmin,
+  returnState,
+  onToggle,
+  triggerVariant,
+}: Omit<RowsProps, 'page'> & { product: ProductResponse; triggerVariant: 'ghost' | 'outline' }) {
   const { t } = useTranslation()
-  // El espacio va FUERA del span oculto: así el nombre accesible es «Editar Arroz blanco» en cualquier lector.
-  const hidden = <span className="sr-only">{product.name}</span>
   return (
-    <>
-      <Link className={`c-btn ${size}`} to={`/products/${product.id}/edit`} state={returnState}>
-        {t('products.edit')} {hidden}
-      </Link>
-      {isAdmin && (
-        <button type="button" className={`c-btn ${size}`} onClick={() => onToggle(product)}>
-          {t(product.active ? 'products.deactivate' : 'products.activate')} {hidden}
-        </button>
-      )}
-    </>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button variant={triggerVariant} size="icon-sm" aria-label={t('products.actions_for', { name: product.name })} />
+        }
+      >
+        <Ellipsis aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuLinkItem render={<Link to={`/products/${product.id}/edit`} state={returnState} />}>
+          <Pencil aria-hidden="true" />
+          {t('products.edit')}
+        </DropdownMenuLinkItem>
+        {isAdmin && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => onToggle(product)}>
+              <Power aria-hidden="true" />
+              {t(product.active ? 'products.deactivate' : 'products.activate')}
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
-function ProductTable({ page, query, onSort, ...rest }: RowsProps & { query: ListQuery; onSort: () => void }) {
+function ProductTable({
+  page,
+  query,
+  onSort,
+  footer,
+  ...rest
+}: RowsProps & { query: ListQuery; onSort: () => void; footer: ReactNode }) {
   const { t } = useTranslation()
   const fmt = useProductFormat()
   const text = useRowText()
   const asc = query.sort === 'name,asc'
+  const SortIcon = asc ? ArrowUp : ArrowDown
   return (
-    <div className="table-wrap">
-      <table className="c-table">
-        <caption className="sr-only">
+    <Card className="gap-0 overflow-hidden py-0 md:py-0">
+      <Table>
+        <TableCaption className="sr-only">
           {t('products.title')} · {t('common.page_of', { page: page.page + 1, pages: page.totalPages })}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col" aria-sort={asc ? 'ascending' : 'descending'}>
-              <button type="button" className="sort-btn" onClick={onSort}>
+        </TableCaption>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead scope="col" aria-sort={asc ? 'ascending' : 'descending'}>
+              <button
+                type="button"
+                onClick={onSort}
+                className={cn(
+                  'inline-flex cursor-pointer items-center gap-1 rounded-sm border-0 bg-transparent p-0',
+                  '[font:inherit] text-inherit hover:text-foreground',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                )}
+              >
                 {t('products.col_product')}
                 <span className="sr-only">, {t('products.sort_by_name')}</span>
-                <Icon name={asc ? 'up' : 'down'} />
+                <SortIcon aria-hidden="true" className="size-4" />
               </button>
-            </th>
-            <th scope="col" className="col-cat">
+            </TableHead>
+            {/* Desde 1024 px la categoría tiene columna propia; por debajo va en la línea secundaria del nombre */}
+            <TableHead scope="col" className="hidden lg:table-cell">
               {t('products.col_category')}
-            </th>
-            <th scope="col" className="r">
+            </TableHead>
+            <TableHead scope="col" className="text-end">
               {t('products.col_price')}
-            </th>
-            <th scope="col" className="r">
+            </TableHead>
+            <TableHead scope="col" className="text-end">
               {t('products.col_available')}
-            </th>
-            <th scope="col">{t('products.col_status')}</th>
-            <th scope="col">
+            </TableHead>
+            <TableHead scope="col">{t('products.col_status')}</TableHead>
+            <TableHead scope="col" className="w-px">
               <span className="sr-only">{t('products.col_actions')}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {page.content.map((p) => (
-            <tr key={p.id} className={p.active ? undefined : 'is-inactive'}>
-              <td className="cell-title">
-                {p.name}
-                {/* Entre 768 y 1023 px la ruta va aquí; desde 1024 px tiene columna propia (lo decide el CSS) */}
-                <span className="sub">
-                  {text.sku(p)}
-                  <span className="cat-inline"> · {text.path(p)}</span>
-                </span>
-              </td>
-              <td className="col-cat">{text.path(p)}</td>
-              <td className="r"><MoneyValue amount={p.salePrice} currency={p.salePriceCurrency} /></td>
-              <td className="r">{fmt.quantity(p.stock.available, p.unit)}</td>
-              <td>
+            <TableRow key={p.id}>
+              <TableCell className="[overflow-wrap:anywhere]">
+                <Link
+                  to={`/products/${p.id}/edit`}
+                  state={rest.returnState}
+                  className={cn(
+                    'rounded-sm font-medium no-underline hover:underline',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    p.active ? 'text-foreground' : 'text-muted-foreground',
+                  )}
+                >
+                  {p.name}
+                </Link>
+                <div className="mt-0.5 text-[0.8125rem] text-muted-foreground">
+                  {p.hasVariants ? <Badge variant="brand">{text.sku(p)}</Badge> : text.sku(p)}
+                  <span className="lg:hidden"> · {text.path(p)}</span>
+                </div>
+              </TableCell>
+              <TableCell className="hidden max-w-64 text-muted-foreground [overflow-wrap:anywhere] lg:table-cell">
+                {text.path(p)}
+              </TableCell>
+              <TableCell className="text-end whitespace-nowrap tabular-nums">
+                <MoneyValue amount={p.salePrice} currency={p.salePriceCurrency} />
+              </TableCell>
+              <TableCell className="text-end whitespace-nowrap tabular-nums">
+                {fmt.quantity(p.stock.available, p.unit)}
+              </TableCell>
+              <TableCell>
                 <ProductBadges product={p} />
-              </td>
-              <td className="actions">
-                <RowActions product={p} size="c-btn--ghost c-btn--sm" {...rest} />
-              </td>
-            </tr>
+              </TableCell>
+              <TableCell className="py-2 text-end">
+                <RowMenu product={p} triggerVariant="ghost" {...rest} />
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-border px-4 py-3 text-sm text-muted-foreground">
+        {footer}
+      </div>
+    </Card>
   )
 }
 
@@ -400,29 +520,48 @@ function ProductCards({ page, ...rest }: RowsProps) {
   const fmt = useProductFormat()
   const text = useRowText()
   return (
-    <ul className="card-list" aria-label={t('products.title')}>
+    <ul className="m-0 grid list-none gap-3 p-0" aria-label={t('products.title')}>
       {page.content.map((p) => (
         <li key={p.id}>
-          <article className={`p-card${p.active ? '' : ' is-inactive'}`} aria-labelledby={`pc-${p.id}`}>
-            <div className="p-card-head">
-              <div>
-                <h2 id={`pc-${p.id}`}>{p.name}</h2>
-                <p className="small muted">{`${text.sku(p)} · ${text.path(p)}`}</p>
-              </div>
+          <article
+            aria-labelledby={`pc-${p.id}`}
+            className="grid gap-2 rounded-xl border border-solid border-border bg-card p-4 text-card-foreground shadow-sm"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <h2
+                id={`pc-${p.id}`}
+                className={cn(
+                  'text-base leading-tight font-semibold [overflow-wrap:anywhere]',
+                  !p.active && 'text-muted-foreground',
+                )}
+              >
+                {p.name}
+              </h2>
               <ProductBadges product={p} />
             </div>
-            <dl>
+            <p className="text-[0.8125rem] text-muted-foreground [overflow-wrap:anywhere]">{`${text.sku(p)} · ${text.path(p)}`}</p>
+            <dl className="m-0 grid grid-cols-2 gap-2 border-0 border-y border-solid border-border py-2">
               <div>
-                <dt>{t('products.col_price')}</dt>
-                <dd><MoneyValue amount={p.salePrice} currency={p.salePriceCurrency} /></dd>
+                <dt className="text-xs text-muted-foreground">{t('products.col_price')}</dt>
+                <dd className="m-0 font-semibold tabular-nums">
+                  <MoneyValue amount={p.salePrice} currency={p.salePriceCurrency} />
+                </dd>
               </div>
               <div>
-                <dt>{t('products.col_available')}</dt>
-                <dd>{fmt.quantity(p.stock.available, p.unit)}</dd>
+                <dt className="text-xs text-muted-foreground">{t('products.col_available')}</dt>
+                <dd className="m-0 font-semibold tabular-nums">{fmt.quantity(p.stock.available, p.unit)}</dd>
               </div>
             </dl>
-            <div className="p-card-actions">
-              <RowActions product={p} size="c-btn--secondary" {...rest} />
+            <div className="flex gap-2">
+              {/* El espacio va FUERA del span oculto: el nombre accesible es «Editar Arroz blanco» en cualquier lector. */}
+              <Link
+                className={cn(buttonVariants({ variant: 'outline' }), 'flex-1')}
+                to={`/products/${p.id}/edit`}
+                state={rest.returnState}
+              >
+                {t('products.edit')} <span className="sr-only">{p.name}</span>
+              </Link>
+              <RowMenu product={p} triggerVariant="outline" {...rest} />
             </div>
           </article>
         </li>
@@ -435,18 +574,16 @@ function Pager({ page, pages, onGo }: { page: number; pages: number; onGo: (page
   const { t } = useTranslation()
   const label = t('common.page_of', { page, pages })
   return (
-    <nav className="pager" aria-label={label}>
-      <div className="pages">
-        <button type="button" className="c-btn c-btn--secondary" disabled={page <= 1} onClick={() => onGo(page - 1)}>
-          <Icon name="left" />
-          {t('common.previous')}
-        </button>
-        <span>{label}</span>
-        <button type="button" className="c-btn c-btn--secondary" disabled={page >= pages} onClick={() => onGo(page + 1)}>
-          {t('common.next')}
-          <Icon name="right" />
-        </button>
-      </div>
+    <nav aria-label={label} className="flex items-center justify-between gap-2 md:justify-end">
+      <Button variant="outline" disabled={page <= 1} onClick={() => onGo(page - 1)}>
+        <ChevronLeft aria-hidden="true" />
+        {t('common.previous')}
+      </Button>
+      <span className="text-sm whitespace-nowrap text-muted-foreground">{label}</span>
+      <Button variant="outline" disabled={page >= pages} onClick={() => onGo(page + 1)}>
+        {t('common.next')}
+        <ChevronRight aria-hidden="true" />
+      </Button>
     </nav>
   )
 }
@@ -457,27 +594,30 @@ function ListSkeleton({ desktop }: { desktop: boolean }) {
   return (
     <>
       {desktop ? (
-        <div className="table-wrap" aria-hidden="true">
-          <div className="sk-head">
-            <div className="sk sk--30" />
+        <Card aria-hidden="true" className="gap-0 py-0 md:py-0">
+          <div className="p-4">
+            <Skeleton className="w-[30%]" />
           </div>
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="sk-row">
-              <div className="sk" />
-              <div className="sk" />
-              <div className="sk" />
-              <div className="sk" />
+            <div
+              key={i}
+              className="grid grid-cols-[3fr_1fr_1fr_1fr] gap-6 border-0 border-t border-solid border-border p-4"
+            >
+              <Skeleton />
+              <Skeleton />
+              <Skeleton />
+              <Skeleton />
             </div>
           ))}
-        </div>
+        </Card>
       ) : (
-        <div className="skeleton" aria-hidden="true">
+        <div aria-hidden="true" className="grid gap-3">
           {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="sk-card">
-              <div className="sk sk--65" />
-              <div className="sk sk--40" />
-              <div className="sk sk--85" />
-            </div>
+            <Card key={i} className="gap-3 px-4">
+              <Skeleton className="w-[65%]" />
+              <Skeleton className="w-[40%]" />
+              <Skeleton className="w-[85%]" />
+            </Card>
           ))}
         </div>
       )}
@@ -485,4 +625,3 @@ function ListSkeleton({ desktop }: { desktop: boolean }) {
     </>
   )
 }
-

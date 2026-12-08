@@ -20,6 +20,17 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+/** Abre el menú «⋯» de una fila y pulsa una de sus acciones (design system v0.2 §7.8). */
+async function rowAction(u: ReturnType<typeof userEvent.setup>, product: string, action: string) {
+  await u.click(await screen.findByRole('button', { name: `Acciones de «${product}»` }))
+  await u.click(await screen.findByRole('menuitem', { name: action }))
+}
+
+/** Elige una opción del filtro de estado segmentado (Activos · Inactivos · Todos). */
+async function chooseStatus(u: ReturnType<typeof userEvent.setup>, label: string) {
+  await u.click(within(screen.getByRole('group', { name: 'Estado' })).getByRole('button', { name: label }))
+}
+
 describe('Listado de productos (HU-02)', () => {
   it('por defecto pide activos, página 0, 20, por nombre, y pinta tarjetas en móvil (CA-17, CA-27)', async () => {
     const api = loggedInWithProducts().on(LIST, () =>
@@ -38,7 +49,7 @@ describe('Listado de productos (HU-02)', () => {
     expect(within(cards[1]).getByText('Sin SKU · Alimentos › Lácteos')).toBeInTheDocument()
     // Valor vacío: «—» visible pero oculto a lectores, y «Sin definir» solo para lectores (propuesta de Lienzo).
     expect(within(cards[1]).getByText('—')).toHaveAttribute('aria-hidden', 'true')
-    expect(within(cards[1]).getByText('Sin definir')).toHaveClass('visually-hidden')
+    expect(within(cards[1]).getByText('Sin definir')).toHaveClass('sr-only')
     expect(await screen.findByText('Mostrando 1–2 de 2')).toBeInTheDocument()
 
     const q = api.calls(LIST)[0].query
@@ -90,7 +101,10 @@ describe('Listado de productos (HU-02)', () => {
     await screen.findByRole('heading', { name: 'Arroz blanco' })
     const u = userEvent.setup()
 
-    await u.selectOptions(screen.getByLabelText('Estado'), 'inactive')
+    // Filtro segmentado: «Activos» elegido por defecto, siempre una opción pulsada (aria-pressed)
+    expect(screen.getByRole('button', { name: 'Activos' })).toHaveAttribute('aria-pressed', 'true')
+    await chooseStatus(u, 'Inactivos')
+    expect(screen.getByRole('button', { name: 'Inactivos' })).toHaveAttribute('aria-pressed', 'true')
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('active')).toBe('false'))
     await u.selectOptions(await screen.findByLabelText('Categoría'), 'Alimentos › Granos')
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('categoryId')).toBe('5'))
@@ -99,7 +113,7 @@ describe('Listado de productos (HU-02)', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?cat=5&status=inactive&page=2'))
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('page')).toBe('1'))
 
-    await u.selectOptions(screen.getByLabelText('Estado'), 'all')
+    await chooseStatus(u, 'Todos')
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.has('active')).toBe(false))
   })
 
@@ -169,6 +183,21 @@ describe('Listado de productos (HU-02)', () => {
     await screen.findByRole('heading', { name: 'Arroz blanco' })
     expect(screen.getByRole('link', { name: 'Editar Arroz blanco' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Desactivar/ })).not.toBeInTheDocument()
+    // Su menú «⋯» solo tiene «Editar»
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Acciones de «Arroz blanco»' }))
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getByRole('menuitem', { name: 'Editar' })).toHaveAttribute('href', '/products/1/edit')
+    expect(within(menu).queryByRole('menuitem', { name: /Desactivar|Activar/ })).not.toBeInTheDocument()
+  })
+
+  it('el estado siempre a la vista: «Activo» e «Inactivo» en cada tarjeta (design system v0.2 §7.6)', async () => {
+    loggedInWithProducts().on(LIST, () => json(200, page([product(), product({ id: 2, name: 'Viejo', active: false })])))
+    renderApp('/products?status=all')
+    const list = await screen.findByRole('list', { name: 'Productos' })
+    await waitFor(() => expect(within(list).getAllByRole('article')).toHaveLength(2))
+    const [on, off] = within(list).getAllByRole('article')
+    expect(within(on).getByText('Activo')).toBeInTheDocument()
+    expect(within(off).getByText('Inactivo')).toBeInTheDocument()
   })
 
   it('ADMIN desactiva con confirmación que muestra el stock, y «Deshacer» lo reactiva (CA-13, CA-14)', async () => {
@@ -180,8 +209,8 @@ describe('Listado de productos (HU-02)', () => {
     renderApp('/products')
     const u = userEvent.setup()
 
-    await u.click(await screen.findByRole('button', { name: 'Desactivar Arroz blanco' }))
-    const dialog = await screen.findByRole('dialog', { name: '¿Desactivar «Arroz blanco»?' })
+    await rowAction(u, 'Arroz blanco', 'Desactivar')
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Desactivar «Arroz blanco»?' })
     expect(within(dialog).getByText('Todavía tiene stock: 12,5 kg físico y 2 kg reservado.')).toBeInTheDocument()
     expect(api.calls('POST /api/v1/products/1/deactivate')).toHaveLength(0) // nada sin confirmar
 
@@ -197,8 +226,8 @@ describe('Listado de productos (HU-02)', () => {
     const api = loggedInWithProducts().on(LIST, () => json(200, page([product()])))
     renderApp('/products')
     const u = userEvent.setup()
-    await u.click(await screen.findByRole('button', { name: 'Desactivar Arroz blanco' }))
-    const dialog = await screen.findByRole('dialog')
+    await rowAction(u, 'Arroz blanco', 'Desactivar')
+    const dialog = await screen.findByRole('alertdialog')
     expect(within(dialog).queryByText(/Todavía tiene stock/)).not.toBeInTheDocument() // sin stock: sin aviso
     await u.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
     expect(api.calls('POST /api/v1/products/1/deactivate')).toHaveLength(0)
@@ -210,7 +239,7 @@ describe('Listado de productos (HU-02)', () => {
       .on(LIST, () => json(200, page([off])))
       .on('POST /api/v1/products/1/activate', () => json(200, { ...off, active: true, version: 1 }))
     renderApp('/products?status=inactive')
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Activar Arroz blanco' }))
+    await rowAction(userEvent.setup(), 'Arroz blanco', 'Activar')
     expect(await screen.findByText('«Arroz blanco» activado.')).toBeInTheDocument()
     await waitFor(() => expect(api.calls('POST /api/v1/products/1/activate')).toHaveLength(1))
   })

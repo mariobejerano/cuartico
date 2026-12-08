@@ -3,7 +3,7 @@ import type { ProductResponse } from '../../api/types'
 export interface Badge {
   /** Clave de traducción del texto. */
   labelKey: string
-  variant: 'neutral' | 'warning' | 'danger'
+  variant: 'success' | 'neutral' | 'warning' | 'danger'
 }
 
 /**
@@ -18,12 +18,17 @@ export function stockBadge(product: Pick<ProductResponse, 'active' | 'stock' | '
   return null
 }
 
-/** Etiquetas de una fila: «Inactivo» siempre; las de stock solo si el interruptor está encendido. */
+/**
+ * Etiquetas de una fila: el ESTADO siempre («Activo» en verde o «Inactivo» en gris; design system v0.2 §7.6, aprobado
+ * 2026-11-13: ver «Activo» confirma el estado en lugar de deducirlo por ausencia) y, detrás, la de stock solo si el
+ * interruptor está encendido.
+ */
 export function productBadges(
   product: Pick<ProductResponse, 'active' | 'stock' | 'lowStock'>,
   showStockBadges: boolean,
 ): Badge[] {
   if (!product.active) return [{ labelKey: 'products.badge_inactive', variant: 'neutral' }]
+  const status: Badge = { labelKey: 'products.badge_active', variant: 'success' }
   const stock = showStockBadges ? stockBadge(product) : null
-  return stock ? [stock] : []
+  return stock ? [status, stock] : [status]
 }

@@ -37,6 +37,7 @@ Se amplía con cada historia. Orden recomendado de lectura: de arriba abajo.
 | 30 | [Tokens de diseño, tema claro/oscuro y el botón sol/luna](#30-tokens-de-diseño-tema-clarooscuro-y-el-botón-solluna-tt-19-fase-1) | 3 (TT-19) |
 | 31 | [El esqueleto del panel: layout responsive, identidad de elementos y hojas](#31-el-esqueleto-del-panel-layout-responsive-identidad-de-elementos-y-hojas-tt-19-fase-2) | 3 (TT-19) |
 | 32 | [Pantallas de acceso: composición, enlaces con aspecto de botón y pseudo-elementos](#32-pantallas-de-acceso-composición-enlaces-con-aspecto-de-botón-y-pseudo-elementos-tt-19-fase-3) | 3 (TT-19) |
+| 33 | [Menús, portales, controles segmentados y diálogos con el rol justo](#33-menús-portales-controles-segmentados-y-diálogos-con-el-rol-justo-tt-19-fase-4) | 3 (TT-19) |
 
 ---
 
@@ -872,6 +873,81 @@ se rompió `.alerts` por saltarse este paso). Cuidado con las clases **construid
 **Mini-ejercicio (opcional):** en `NotFoundPage.tsx` cambia `icon={FileQuestionMark}` por `icon={Compass}` (importado de
 `lucide-react`), abre `npm run dev` en `/no-existe` y mira el cambio. Después, en el navegador, haz clic derecho en
 «Ir al inicio» → «Abrir en pestaña nueva»: funciona porque es un enlace. Deja el icono como estaba.
+
+---
+
+## 33. Menús, portales, controles segmentados y diálogos con el rol justo (TT-19, fase 4)
+
+### 33.1 Un menú «⋯» y los portales
+Un menú desplegable parece sencillo (un botón que muestra una lista), pero tiene trabajo escondido: abrirse con Intro o
+flecha abajo, moverse con las flechas, cerrarse con Escape o al pulsar fuera, devolver el foco al botón y anunciarse como
+`menu` con `menuitem`. El `DropdownMenu` de Base UI (`components/ui/dropdown-menu.tsx`) lo hace por nosotros, igual que en
+Spring no escribes tu propio pool de conexiones: usas el de la librería y lo configuras.
+
+Ejemplo mínimo:
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t('products.actions_for', { name })} />}>
+    <Ellipsis aria-hidden="true" />
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuLinkItem render={<Link to={`/products/${id}/edit`} />}>{t('products.edit')}</DropdownMenuLinkItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+- `render={<Button …/>}`: "usa mi `Button` como elemento", en vez de envolverlo en otro botón (un botón dentro de otro no
+  es HTML válido). Es como decirle a un *template* qué componente concreto usar.
+- La lista se pinta en un **portal**: un nodo al final de `<body>`, fuera de la tabla. Así no la recorta el
+  `overflow: hidden` de la tarjeta ni queda debajo de otra fila. React sigue tratándola como hija del menú (eventos,
+  contexto), aunque en el DOM viva en otro sitio. El `Dialog`, el `AlertDialog` y la hoja «Cuenta» usan el mismo truco.
+- «Editar» es un **enlace** (`LinkItem`): navega y se puede abrir en otra pestaña. «Desactivar» es una **acción** (`Item`).
+
+### 33.2 Control segmentado: un `radio` con aspecto de botones
+El filtro «Activos | Inactivos | Todos» (§7.7) es un `ToggleGroup` de Base UI envuelto en `SegmentedControl`: un grupo de
+botones con `aria-pressed` y foco "itinerante" (Tab entra en el grupo una vez; las flechas cambian de botón). Nuestra
+versión no deja "desmarcar" el elegido: un filtro siempre tiene un valor. El estado sigue en la URL (tema 16): el control
+solo lee y escribe `status`.
+
+### 33.3 `AlertDialog` o `Dialog`: el rol cuenta
+Los dos se ven igual (`dialog-styles.ts`), pero no son lo mismo para un lector de pantalla:
+- **Confirmar** («¿Desactivar…?», «¿Descartar los cambios?») → `AlertDialog`, `role="alertdialog"`: interrumpe y exige
+  respuesta; pulsar fuera no lo cierra y el foco va a «Cancelar» (lo seguro).
+- **Pedir datos** («Convertir en producto con variantes»: talla y color) → `Dialog`, `role="dialog"`; el foco va al primer campo.
+
+`ConfirmDialog` elige con una prop: `kind="alert"` (por defecto) o `kind="form"`. Es el patrón *strategy* de siempre: misma
+interfaz, dos implementaciones (`PARTS[kind]`). Los tests cambiaron `getByRole('dialog')` por `getByRole('alertdialog')`:
+cambia el rol, no el criterio (tema 32.4).
+
+### 33.4 Una marcación, tres colocaciones
+Una fila de variante en móvil es una tarjeta (nombre arriba, «Disponible» a la derecha, botones abajo) y en escritorio
+ancho es una fila de tabla. No pintamos dos versiones: es la misma lista de `div` dentro de un `grid`, y cada celda dice
+dónde va en cada ancho:
+```tsx
+<div className="col-start-2 row-start-1 xl:col-start-4">…disponible…</div>
+```
+"Columna 2, fila 1; desde 1280 px, columna 4." Las etiquetas («SKU», «Mínimo») se ven en la tarjeta y pasan a `sr-only`
+cuando ya hay una cabecera de columnas (`xl:sr-only`), así el lector de pantalla siempre las oye.
+
+Lección de la verificación en el navegador: con el formato de tabla desde 768 px, a 1024 px (con la barra lateral) las
+cinco columnas no cabían y **toda la página** se desplazaba de lado. Los tests (jsdom) no miden anchos: esto solo se ve
+en un navegador. Se arregló subiendo el corte a `xl:` (1280 px). Truco para encontrarlo: en la consola,
+`document.documentElement.scrollWidth > document.documentElement.clientWidth` debe ser `false`.
+
+### 33.5 `<select>` nativo con aspecto propio
+`NativeSelect` (`components/ui/native-select.tsx`) es un `<select>` de siempre con el borde y el chevron del design system
+(§7.3). En móvil abre el selector del sistema (grande, accesible, conocido) y React Hook Form lo registra con `register()`
+sin adaptadores. Un desplegable "a medida" solo compensa cuando hace falta algo que el nativo no puede (buscar, iconos).
+
+### Qué aprendiste hoy (TT-19, fase 4)
+1. Un **menú** accesible es mucho más que una lista visible: usa el de la librería y configúralo (`render`, `LinkItem`).
+2. Un **portal** pinta un elemento en otro sitio del DOM sin sacarlo de su componente en React.
+3. **`alertdialog`** para confirmar, **`dialog`** para pedir datos: el rol cambia lo que oye el lector de pantalla y adónde va el foco.
+4. Con **grid** y `col-start-*`/`row-start-*` una sola marcación sirve para móvil y escritorio.
+5. Los anchos se comprueban en un **navegador real**: los tests no ven el desbordamiento lateral.
+
+**Mini-ejercicio (opcional):** abre Productos con `npm run dev`, pulsa Tab hasta el «⋯» de una fila y usa solo el teclado:
+Intro para abrir, flechas para moverte, Escape para cerrar. Fíjate en adónde vuelve el foco. Después, en las DevTools
+(pestaña Elements), busca el menú abierto: está al final de `<body>`, no dentro de la tabla (eso es el portal).
 
 ---
 

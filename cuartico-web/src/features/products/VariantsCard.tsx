@@ -1,15 +1,19 @@
+import { Pencil, Plus, Power } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { isApiError } from '../../api/errors'
 import type { ProductResponse, VariantResponse } from '../../api/types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/toast'
 import { useFocusAfterRender } from '../../components/useFocusAfterRender'
 import { AddVariantsPanel } from './AddVariantsPanel'
 import { SHOW_STOCK_BADGES } from './features'
-import { MoneyValue } from './MoneyValue'
 import { useConvertVariants, useSetVariantActive } from './queries'
+import { ReadOnlyNote, StockStats } from './StockStats'
 import { stockBadge } from './stockBadge'
 import { RACE_CODES, useErrorToast } from './useErrorToast'
 import { useProductFormat } from './useProductFormat'
@@ -46,7 +50,6 @@ interface VariantsCardProps {
 export function VariantsCard(props: VariantsCardProps) {
   const { product, isAdmin, formDirty, openAddOnMount, onVariantResult, onConverted, onStale, onSaveFirst } = props
   const { t } = useTranslation()
-  const fmt = useProductFormat()
   const toast = useToast()
   const showError = useErrorToast()
   const setActive = useSetVariantActive()
@@ -128,132 +131,126 @@ export function VariantsCard(props: VariantsCardProps) {
   const single = variants.length === 1 ? variants[0] : null
 
   return (
-    <div className="card">
-      <div className="card-head">
-        <h2>{t('variants.title_count', { count: product.variantCount })}</h2>
-        <button
+    <Card>
+      <CardHeader className="flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-1">
+          <CardTitle>{t('variants.title_count', { count: product.variantCount })}</CardTitle>
+          <CardDescription>{t('variants.immediate_note')}</CardDescription>
+        </div>
+        <Button
           ref={addButton}
-          type="button"
-          className="c-btn c-btn--secondary"
+          variant="outline"
+          className="w-full md:w-auto"
           aria-expanded={addOpen}
           aria-controls="add-variants-panel"
           onClick={() => (addOpen ? closeAdd() : setAddOpen(true))}
         >
-          <Icon name="plus" />
-          <span>{t('variants.add')}</span>
-        </button>
-      </div>
-      <p className="c-help">{t('variants.immediate_note')}</p>
+          <Plus aria-hidden="true" />
+          {t('variants.add')}
+        </Button>
+      </CardHeader>
 
-      {addOpen && (
-        <AddVariantsPanel
-          product={product}
-          unitShort={unitShort}
-          onAdded={(saved, count) => {
-            applyVariantResult(saved)
-            toast({ text: t('variants.added', { count }) })
-            closeAdd()
-          }}
-          onCancel={closeAdd}
-          onStale={(e) => {
-            closeAdd()
-            onActionError(e)
-          }}
-        />
-      )}
+      <CardContent className="grid gap-4">
+        {addOpen && (
+          <AddVariantsPanel
+            product={product}
+            unitShort={unitShort}
+            onAdded={(saved, count) => {
+              applyVariantResult(saved)
+              toast({ text: t('variants.added', { count }) })
+              closeAdd()
+            }}
+            onCancel={closeAdd}
+            onStale={(e) => {
+              closeAdd()
+              onActionError(e)
+            }}
+          />
+        )}
 
-      {/* Total de todas las variantes, también las inactivas (CA-15): solo lectura */}
-      <h3 className="sr-only" id="variants-total">
-        {t('variants.total_title')}
-      </h3>
-      <dl className="ro-grid variants-total" aria-labelledby="variants-total">
-        <div>
-          <dt>{t('products.on_hand')}</dt>
-          <dd>{fmt.quantity(product.stock.onHand, product.unit)}</dd>
-        </div>
-        <div>
-          <dt>{t('products.reserved')}</dt>
-          <dd>{fmt.quantity(product.stock.reserved, product.unit)}</dd>
-        </div>
-        <div>
-          <dt>{t('products.available')}</dt>
-          <dd>{fmt.quantity(product.stock.available, product.unit)}</dd>
-        </div>
-        <div>
-          <dt>{t('products.avg_cost')}</dt>
-          <dd>
-            <MoneyValue amount={product.stock.averageCost} currency={product.stock.costCurrency} />
-          </dd>
-        </div>
-      </dl>
-      <p className="ro-note">
-        <Icon name="lock" />
-        <span>{t('variants.total_note')}</span>
-      </p>
+        {/* Total de todas las variantes, también las inactivas (CA-15): solo lectura */}
+        <section aria-labelledby="variants-total" className="grid gap-3">
+          <h3 className="sr-only" id="variants-total">
+            {t('variants.total_title')}
+          </h3>
+          <StockStats product={product} />
+          <ReadOnlyNote>{t('variants.total_note')}</ReadOnlyNote>
+        </section>
 
-      <div className="v-count">
-        <span>
-          {t('variants.count', { count: variants.length })}
-          {inactive > 0 && ` · ${t('variants.count_inactive', { count: inactive })}`}
-        </span>
-      </div>
-      <div className="v-head v-head--read" aria-hidden="true">
-        <span>{t('variants.col_variant')}</span>
-        <span className="v-cols">
-          <span>{t('products.sku')}</span>
-          <span>{t('products.min_stock')}</span>
-          <span className="r">{t('products.available')}</span>
-        </span>
-        <span />
-      </div>
-      <ul className="v-list" aria-label={t('variants.section')}>
-        {variants.map((v) => (
-          <li key={v.id}>
-            {editingId === v.id ? (
-              <VariantEditRow
-                product={product}
-                variant={v}
-                unitShort={unitShort}
-                onCancel={() => closeEdit(v.id)}
-                onSaved={(saved) => {
-                  applyVariantResult(saved)
-                  const after = variantsOf(saved).find((x) => x.id === v.id) ?? v
-                  toast({ text: t('variants.saved', { name: variantName(after) }) })
-                  closeEdit(v.id)
-                }}
-                onReloaded={applyVariantResult}
-                onStale={(e) => {
-                  setEditingId(null)
-                  onActionError(e)
-                }}
-              />
-            ) : (
-              <VariantReadRow
-                variant={v}
-                product={product}
-                isAdmin={isAdmin}
-                onEdit={() => setEditingId(v.id)}
-                onToggle={() => toggle(v)}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-
-      {single && (
-        <div className="card-foot">
-          <p className="small muted">{t('variants.to_simple_hint')}</p>
-          <button type="button" className="c-btn c-btn--secondary" onClick={askToSimple}>
-            {t('variants.to_simple')}
-          </button>
+        <div className="grid gap-2">
+          <p className="text-sm text-muted-foreground">
+            {t('variants.count', { count: variants.length })}
+            {inactive > 0 && ` · ${t('variants.count_inactive', { count: inactive })}`}
+          </p>
+          <div>
+            {/* Cabecera solo visual en escritorio: cada celda lleva su etiqueta para lectores de pantalla */}
+            <div
+              aria-hidden="true"
+              className={cn(
+                variantGrid(isAdmin),
+                'hidden rounded-t-lg border border-b-0 border-solid border-border bg-muted px-4 py-2.5 text-sm font-medium text-muted-foreground xl:grid',
+              )}
+            >
+              <span>{t('variants.col_variant')}</span>
+              <span>{t('products.sku')}</span>
+              <span className="text-end">{t('products.min_stock')}</span>
+              <span className="text-end">{t('products.available')}</span>
+              <span />
+            </div>
+            <ul
+              aria-label={t('variants.section')}
+              className="m-0 list-none overflow-hidden rounded-lg border border-solid border-border p-0 xl:rounded-t-none"
+            >
+              {variants.map((v) => (
+                <li key={v.id} className="border-0 border-t border-solid border-border first:border-t-0">
+                  {editingId === v.id ? (
+                    <VariantEditRow
+                      product={product}
+                      variant={v}
+                      unitShort={unitShort}
+                      onCancel={() => closeEdit(v.id)}
+                      onSaved={(saved) => {
+                        applyVariantResult(saved)
+                        const after = variantsOf(saved).find((x) => x.id === v.id) ?? v
+                        toast({ text: t('variants.saved', { name: variantName(after) }) })
+                        closeEdit(v.id)
+                      }}
+                      onReloaded={applyVariantResult}
+                      onStale={(e) => {
+                        setEditingId(null)
+                        onActionError(e)
+                      }}
+                    />
+                  ) : (
+                    <VariantReadRow
+                      variant={v}
+                      product={product}
+                      isAdmin={isAdmin}
+                      onEdit={() => setEditingId(v.id)}
+                      onToggle={() => toggle(v)}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      )}
+
+        {single && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-border pt-4">
+            <p className="text-sm text-muted-foreground">{t('variants.to_simple_hint')}</p>
+            <Button variant="outline" className="w-full md:w-auto" onClick={askToSimple}>
+              {t('variants.to_simple')}
+            </Button>
+          </div>
+        )}
+      </CardContent>
 
       <ConfirmDialog
         open={confirmSimple}
         title={t('variants.to_simple_title')}
         cancelLabel={t('common.cancel')}
-        confirmLabel={<span>{t('variants.to_simple')}</span>}
+        confirmLabel={t('variants.to_simple')}
         busy={convert.isPending}
         onCancel={() => setConfirmSimple(false)}
         onConfirm={toSimple}
@@ -262,11 +259,32 @@ export function VariantsCard(props: VariantsCardProps) {
           <p>{t(single.active ? 'variants.to_simple_body' : 'variants.to_simple_body_inactive', { name: variantName(single) })}</p>
         )}
       </ConfirmDialog>
-    </div>
+    </Card>
   )
 }
 
-/** Una variante en modo lectura: título (+ «Inactiva»), SKU, mínimo y disponible, y sus botones. */
+/**
+ * Columnas de la lista en escritorio (cabecera y filas, para que se alineen): Variante · SKU · Stock mínimo ·
+ * Disponible · acciones. Las acciones miden fijo: con ADMIN son dos botones («Editar» y «Desactivar»).
+ */
+const variantGrid = (isAdmin: boolean) =>
+  cn(
+    'gap-x-3',
+    isAdmin
+      ? 'xl:grid-cols-[minmax(7rem,1.3fr)_minmax(7rem,1fr)_6.5rem_6.5rem_14rem]'
+      : 'xl:grid-cols-[minmax(7rem,1.3fr)_minmax(7rem,1fr)_6.5rem_6.5rem_6.5rem]',
+  )
+
+/** Etiqueta de una celda: visible en móvil (tarjeta), solo para lectores en escritorio (allí está la cabecera). */
+function CellLabel({ children }: { children: string }) {
+  return <span className="text-muted-foreground xl:sr-only">{children} </span>
+}
+
+/**
+ * Una variante en modo lectura. UNA SOLA MARCACIÓN para móvil y escritorio: en móvil es una mini-tarjeta (nombre y
+ * disponible arriba, SKU y mínimo debajo, botones a la derecha); desde 768 px, una fila alineada con la cabecera.
+ * Lo decide la rejilla con `col-start` / `row-start` distintos por tamaño (CA-24: sin scroll lateral a 360 px).
+ */
 function VariantReadRow({
   variant: v,
   product,
@@ -287,35 +305,40 @@ function VariantReadRow({
   const badge = SHOW_STOCK_BADGES && product.active ? stockBadge(v) : null
   const hidden = <span className="sr-only">{name}</span>
   return (
-    <div className={`v-row v-row--read${v.active ? '' : ' is-inactive'}`}>
-      <div className="v-title">
-        <span className="vt">{name}</span>
-        {!v.active && <span className="c-badge c-badge--neutral">{t('variants.badge_inactive')}</span>}
-        {badge && <span className={`c-badge c-badge--${badge.variant}`}>{t(badge.labelKey)}</span>}
+    <div
+      className={cn(
+        variantGrid(isAdmin),
+        'grid grid-cols-[minmax(0,1fr)_auto] gap-y-0.5 px-4 py-3 text-sm xl:items-center xl:gap-y-0 xl:py-2 xl:hover:bg-muted/50',
+      )}
+    >
+      <div className="col-start-1 row-start-1 flex flex-wrap items-center gap-2 text-[0.9375rem] font-semibold [overflow-wrap:anywhere]">
+        <span className={cn(!v.active && 'text-muted-foreground')}>{name}</span>
+        {!v.active && <Badge variant="neutral" dot={false}>{t('variants.badge_inactive')}</Badge>}
+        {badge && <Badge variant={badge.variant}>{t(badge.labelKey)}</Badge>}
       </div>
-      <dl>
-        <div>
-          <dt>{t('products.sku')}</dt>
-          <dd>{v.sku ?? '—'}</dd>
-        </div>
-        <div>
-          <dt>{t('products.min_stock')}</dt>
-          <dd>{fmt.quantity(v.minStock, product.unit)}</dd>
-        </div>
-        <div>
-          <dt>{t('products.available')}</dt>
-          <dd className="r">{fmt.quantity(v.stock.available, product.unit)}</dd>
-        </div>
-      </dl>
-      <div className="v-actions">
+      <div className="col-start-1 row-start-2 [overflow-wrap:anywhere] xl:col-start-2 xl:row-start-1">
+        <CellLabel>{t('products.sku')}</CellLabel>
+        <span className="font-mono">{v.sku ?? '—'}</span>
+      </div>
+      <div className="col-start-1 row-start-3 tabular-nums xl:col-start-3 xl:row-start-1 xl:text-end">
+        <CellLabel>{t('products.min_stock')}</CellLabel>
+        {fmt.quantity(v.minStock, product.unit)}
+      </div>
+      <div className="col-start-2 row-start-1 text-end tabular-nums xl:col-start-4">
+        <span className="block text-xs text-muted-foreground xl:sr-only">{t('products.available')}</span>
+        <strong className="font-semibold">{fmt.quantity(v.stock.available, product.unit)}</strong>
+      </div>
+      <div className="col-start-2 row-start-2 row-span-2 flex flex-wrap items-end justify-end gap-1 self-end xl:col-start-5 xl:row-start-1 xl:row-span-1 xl:self-center">
         {/* El espacio va FUERA del span oculto: nombre accesible «Editar M · Blanco» */}
-        <button type="button" className="c-btn c-btn--secondary c-btn--sm" id={`v-${v.id}-edit`} onClick={onEdit}>
+        <Button variant="ghost" size="sm" id={`v-${v.id}-edit`} onClick={onEdit}>
+          <Pencil aria-hidden="true" />
           {t('common.edit')} {hidden}
-        </button>
+        </Button>
         {isAdmin && (
-          <button type="button" className="c-btn c-btn--secondary c-btn--sm" onClick={onToggle}>
+          <Button variant="ghost" size="sm" onClick={onToggle}>
+            <Power aria-hidden="true" />
             {t(v.active ? 'products.deactivate' : 'products.activate')} {hidden}
-          </button>
+          </Button>
         )}
       </div>
     </div>

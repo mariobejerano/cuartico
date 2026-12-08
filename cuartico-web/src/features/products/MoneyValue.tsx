@@ -12,7 +12,7 @@ export function MoneyValue({ amount, currency }: { amount: number | null; curren
   return (
     <>
       <span aria-hidden="true">{t('products.no_price')}</span>
-      <span className="visually-hidden">{t('common.not_set')}</span>
+      <span className="sr-only">{t('common.not_set')}</span>
     </>
   )
 }

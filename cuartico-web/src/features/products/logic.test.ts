@@ -184,9 +184,14 @@ describe('Etiquetas de stock (ux-notes §5)', () => {
     expect(stockBadge({ active: true, stock: stock(30), lowStock: false })).toBeNull()
   })
 
-  it('con el interruptor apagado solo se ve «Inactivo»', () => {
-    expect(productBadges({ active: true, stock: stock(0), lowStock: true }, false)).toEqual([])
-    expect(productBadges({ active: false, stock: stock(0), lowStock: false }, false)[0].labelKey).toBe('products.badge_inactive')
-    expect(productBadges({ active: true, stock: stock(0), lowStock: true }, true)[0].variant).toBe('danger')
+  it('con el interruptor apagado solo se ve el estado («Activo» siempre visible, design system v0.2 §7.6)', () => {
+    expect(productBadges({ active: true, stock: stock(0), lowStock: true }, false)).toEqual([
+      { labelKey: 'products.badge_active', variant: 'success' },
+    ])
+    expect(productBadges({ active: false, stock: stock(0), lowStock: false }, false)).toEqual([
+      { labelKey: 'products.badge_inactive', variant: 'neutral' },
+    ])
+    // Encendido (HU-04): el estado y, detrás, la de stock.
+    expect(productBadges({ active: true, stock: stock(0), lowStock: true }, true).map((b) => b.variant)).toEqual(['success', 'danger'])
   })
 })

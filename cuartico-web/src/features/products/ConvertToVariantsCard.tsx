@@ -1,11 +1,16 @@
+import { LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
+import { Field } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { isApiError } from '../../api/errors'
 import type { ProductResponse } from '../../api/types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { messageForError } from '../../components/errorMessage'
 import { FieldErrorText } from '../../components/fieldMessage'
-import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/toast'
 import { useConvertVariants } from './queries'
 import { RACE_CODES, useErrorToast } from './useErrorToast'
@@ -76,33 +81,34 @@ export function ConvertToVariantsCard({ product, formDirty, onConverted, onStale
   const describedBy = error ? 'enable-error' : undefined
 
   return (
-    <div className="card status-card">
-      <div>
-        <h2>{t('variants.section')}</h2>
-        <p className="muted small">{t('variants.simple_text')}</p>
-      </div>
-      <button type="button" className="c-btn c-btn--secondary" onClick={start}>
-        <Icon name="grid" />
-        <span>{t('variants.to_variants')}</span>
-      </button>
+    <Card>
+      <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        <div className="grid gap-1">
+          <CardTitle>{t('variants.section')}</CardTitle>
+          <CardDescription>{t('variants.simple_text')}</CardDescription>
+        </div>
+        <Button variant="outline" className="w-full md:w-auto" onClick={start}>
+          <LayoutGrid aria-hidden="true" />
+          {t('variants.to_variants')}
+        </Button>
+      </CardContent>
 
+      {/* Pide datos (talla y color): `Dialog` y no `AlertDialog`; el foco va al primer campo (design system §7.10) */}
       <ConfirmDialog
+        kind="form"
         open={open}
         title={t('variants.to_variants')}
         cancelLabel={t('common.cancel')}
-        confirmLabel={<span>{t('variants.convert')}</span>}
+        confirmLabel={t('variants.convert')}
         busy={convert.isPending}
         onCancel={() => setOpen(false)}
         onConfirm={confirm}
       >
         <p>{t('variants.enable_body', { onHand: fmt.quantity(product.stock.onHand, product.unit) })}</p>
-        <div className="grid-2">
-          <div className="c-field">
-            <label className="c-label" htmlFor="enable-size">
-              {t('variants.size')}
-            </label>
-            <input
-              className="c-input"
+        <div className="grid grid-cols-2 gap-3 text-foreground">
+          <Field>
+            <Label htmlFor="enable-size">{t('variants.size')}</Label>
+            <Input
               id="enable-size"
               maxLength={SIZE_MAX}
               autoComplete="off"
@@ -113,13 +119,10 @@ export function ConvertToVariantsCard({ product, formDirty, onConverted, onStale
               onChange={(e) => setSize(e.target.value)}
               onBlur={() => setSize(size.trim().toUpperCase())}
             />
-          </div>
-          <div className="c-field">
-            <label className="c-label" htmlFor="enable-color">
-              {t('variants.color')}
-            </label>
-            <input
-              className="c-input"
+          </Field>
+          <Field>
+            <Label htmlFor="enable-color">{t('variants.color')}</Label>
+            <Input
               id="enable-color"
               maxLength={COLOR_MAX}
               autoComplete="off"
@@ -128,10 +131,10 @@ export function ConvertToVariantsCard({ product, formDirty, onConverted, onStale
               value={color}
               onChange={(e) => setColor(e.target.value)}
             />
-          </div>
+          </Field>
         </div>
         <FieldErrorText id="enable-error" text={errorText} />
       </ConfirmDialog>
-    </div>
+    </Card>
   )
 }

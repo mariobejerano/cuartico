@@ -144,7 +144,7 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     // Costo promedio vacío: «—» con aria-hidden + «Sin definir» para lectores de pantalla.
     const avgCost = screen.getByText('Costo promedio').nextElementSibling as HTMLElement
     expect(within(avgCost).getByText('—')).toHaveAttribute('aria-hidden', 'true')
-    expect(within(avgCost).getByText('Sin definir')).toHaveClass('visually-hidden')
+    expect(within(avgCost).getByText('Sin definir')).toHaveClass('sr-only')
     expect(screen.getByText(/^Creado por admin el/)).toBeInTheDocument()
   })
 
@@ -195,13 +195,13 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     await u.type(await screen.findByLabelText(/^Nombre/), ' x')
 
     await u.click(screen.getByRole('link', { name: 'Cancelar' }))
-    const dialog = await screen.findByRole('dialog', { name: '¿Descartar los cambios?' })
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Descartar los cambios?' })
     await u.click(within(dialog).getByRole('button', { name: 'Seguir editando' }))
     expect(router.state.location.pathname).toBe('/products/1/edit')
     expect(screen.getByLabelText(/^Nombre/)).toHaveValue('Arroz blanco x')
 
     await u.click(screen.getByRole('link', { name: 'Cancelar' }))
-    await u.click(within(await screen.findByRole('dialog', { name: '¿Descartar los cambios?' })).getByRole('button', { name: 'Descartar' }))
+    await u.click(within(await screen.findByRole('alertdialog', { name: '¿Descartar los cambios?' })).getByRole('button', { name: 'Descartar' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/products'))
   })
 
@@ -212,7 +212,7 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     const { router } = renderApp('/products/1/edit')
     await userEvent.setup().click(await screen.findByRole('link', { name: 'Cancelar' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/products'))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('producto inexistente (404) o id inválido: «Este producto no existe» (CA-10)', async () => {
@@ -231,7 +231,7 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     const u = userEvent.setup()
     await u.type(await screen.findByLabelText(/^Nombre/), ' 2')
     await u.click(screen.getByRole('button', { name: 'Desactivar producto' }))
-    await u.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Desactivar' }))
+    await u.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Desactivar' }))
 
     expect(await screen.findByRole('button', { name: 'Activar producto' })).toBeInTheDocument()
     expect(screen.getByText('Inactivo: no se puede usar en compras, combos ni pedidos nuevos.')).toBeInTheDocument()
