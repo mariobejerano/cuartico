@@ -143,8 +143,11 @@ componentes solo pintan y llaman. En React Native se cambiará el almacenamiento
 - **Tipos de la API**: a mano en `src/api/types.ts` (único sitio) hasta generarlos desde `/v3/api-docs`.
 - **Estilos**: solo tokens de `tokens.css` v0.2. Código nuevo o migrado: utilidades de Tailwind con los nombres de
   shadcn (`bg-primary`, `text-muted-foreground`, `border-input`, `h-control`, `rounded-xl`…) y componentes de
-  `src/components/ui/`; nunca colores sueltos ni `var(--color-*)` de v0.1. El resto aún usa las clases `c-*` de `global.css`,
-  que leen los alias v0.1 (`tokens.css` §6, se borran en la fase 6). Casi nunca hace falta `dark:`: los tokens cambian solos.
+  `src/components/ui/`; nunca colores sueltos ni `var(--color-*)` de v0.1. Desde la fase 5 ninguna pantalla usa clases de
+  `global.css` (solo queda una base mínima que suple a Preflight; se borra en la fase 6 junto con los alias v0.1 de
+  `tokens.css` §6). Casi nunca hace falta `dark:`: los tokens cambian solos.
+- **Botón de enviar**: `components/SubmitButton.tsx` (`type="submit"`, spinner y `aria-busy` con `busy`). No mueve el foco
+  en el `mousedown`, así la validación al salir del campo no desplaza el botón a mitad de clic (ver aprendizaje §34.3).
   `src/styles/tokens.css` es una **copia** de `docs/design/tokens.css`: si Lienzo lo cambia, se vuelve a copiar.
 - **`localStorage`**: cada acceso en `try/catch` (navegación privada o bloqueado) y con un plan B en memoria.
 - **Imports**: `@/` es `src/` (alias en `vite.config.ts` y `tsconfig.app.json`); lo usan los componentes de shadcn/ui.
@@ -175,13 +178,35 @@ Migración por fases (plan en ADR-004). Estado:
   productos y categorías: sus errores ya se ven con el aspecto v0.2). Borrado de `global.css` el CSS v0.1 que quedó sin
   uso (`.login-*`, `.lang-switch`, `.pw-*`, `.help-foot`, `.brand`, `.fullscreen-status*`, `.c-empty h1`); se conservan
   `.c-empty`, `.c-alert`, `.spinner` y `.spinner--lg` porque Inicio, `LoadError`, productos y categorías aún los usan.
-- **Fase 4 (productos y variantes) en curso** (`feature/tt-19-phase-4`): listado, formulario, variantes y sus diálogos en
+- **Fase 4 (productos y variantes) hecha** (PR #23, `ea3a8ec`): listado, formulario, variantes y sus diálogos en
   Tailwind sobre `components/ui/` (ver «Productos y variantes en Tailwind» abajo). Borrado de `global.css` todo el CSS v0.1
-  de productos y variantes y lo que quedó sin uso (`.toolbar`, `.table`, `.p-card`, `.pager`, `.sk-*`, `.form`, `.ro-grid`,
+  de productos y variantes y lo que quedó sin uso (`.toolbar`, `.table`, `.p-card`, `.pager`, `.form`, `.ro-grid`,
   `.status-card`, `.v-*`, `.gen`, `.chip`, `.preset`, `.card`, `.grid-2`, variantes `success/warning/info/sm` de `.c-alert`,
-  `.c-error`, `.c-input-group`, `.c-search`, `.c-badge--*`, `.visually-hidden`, `.mobile-sr`, `.desktop-only`, `.num`,
-  `.spinner--lg`…), comprobando antes cada clase con grep, también las construidas con plantilla (`` `c-alert--${…}` ``).
-  Queda lo que usan categorías e Inicio (fase 5). `components/Alert.tsx` (v0.1) solo admite `danger`: lo usa categorías.
+  `.c-error`, `.c-input-group`, `.c-search`, los `.c-badge--*` salvo `--neutral`, `.visually-hidden`, `.mobile-sr`,
+  `.desktop-only`, `.num`, `.spinner--lg`…), comprobando antes cada clase con grep, también las construidas con plantilla
+  (`` `c-alert--${…}` ``). Se conservaron, porque los usaban categorías e Inicio, `.sk`, `.sk-card`, `.sk--40/65/85`,
+  `.skeleton`, `.c-badge` y `.c-badge--neutral`, `.c-alert--danger`, `.c-empty`, `.spinner` y los botones y campos `c-*`.
+- **Fase 5 (categorías e Inicio) en curso** (`feature/tt-19-phase-5`): árbol, `CategoryDialog`, hoja de acciones e
+  Inicio en Tailwind (ver «Categorías en Tailwind» abajo). Borrado de `global.css` **todo** el CSS v0.1 con clases (los
+  restos de la fase 4 de arriba, `.c-btn*`, `.c-field`, `.c-label`, `.c-input`, `.c-select`, `.c-tag`, `.c-help`, `.c-warn`,
+  `.c-check`, `.c-modal*`, `.btn-bar`, `.fab`, `.page-head`, `.list-region`, `.fields`, `.intro`, `.tree*`, `.root-card`,
+  `.node-*`, `.inherited`, `.sheet-*`, `.icon`, `.muted`, `.small`, `.hint`, `.sr-only` (la da Tailwind), los `@keyframes`
+  `spin`, `pulse` y `flash`, y las reglas de `fieldset`/`legend`), cada una comprobada con grep. Queda solo la base
+  (`box-sizing`, `body`, `h1`–`h3`, `p`, `a`, `:focus-visible`, `[hidden]`) hasta la fase 6. Borrados también
+  `components/Icon.tsx` (iconos v0.1: ahora todo es lucide) y `components/Alert.tsx` (v0.1: ahora `ui/alert`).
+
+### Categorías e Inicio en Tailwind (fase 5, propuesta B + prototipo de HU-15)
+| Pieza | Archivo | Qué lleva |
+|---|---|---|
+| Página | `features/categories/CategoriesPage.tsx` | `h1` + «Nueva categoría» (`Button`; botón flotante en móvil, como productos); casilla nativa «Mostrar inactivas (n)» con `accent-primary` y 44 px de alto; skeleton de 3 `Card`; `LoadError`; cada raíz es una tarjeta (`li` con `rounded-xl border bg-card shadow-sm overflow-hidden`) |
+| Nodo | `CategoryNode.tsx` | Fila `data-slot="category-row"` (la usan los tests); la raíz es la cabecera de su tarjeta (`bg-background`, título 17 px 700), el resto `h3` 16 px 600 con `hover:bg-muted/50`; badge `brand` «Tipo: …» (sin punto) y `neutral` «Inactiva» (con punto, §7.6); acciones `ghost` `sm` en la fila (≥ 768 px) o «⋯» `outline` de 44 px (móvil); cada nivel, `<ul>` con `ms-5 md:ms-8 border-s-2`; fila nueva `bg-brand-subtle` que se apaga con `transition-colors` (sin `@keyframes`) |
+| Diálogo | `CategoryDialog.tsx` | `Dialog` de Base UI (`role="dialog"`: pide datos), `initialFocus` (superior o nombre) y `finalFocus` (botón que lo abrió, o `#main`); `disablePointerDismissal`; Escape no cierra mientras guarda; `Field`/`Label`/`NativeSelect`/`Input`/`FieldDescription`, `OptionalHint`; tipo heredado con candado (`Lock`) en una caja `bg-background`; aviso de tildes en `text-warning-fg`; conflicto de versión con `ui/alert`; `SubmitButton` |
+| Hoja de acciones | `ActionsSheet.tsx` | `Drawer` (§7.11) como la hoja «Cuenta»: título + ruta, cerrar `ghost` de 44 px, filas de 48 px con icono lucide |
+| Inicio | `pages/HomePage.tsx` | `EmptyState` (icono `House`, saludo, frase y «Ir a productos» `outline`) |
+
+- `EmptyState` ya no pinta el título si viene vacío.
+- **Tests**: mismos criterios de HU-15; la fila se busca por `data-slot="category-row"` (antes `.node-row`). Nuevos: foco de
+  vuelta al botón de la fila tras «Cancelar» y cerrar la hoja sin ejecutar acciones.
 
 ### Productos y variantes en Tailwind (fase 4, propuesta B)
 | Pieza | Archivo | Qué lleva |
@@ -392,7 +417,7 @@ OPERATOR la pestaña sigue siendo «Cuenta» (D-4).
 | `features/categories/categorySchema.ts` | Esquema-fábrica del diálogo (tipo obligatorio en raíz, duplicado local con el mismo texto que el 409) y cuerpos `POST`/`PUT` (`productType` solo en raíz) |
 | `features/categories/CategoriesPage.tsx` | Página: carga/error, «Mostrar inactivas (n)», raíces como tarjetas, «Nueva categoría» (botón o FAB), fila nueva iluminada |
 | `features/categories/CategoryNode.tsx` | Nodo **recursivo** del árbol; acciones en la fila (≥ 768 px) o botón «⋯» (móvil) |
-| `features/categories/ActionsSheet.tsx` | Hoja de acciones del móvil con notas «Último nivel…» / «Inactiva…» |
+| `features/categories/ActionsSheet.tsx` | Hoja de acciones del móvil (`Drawer`, controlada por la página) con notas «Último nivel…» / «Inactiva…»; la acción elegida se ejecuta en `onOpenChangeComplete` |
 | `features/categories/CategoryDialog.tsx` | Crear/renombrar: padre (activas de nivel 1–2), tipo o tipo heredado con candado, nombres es/en, errores en su campo, aviso de tildes, conflicto de versión con «Recargar categoría», aviso de servidor dormido dentro del diálogo |
 | `features/categories/useCategoryToggle.tsx` | Desactivar (bloqueo si hay hijas activas, confirmación con «N productos conservan esta categoría» si `productCount` > 0, «Deshacer») y activar (bloqueo si la superior está inactiva) |
 | `features/categories/keys.ts` | Claves de caché de categorías (archivo aparte para que `products/queries.ts` las invalide sin import circular): alta, cambio de categoría y activar/desactivar un producto invalidan las categorías y así `productCount` no queda desfasado (test en `features/products/queries.test.tsx`) |

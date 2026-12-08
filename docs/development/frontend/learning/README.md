@@ -902,11 +902,13 @@ Ejemplo mínimo:
   contexto), aunque en el DOM viva en otro sitio. El `Dialog`, el `AlertDialog` y la hoja «Cuenta» usan el mismo truco.
 - «Editar» es un **enlace** (`LinkItem`): navega y se puede abrir en otra pestaña. «Desactivar» es una **acción** (`Item`).
 
-### 33.2 Control segmentado: un `radio` con aspecto de botones
-El filtro «Activos | Inactivos | Todos» (§7.7) es un `ToggleGroup` de Base UI envuelto en `SegmentedControl`: un grupo de
-botones con `aria-pressed` y foco "itinerante" (Tab entra en el grupo una vez; las flechas cambian de botón). Nuestra
-versión no deja "desmarcar" el elegido: un filtro siempre tiene un valor. El estado sigue en la URL (tema 16): el control
-solo lee y escribe `status`.
+### 33.2 Control segmentado: botones con `aria-pressed`
+El filtro «Activos | Inactivos | Todos» (§7.7) es un `ToggleGroup` de Base UI envuelto en `SegmentedControl`: un grupo
+(`role="group"` con la etiqueta «Estado») de **botones conmutables** con `aria-pressed="true|false"`, no un grupo de
+`radio`. El lector de pantalla anuncia «Activos, botón, pulsado». Tiene foco "itinerante" (Tab entra en el grupo una vez;
+las flechas cambian de botón). Por eso los tests lo buscan como `getByRole('group', { name: 'Estado' })` y, dentro,
+`getByRole('button', { name: 'Inactivos' })`. Nuestra versión no deja "desmarcar" el elegido: un filtro siempre tiene un
+valor. El estado sigue en la URL (tema 16): el control solo lee y escribe `status`.
 
 ### 33.3 `AlertDialog` o `Dialog`: el rol cuenta
 Los dos se ven igual (`dialog-styles.ts`), pero no son lo mismo para un lector de pantalla:
@@ -948,6 +950,71 @@ sin adaptadores. Un desplegable "a medida" solo compensa cuando hace falta algo 
 **Mini-ejercicio (opcional):** abre Productos con `npm run dev`, pulsa Tab hasta el «⋯» de una fila y usa solo el teclado:
 Intro para abrir, flechas para moverte, Escape para cerrar. Fíjate en adónde vuelve el foco. Después, en las DevTools
 (pestaña Elements), busca el menú abierto: está al final de `<body>`, no dentro de la tabla (eso es el portal).
+
+---
+
+## 34. Diálogos que se cierran en dos pasos, eventos del ratón y árboles con CSS (TT-19, fase 5)
+
+### 34.1 Cerrar en dos pasos: `onOpenChange` y `onOpenChangeComplete`
+El `<dialog>` nativo de v0.1 avisaba con un evento `close` cuando ya estaba cerrado. Los diálogos de Base UI separan
+dos momentos:
+- `onOpenChange(false)`: "el usuario quiere cerrar" (Escape, «Cancelar», deslizar la hoja). Nosotros decidimos si se
+  cierra (no mientras se guarda) poniendo `open` a `false`. Base UI devuelve el foco al botón que lo abrió.
+- `onOpenChangeComplete(false)`: "ya terminó de cerrarse" (incluida la animación de salida).
+
+Ejemplo mínimo:
+```tsx
+const [open, setOpen] = useState(true)
+<Dialog open={open} onOpenChange={(o) => !o && !busy && setOpen(false)} onOpenChangeComplete={(o) => !o && onClose()}>
+```
+Analogía Java: es como `@TransactionalEventListener(phase = AFTER_COMMIT)` frente a un listener normal: hay cosas que
+solo se deben hacer **después** de que algo termine. La hoja de acciones del móvil lo usa así: guarda la acción elegida
+(«Renombrar»), se cierra y, solo cuando ha terminado de bajar, abre el diálogo. Si lo abriera a la vez, la hoja (al
+cerrarse) le quitaría el foco al diálogo nuevo para devolvérselo al «⋯».
+
+### 34.2 A dónde va el foco: `initialFocus` y `finalFocus`
+Un diálogo que pide datos pone el foco en el primer campo… salvo que tenga sentido otro: con «Añadir subcategoría» la
+superior ya está elegida, así que vamos directos al nombre. `initialFocus` recibe una función que devuelve el elemento;
+aprovechamos para apuntar quién tenía el foco antes (`document.activeElement`) y `finalFocus` se lo devuelve al cerrar.
+Si ese botón ya no existe, el foco va a `#main` (nunca se pierde en el `<body>`).
+
+### 34.3 El clic que se perdía: `mousedown`, `blur` y `click`
+Un clic son tres eventos: `mousedown` (pulsas), `mouseup` (sueltas) y `click`, que **solo** llega si los dos primeros
+cayeron sobre el mismo elemento. Al pulsar «Guardar producto» con «Nombre» vacío y enfocado:
+1. `mousedown` en el botón → el campo pierde el foco (`blur`).
+2. React Hook Form (`mode: 'onTouched'`) valida en el `blur` y pinta «Este campo es obligatorio.» bajo el campo.
+3. Todo lo de abajo baja unos píxeles: el `mouseup` cae fuera del botón → no hay `click`.
+
+`SubmitButton` (`components/SubmitButton.tsx`) cancela lo que el navegador hace por defecto en el `mousedown` (mover el
+foco): `onMouseDown={(e) => e.preventDefault()}`. Nada se mueve, el `click` llega y `handleSubmit` valida todo y enfoca el
+primer error. El test lo reproduce pulsando y soltando por separado con `user.pointer({ keys: '[MouseLeft>]' })`.
+Como en Java con `event.consume()`: no paras el evento, solo su acción por defecto.
+
+### 34.4 Un árbol solo con CSS: sangría y guía vertical
+Cada nivel del árbol es un `<ul>` dentro del `<li>` de su madre. La profundidad se dibuja con dos utilidades:
+`ms-5` (margen al inicio: sangría) y `border-s-2` (borde al inicio: la línea vertical). Como el `<ul>` de un nivel está
+dentro del anterior, la sangría se suma sola: el CSS hace de bucle. La `s` es de *start* (inicio): en un idioma que se
+escribe de derecha a izquierda la línea pasaría al otro lado sin cambiar nada.
+Ojo, sin Preflight (hasta la fase 6) un `<ul>` trae margen, sangría y viñetas del navegador: hay que quitarlos
+(`m-0 list-none p-0`).
+
+### 34.5 Una transición en vez de una animación
+La categoría recién creada se ilumina en `brand-subtle` y vuelve a su fondo poco a poco. En v0.1 era un `@keyframes`;
+ahora basta con una **transición**: la fila nace con `bg-brand-subtle` y `transition-colors duration-1000`; a los 1,6 s
+el estado `highlightId` vuelve a `null`, la clase desaparece y el navegador interpola el color. Sin CSS propio y, con
+«reducir movimiento», `motion-reduce:transition-none` lo cambia de golpe.
+
+### Qué aprendiste hoy (TT-19, fase 5)
+1. Los diálogos de Base UI se cierran en dos pasos: **pedir** (`onOpenChange`) y **terminar** (`onOpenChangeComplete`).
+2. `initialFocus` / `finalFocus` deciden a dónde va el foco al abrir y al cerrar.
+3. Un `click` necesita `mousedown` y `mouseup` en el mismo sitio; `preventDefault()` en el `mousedown` evita mover el foco.
+4. La profundidad de un árbol se dibuja con CSS anidado (`ms-*` + `border-s-*`), sin calcular niveles en JavaScript.
+5. Para "volver poco a poco" a un estado basta una **transición**; los `@keyframes` son para movimientos con varios pasos.
+
+**Mini-ejercicio (opcional):** en Productos → «Nuevo producto», haz clic en «Nombre» y, sin escribir, mantén pulsado
+«Guardar producto» unos segundos antes de soltar. Fíjate en que no aparece ningún error hasta que sueltas. Después,
+en Categorías a 360 px (DevTools, modo dispositivo), abre el «⋯» de una categoría, elige «Renombrar» y pulsa Escape:
+¿a qué botón vuelve el foco?
 
 ---
 
