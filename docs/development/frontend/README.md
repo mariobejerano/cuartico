@@ -114,8 +114,9 @@ cuartico-web/
     ├── i18n/               i18next y locales/es.json, en.json
     ├── components/         Piezas de UI reutilizables (Alert, Icon, ConfirmDialog, toast, OfflineNotice, useMediaQuery,
     │                       useLabelTooltip…)
-    ├── components/ui/      Componentes de shadcn/ui, adaptados: button, dialog, drawer, input, label, field, card, badge,
-    │                       alert, tooltip
+    ├── components/ui/      Componentes de shadcn/ui, adaptados: button, dialog, alert-dialog (+ dialog-styles.ts), drawer,
+    │                       dropdown-menu, toggle-group (control segmentado), native-select, table, skeleton, input,
+    │                       label, field, card, badge, alert, tooltip
     ├── theme/              Tema claro/oscuro: theme.ts (SIN React) y useTheme.ts (hook); el botón es components/ThemeToggle.tsx
     ├── lib/utils.ts        `cn()` para unir clases de Tailwind (lo importan los componentes de shadcn)
     ├── layout/             Esqueleto del panel: AppLayout (rejilla), Sidebar, TopBar, BottomNav, AccountSheet (hoja
@@ -169,11 +170,36 @@ Migración por fases (plan en ADR-004). Estado:
   Avisos (`OfflineNotice`, `ServerWakingNotice`) sobre el `Alert` de `ui/`; toasts propios (`components/toast.tsx`, sin
   Sonner) con el aspecto de §7.9; hoja «Cuenta» con el `Drawer` de Base UI (`ui/drawer.tsx`). Los `h1` de Inicio,
   Productos y Categorías vuelven a verse en móvil (la barra superior ya no lleva el título, lleva la marca).
-- **Fase 3 (acceso) en curso** (`feature/tt-19-phase-3`): login, pantallas de arranque de sesión y 403/404 en Tailwind,
+- **Fase 3 (acceso) hecha** (PR #22, `d28492c`): login, pantallas de arranque de sesión y 403/404 en Tailwind,
   sin CSS de `global.css` (ver «Pantallas de acceso» abajo). `ErrorAlert` pasa al `Alert` de `ui/` (lo usan también
   productos y categorías: sus errores ya se ven con el aspecto v0.2). Borrado de `global.css` el CSS v0.1 que quedó sin
   uso (`.login-*`, `.lang-switch`, `.pw-*`, `.help-foot`, `.brand`, `.fullscreen-status*`, `.c-empty h1`); se conservan
   `.c-empty`, `.c-alert`, `.spinner` y `.spinner--lg` porque Inicio, `LoadError`, productos y categorías aún los usan.
+- **Fase 4 (productos y variantes) en curso** (`feature/tt-19-phase-4`): listado, formulario, variantes y sus diálogos en
+  Tailwind sobre `components/ui/` (ver «Productos y variantes en Tailwind» abajo). Borrado de `global.css` todo el CSS v0.1
+  de productos y variantes y lo que quedó sin uso (`.toolbar`, `.table`, `.p-card`, `.pager`, `.sk-*`, `.form`, `.ro-grid`,
+  `.status-card`, `.v-*`, `.gen`, `.chip`, `.preset`, `.card`, `.grid-2`, variantes `success/warning/info/sm` de `.c-alert`,
+  `.c-error`, `.c-input-group`, `.c-search`, `.c-badge--*`, `.visually-hidden`, `.mobile-sr`, `.desktop-only`, `.num`,
+  `.spinner--lg`…), comprobando antes cada clase con grep, también las construidas con plantilla (`` `c-alert--${…}` ``).
+  Queda lo que usan categorías e Inicio (fase 5). `components/Alert.tsx` (v0.1) solo admite `danger`: lo usa categorías.
+
+### Productos y variantes en Tailwind (fase 4, propuesta B)
+| Pieza | Archivo | Qué lleva |
+|---|---|---|
+| Listado | `features/products/ProductsListPage.tsx` | `h1` + píldora con el número de resultados; buscador con icono, `NativeSelect` de Tipo y Categoría y **control segmentado** de Estado (§7.7, `SegmentedControl`); tabla en `Card` (≥ 768 px, columna Categoría desde 1024 px) o tarjetas `ul > li > article` (móvil) con «Editar» de 44 px y «⋯»; badge «Activo»/«Inactivo» siempre visible (§7.6); menú «⋯» por fila (§7.8, `DropdownMenu`: «Editar» y, solo ADMIN, «Desactivar»/«Activar»); vacíos y errores sobre `EmptyState`; botón flotante «Nuevo producto» en móvil; skeleton con `Skeleton` |
+| Formulario | `ProductFormPage.tsx`, `formParts.tsx`, `StockStats.tsx` | Tarjetas «Datos» e «Inventario» (con «Stock y costo» dentro, en baldosas `StockStats`), «Estado» con botón `outline`; `OptionalHint` («(opcional)»/«(obligatorio)»), `SuffixInput` (campo con sufijo «uds», «kg»…), `FormActions` (en móvil, botones a todo el ancho y el principal arriba) |
+| Variantes | `VariantsCard.tsx`, `VariantEditRow.tsx`, `VariantGenerator.tsx`, `DraftVariantList.tsx`, `AddVariantsPanel.tsx`, `ConvertToVariantsCard.tsx` | Una sola marcación por fila que se recoloca con `col-start-*`/`row-start-*`: tarjeta apilada hasta 1279 px y fila de tabla desde 1280 px (`xl:`; con la barra lateral, a 1024 px las cinco columnas no caben); habituales XS–XXL con `Toggle` de Base UI (`aria-pressed`); etiquetas con botón «Quitar» de 44 px en móvil |
+| Confirmaciones | `components/ConfirmDialog.tsx` | `kind="alert"` (por defecto) → `AlertDialog` (`role="alertdialog"`, foco en «Cancelar»); `kind="form"` → `Dialog` (pide datos, foco en el primer campo, pulsar fuera no cierra). Afecta también a categorías |
+
+- **Primitivas nuevas en `components/ui/`**: `alert-dialog`, `dropdown-menu` (opciones de 44 px en móvil y 36 px desde
+  768 px), `toggle-group` (`SegmentedControl`: un valor, no se puede "desmarcar"), `native-select` (`<select>` nativo con
+  chevron: mejor en móvil y con React Hook Form que uno a medida, §7.3), `table`, `skeleton`. `dialog-styles.ts` comparte las
+  clases de `Dialog` y `AlertDialog`. Ninguna crea `<style>` (guardarraíl en verde).
+- **Compartidos que cambian de aspecto también en categorías**: `LoadError` (sobre `EmptyState`), `FieldErrorText` (sobre
+  `FieldError`) y `ConfirmDialog` (`alertdialog`). Su comportamiento no cambia.
+- **Tests**: mismos criterios; cambian los roles (`dialog` → `alertdialog` en las confirmaciones, el filtro de estado es un
+  grupo de botones, las acciones de fila están en el menú «Acciones de «X»»). Nuevos: menú de un OPERATOR (solo «Editar»),
+  badges «Activo»/«Inactivo» y `ConfirmDialog kind="form"`.
 
 ### Pantallas de acceso (fase 3, propuesta B)
 | Pantalla | Archivo | Qué lleva |
@@ -315,7 +341,7 @@ Pendiente / mejoras futuras: `SHOW_STOCK_BADGES = true` con HU-04; mostrar ambas
   se recargan las categorías; `product.attribute_not_allowed` / `unit_not_allowed` → alerta genérica (la UI no los provoca).
 - **Listado**: filtros Tipo y Categoría (todas, inactivas marcadas; con tipo, solo las suyas; si la elegida no es del tipo, se
   quita). Un `cat` de texto (enlaces viejos) o un id inexistente se ignora. Columna «Categoría» desde 1024 px; por debajo la ruta va
-  en la línea secundaria (CSS `.col-cat` / `.cat-inline`).
+  en la línea secundaria (`hidden lg:table-cell` / `lg:hidden` desde la fase 4 de TT-19).
 - **TT-14**: `page` absurda → página 1; el formulario de edición no se desmonta si falla un refetch en segundo plano (se
   comprueba `product.data` antes que `isError`); monedas en `config/currencies.ts`.
 - **Textos**: `products.sale_price_help` y `api.product.sku_conflict` ya están en su versión de `copy.md` §9 (HU-16).
