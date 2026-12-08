@@ -11,10 +11,10 @@
 ## Decisiones (una línea cada una)
 | Decisión | Por qué |
 |---|---|
-| Una sola tarjeta centrada, máx. 26 rem, sin imagen de fondo | Carga instantánea con datos caros; nada distrae del único objetivo. |
+| Una sola tarjeta centrada, máx. 24 rem (`max-w-sm`), sin imagen de fondo | Carga instantánea con datos caros; nada distrae del único objetivo. |
 | Monograma SVG en línea en vez de logo en imagen | ~300 bytes, nítido en cualquier pantalla y sin petición extra. |
-| Selector de idioma arriba a la derecha con «Español / English» en su propio idioma | Es donde se busca y quien no entiende el idioma actual reconoce el suyo. |
-| Botón «Mostrar/Ocultar» contraseña (texto, no icono) | Evita errores de tecleo en móvil; el texto es inequívoco en ambos idiomas. |
+| Selector de idioma («Español / English», cada uno en su propio idioma) **debajo de la tarjeta**, en la misma fila que el botón sol/luna (desde TT-19; antes estaba arriba a la derecha) | Las dos preferencias del navegador quedan juntas y fuera del formulario. Quien no entiende el idioma actual reconoce el suyo. |
+| Botón para mostrar u ocultar la contraseña | Evita errores de tecleo en móvil. **Desde la fase 6 de TT-19 es un botón de icono** (ojo / ojo tachado, 44 × 44 px, con `aria-label` y tooltip «Mostrar contraseña» / «Ocultar contraseña», **sin `aria-pressed`**, como el botón de tema); hasta entonces era de texto, con `aria-pressed`. Cambio aprobado por la supervisión (sin `aria-pressed`: 2026-12-08); ver [design system §7.15](../design-system.md#715-campo-de-contraseña-con-botón-mostrar--ocultar-nuevo-v022-aprobado-por-la-supervisión-para-la-fase-6). |
 | «Entrar» a ancho completo | Objetivo grande al alcance del pulgar; crece con «Log in» sin romperse. |
 | Nota «¿Olvidaste tu contraseña? Pide a un administrador…» | No existe recuperación por correo: decirlo evita buscar un enlace que no hay. |
 | Foco inicial en «Usuario» solo en escritorio | En móvil abriría el teclado y taparía media pantalla antes de que el usuario mire. |
@@ -37,7 +37,7 @@ Los mensajes visibles se re-traducen al cambiar de idioma (en la app sale gratis
 
 ## Accesibilidad
 - `<label for>` visibles; errores con `aria-invalid` + `aria-describedby`; alertas con `role="alert"`/`"status"` (HU-01 CA-27).
-- El selector de idioma es un grupo de botones con `aria-pressed`; `<html lang>` cambia con el idioma.
+- El selector de idioma es un `<select>` nativo con la etiqueta visible «Idioma» (`LanguageSwitch`); `<html lang>` cambia con el idioma.
 - 360 px sin scroll horizontal; objetivos ≥ 44 px; contraste según tokens (todo AA, la mayoría AAA).
 
 ## Para Forja-Front
