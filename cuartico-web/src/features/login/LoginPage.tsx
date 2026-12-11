@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button, ButtonSpinner } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Field, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -18,7 +17,9 @@ import { useSession } from '../../auth/useSession'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
+import { PasswordInput } from '../../components/PasswordInput'
 import { ServerWakingNotice } from '../../components/ServerWakingNotice'
+import { SubmitButton } from '../../components/SubmitButton'
 import { ThemeToggle } from '../../components/ThemeToggle'
 import { useDocumentTitle } from '../../components/useDocumentTitle'
 import { LogoMark } from '../../layout/LogoMark'
@@ -59,6 +60,7 @@ export function LoginPage() {
       setError(messageForError(e))
       if (isApiError(e) && e.code === 'auth.invalid_credentials') {
         setValue('password', '') // CA-2: se vacía la contraseña, el usuario se conserva
+        setShowPassword(false) // §7.15: y vuelve a ocultarse, para que la siguiente no quede a la vista por descuido
         setFocus('password')
       }
     },
@@ -120,8 +122,10 @@ export function LoginPage() {
 
             <Field>
               <Label htmlFor="username">{t('login.username')}</Label>
+              {/* 44 px también en escritorio, como «Contraseña» (su botón ojo mide 44 px, §7.15) y «Entrar». */}
               <Input
                 id="username"
+                className="h-11"
                 autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -135,34 +139,21 @@ export function LoginPage() {
 
             <Field>
               <Label htmlFor="password">{t('login.password')}</Label>
-              <div className="relative flex items-center">
-                <Input
-                  id="password"
-                  className="pe-[4.75rem]"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  aria-invalid={errors.password ? true : undefined}
-                  aria-describedby={errors.password ? 'password-error' : undefined}
-                  {...register('password')}
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute end-1 h-[calc(var(--control-height)-0.5rem)]"
-                  aria-controls="password"
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword((v) => !v)}
-                >
-                  {t(showPassword ? 'login.hide_password' : 'login.show_password')}
-                </Button>
-              </div>
+              <PasswordInput
+                id="password"
+                visible={showPassword}
+                onVisibleChange={setShowPassword}
+                autoComplete="current-password"
+                aria-invalid={errors.password ? true : undefined}
+                aria-describedby={errors.password ? 'password-error' : undefined}
+                {...register('password')}
+              />
               <FieldError id="password-error">{errors.password?.message && t(errors.password.message)}</FieldError>
             </Field>
 
-            <Button type="submit" className="h-11 w-full text-base" disabled={busy} aria-busy={busy}>
-              {busy && <ButtonSpinner />}
+            <SubmitButton busy={busy} className="h-11 w-full text-base">
               {t(busy ? 'login.submitting' : 'login.submit')}
-            </Button>
+            </SubmitButton>
           </form>
         </Card>
 
