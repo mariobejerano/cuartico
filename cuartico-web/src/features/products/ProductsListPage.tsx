@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { SegmentedControl, SegmentedItem } from '@/components/ui/toggle-group'
+import { SegmentedControl, SegmentedItem } from '@/components/ui/segmented-control'
 import { cn } from '@/lib/utils'
 import { PRODUCT_TYPES, type PageResponse, type ProductResponse, type ProductType } from '../../api/types'
 import { hasRole } from '../../auth/roles'
@@ -237,7 +237,7 @@ export default function ProductsListPage() {
           </NativeSelect>
         </Field>
         <Field className="col-span-full md:col-span-1">
-          {/* Etiqueta visible del grupo (no es un <label>: un grupo de botones no es un campo) */}
+          {/* Etiqueta visible del grupo de radios (no es un <label>: el grupo se nombra con aria-labelledby) */}
           <span id={ids.status} className="text-sm leading-tight font-medium">
             {t('products.status')}
           </span>
@@ -377,17 +377,18 @@ function useRowText() {
 }
 
 /**
- * Menú «⋯» de una fila (design system v0.2 §7.8): «Editar» y, solo para ADMIN (CA-24), «Desactivar» / «Activar».
+ * Menú «⋯» de una fila (design system v0.2 §7.8), SOLO para ADMIN: «Editar» y «Desactivar» / «Activar» (CA-24).
  * «Desactivar» no va en rojo (es reversible) y pide confirmación; «Activar» actúa directo y avisa con un toast.
  * El botón se nombra con el producto («Acciones de «Arroz blanco»»): hay uno por fila.
+ * OPERATOR no lo ve: su menú solo tendría «Editar», y un menú nunca tiene un solo ítem (v0.2.2, aprobado el
+ * 2026-12-08). En su lugar: `EditLink` en la tabla y, en la tarjeta móvil, el «Editar» que ya estaba.
  */
 function RowMenu({
   product,
-  isAdmin,
   returnState,
   onToggle,
   triggerVariant,
-}: Omit<RowsProps, 'page'> & { product: ProductResponse; triggerVariant: 'ghost' | 'outline' }) {
+}: Omit<RowsProps, 'page' | 'isAdmin'> & { product: ProductResponse; triggerVariant: 'ghost' | 'outline' }) {
   const { t } = useTranslation()
   return (
     <DropdownMenu>
@@ -403,17 +404,28 @@ function RowMenu({
           <Pencil aria-hidden="true" />
           {t('products.edit')}
         </DropdownMenuLinkItem>
-        {isAdmin && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onToggle(product)}>
-              <Power aria-hidden="true" />
-              {t(product.active ? 'products.deactivate' : 'products.activate')}
-            </DropdownMenuItem>
-          </>
-        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => onToggle(product)}>
+          <Power aria-hidden="true" />
+          {t(product.active ? 'products.deactivate' : 'products.activate')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+/**
+ * «Editar» directo en la fila de escritorio para OPERATOR (§7.5, §7.8): enlace con aspecto de botón `ghost` `sm`, con
+ * lápiz y el nombre del producto oculto a la vista («Editar Arroz blanco» para un lector de pantalla: hay uno por fila).
+ * El espacio va FUERA del span oculto, como en la tarjeta móvil.
+ */
+function EditLink({ product, returnState }: { product: ProductResponse; returnState: ListReturnState }) {
+  const { t } = useTranslation()
+  return (
+    <Link className={buttonVariants({ variant: 'ghost', size: 'sm' })} to={`/products/${product.id}/edit`} state={returnState}>
+      <Pencil aria-hidden="true" />
+      {t('products.edit')} <span className="sr-only">{product.name}</span>
+    </Link>
   )
 }
 
@@ -503,7 +515,11 @@ function ProductTable({
                 <ProductBadges product={p} />
               </TableCell>
               <TableCell className="py-2 text-end">
-                <RowMenu product={p} triggerVariant="ghost" {...rest} />
+                {rest.isAdmin ? (
+                  <RowMenu product={p} triggerVariant="ghost" {...rest} />
+                ) : (
+                  <EditLink product={p} returnState={rest.returnState} />
+                )}
               </TableCell>
             </TableRow>
           ))}
@@ -563,7 +579,8 @@ function ProductCards({ page, ...rest }: RowsProps) {
               >
                 {t('products.edit')} <span className="sr-only">{p.name}</span>
               </Link>
-              <RowMenu product={p} triggerVariant="outline" {...rest} />
+              {/* El «⋯» solo si tiene más de una acción (ADMIN): para OPERATOR repetiría el «Editar» de al lado. */}
+              {rest.isAdmin && <RowMenu product={p} triggerVariant="outline" {...rest} />}
             </div>
           </article>
         </li>

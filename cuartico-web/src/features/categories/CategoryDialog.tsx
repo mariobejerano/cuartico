@@ -20,7 +20,7 @@ import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { FieldErrorText, msg, useFieldErrorText } from '../../components/fieldMessage'
 import { ServerWakingNotice } from '../../components/ServerWakingNotice'
 import { SubmitButton } from '../../components/SubmitButton'
-import { OptionalHint } from '../products/formParts'
+import { OptionalHint } from '../../components/OptionalHint'
 import {
   buildCategorySchema,
   effectiveParentId,

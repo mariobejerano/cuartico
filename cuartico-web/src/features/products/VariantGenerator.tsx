@@ -8,8 +8,9 @@ import { Field, FieldDescription } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import { OptionalHint } from '../../components/OptionalHint'
 import { useFocusAfterRender } from '../../components/useFocusAfterRender'
-import { OptionalHint, SuffixInput } from './formParts'
+import { SuffixInput } from './formParts'
 import {
   addColors,
   addSizes,
