@@ -46,6 +46,26 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     await waitFor(() => expect(name).not.toHaveAttribute('aria-invalid'))
   })
 
+  it('«Guardar producto» con Nombre vacío y enfocado: el primer clic cuenta (Vera, PR #23)', async () => {
+    const api = loggedInWithProducts()
+    renderApp('/products/new')
+    const u = userEvent.setup()
+    const name = await screen.findByLabelText(/^Nombre/)
+    const save = screen.getByRole('button', { name: 'Guardar producto' })
+    await u.click(name)
+
+    // Pulsar (sin soltar): el campo NO pierde el foco, así que no aparece el error ni se mueve el botón.
+    await u.pointer({ keys: '[MouseLeft>]', target: save })
+    expect(name).toHaveFocus()
+    expect(screen.queryByText('Este campo es obligatorio.')).not.toBeInTheDocument()
+
+    // Soltar: el clic llega, se valida todo y el foco va al primer error.
+    await u.pointer({ keys: '[/MouseLeft]', target: save })
+    await waitFor(() => expect(screen.getAllByText('Este campo es obligatorio.')).toHaveLength(3))
+    expect(name).toHaveFocus()
+    expect(api.calls('POST /api/v1/products')).toHaveLength(0)
+  })
+
   it('alta correcta: envía el cuerpo normalizado, vuelve al listado con sus filtros y avisa', async () => {
     const api = loggedInWithProducts()
       .on(LIST, () => json(200, page([product()])))

@@ -471,7 +471,9 @@ function ProductTable({
         <TableBody>
           {page.content.map((p) => (
             <TableRow key={p.id}>
-              <TableCell className="[overflow-wrap:anywhere]">
+              {/* `break-word` y no `anywhere`: en una tabla, `anywhere` deja que la columna encoja por debajo de una
+                  palabra y la parte («Alimento/s», Vera en el #23); `break-word` solo parte lo que no cabe ni en su línea. */}
+              <TableCell className="[overflow-wrap:break-word]">
                 <Link
                   to={`/products/${p.id}/edit`}
                   state={rest.returnState}
@@ -488,7 +490,7 @@ function ProductTable({
                   <span className="lg:hidden"> · {text.path(p)}</span>
                 </div>
               </TableCell>
-              <TableCell className="hidden max-w-64 text-muted-foreground [overflow-wrap:anywhere] lg:table-cell">
+              <TableCell className="hidden max-w-64 text-muted-foreground [overflow-wrap:break-word] lg:table-cell">
                 {text.path(p)}
               </TableCell>
               <TableCell className="text-end whitespace-nowrap tabular-nums">

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
-import { Button, ButtonSpinner, buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldDescription } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -22,6 +22,8 @@ import { useCurrentUser } from '../../auth/useSession'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { keepFocusOnPress } from '../../components/keepFocus'
+import { SubmitButton } from '../../components/SubmitButton'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { FieldErrorText, listError, msg, useFieldErrorText } from '../../components/fieldMessage'
 import { useToast } from '../../components/toast'
@@ -692,13 +694,10 @@ function ProductForm({ product, listPath }: ProductFormProps) {
         )}
 
         <FormActions>
-          <Link className={buttonVariants({ variant: 'outline' })} to={listPath}>
+          <Link className={buttonVariants({ variant: 'outline' })} {...keepFocusOnPress} to={listPath}>
             {t('common.cancel')}
           </Link>
-          <Button type="submit" disabled={busy} aria-busy={busy || undefined}>
-            {busy && <ButtonSpinner />}
-            {t(busy ? 'common.saving' : 'products.save')}
-          </Button>
+          <SubmitButton busy={busy}>{t(busy ? 'common.saving' : 'products.save')}</SubmitButton>
         </FormActions>
       </form>
 

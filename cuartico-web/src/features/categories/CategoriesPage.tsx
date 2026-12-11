@@ -1,7 +1,11 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { Plus } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import type { CategoryResponse } from '../../api/types'
-import { Icon } from '../../components/Icon'
 import { LoadError } from '../../components/LoadError'
 import { useToast } from '../../components/toast'
 import { DESKTOP_QUERY, useMediaQuery } from '../../components/useMediaQuery'
@@ -21,6 +25,7 @@ const HIGHLIGHT_MS = 1_600
 /**
  * Página «Categorías» (HU-15 CA-25, solo ADMIN: la ruta la protege `RequireRole`). Árbol siempre desplegado con una
  * tarjeta por categoría principal; inactivas ocultas salvo «Mostrar inactivas».
+ * TT-19, fase 5: con el aspecto de la propuesta B sobre `components/ui/` (tarjetas, badges, `Drawer`, `Dialog`).
  */
 export default function CategoriesPage() {
   const { t, i18n } = useTranslation()
@@ -34,7 +39,11 @@ export default function CategoriesPage() {
 
   const [showInactive, setShowInactive] = useState(false)
   const [form, setForm] = useState<FormState | null>(null)
-  const [sheetId, setSheetId] = useState<number | null>(null)
+  // Hoja de acciones (móvil): abierta o no, y de qué categoría. El id se conserva al cerrar para que la hoja siga
+  // teniendo contenido mientras se desliza hacia abajo.
+  const [sheet, setSheet] = useState<{ id: number; open: boolean } | null>(null)
+  /** El «⋯» que abrió la hoja: la hoja le devuelve el foco al cerrarse. Es un ref: cambiarlo no repinta nada. */
+  const sheetTrigger = useRef<HTMLElement | null>(null)
   const [highlightId, setHighlightId] = useState<number | null>(null)
   const { toggle, dialogs } = useCategoryToggle(index)
   const checkId = useId()
@@ -65,40 +74,47 @@ export default function CategoriesPage() {
     .children(null)
     .filter((c) => showInactive || c.active)
     .sort(byName(lang))
-  const sheetCategory = sheetId === null ? undefined : index.byId.get(sheetId)
+  const sheetCategory = sheet === null ? undefined : index.byId.get(sheet.id)
 
   return (
     <>
-      <div className="page-head">
-        <h1>{t('categories.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl leading-tight font-bold">{t('categories.title')}</h1>
         {isDesktop && (
-          <button type="button" className="c-btn c-btn--primary" onClick={openNew}>
-            <Icon name="plus" />
-            <span>{t('categories.new')}</span>
-          </button>
+          <Button onClick={openNew}>
+            <Plus aria-hidden="true" />
+            {t('categories.new')}
+          </Button>
         )}
       </div>
-      <p className="intro">{t('categories.intro')}</p>
+      <p className="max-w-176 text-muted-foreground">{t('categories.intro')}</p>
 
       {categories.data && (
-        <div className="tree-tools">
-          <label className="c-check" htmlFor={checkId}>
-            <input id={checkId} type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Casilla nativa con el color de la marca (`accent-color`): accesible y sin JavaScript. Alto de 44 px. */}
+          <label htmlFor={checkId} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+            <input
+              id={checkId}
+              type="checkbox"
+              className="m-0 size-5 cursor-pointer accent-primary"
+              checked={showInactive}
+              onChange={(e) => setShowInactive(e.target.checked)}
+            />
             <span>{t('categories.show_inactive', { count: inactiveCount })}</span>
           </label>
         </div>
       )}
 
-      <div aria-busy={categories.isPending} className="list-region">
+      <div aria-busy={categories.isPending} className="grid gap-3">
         {categories.isPending ? (
           <>
-            <div className="skeleton" aria-hidden="true">
+            <div className="grid gap-4" aria-hidden="true">
               {Array.from({ length: 3 }, (_, i) => (
-                <div key={i} className="sk-card">
-                  <div className="sk sk--40" />
-                  <div className="sk sk--65" />
-                  <div className="sk sk--85" />
-                </div>
+                <Card key={i} className="gap-3 px-4">
+                  <Skeleton className="w-[40%]" />
+                  <Skeleton className="w-[65%]" />
+                  <Skeleton className="w-[85%]" />
+                </Card>
               ))}
             </div>
             <p className="sr-only">{t('common.loading')}</p>
@@ -106,9 +122,13 @@ export default function CategoriesPage() {
         ) : categories.isError && !categories.data ? (
           <LoadError error={categories.error} titleKey="categories.load_error_title" onRetry={() => void categories.refetch()} />
         ) : (
-          <ul className="tree-roots" aria-label={t('categories.title')}>
+          <ul className="m-0 grid list-none gap-4 p-0" aria-label={t('categories.title')}>
             {roots.map((root) => (
-              <li key={root.id} className={`root-card node${root.active ? '' : ' is-inactive'}`}>
+              // Cada categoría principal es una tarjeta (§7.4); `overflow-hidden` recorta el fondo de la cabecera
+              <li
+                key={root.id}
+                className="overflow-hidden rounded-xl border border-solid border-border bg-card text-card-foreground shadow-sm"
+              >
                 <CategoryNode
                   category={root}
                   index={index}
@@ -117,7 +137,10 @@ export default function CategoriesPage() {
                   desktop={isDesktop}
                   highlightId={highlightId}
                   onAction={runAction}
-                  onOpenSheet={(c) => setSheetId(c.id)}
+                  onOpenSheet={(c, trigger) => {
+                    sheetTrigger.current = trigger
+                    setSheet({ id: c.id, open: true })
+                  }}
                 />
               </li>
             ))}
@@ -126,14 +149,28 @@ export default function CategoriesPage() {
       </div>
 
       {!isDesktop && (
-        <button type="button" className="c-btn c-btn--primary fab" onClick={openNew}>
-          <Icon name="plus" />
-          <span>{t('categories.new')}</span>
-        </button>
+        // Botón flotante (móvil): la acción principal al alcance del pulgar, encima de la barra inferior.
+        <Button
+          onClick={openNew}
+          className={cn(
+            'fixed end-4 z-(--z-nav) h-14 rounded-full px-5 shadow-lg md:hidden',
+            'bottom-[calc(var(--layout-bottomnav-height)+1rem+env(safe-area-inset-bottom))]',
+          )}
+        >
+          <Plus aria-hidden="true" />
+          {t('categories.new')}
+        </Button>
       )}
 
-      {sheetCategory && (
-        <ActionsSheet category={sheetCategory} lang={lang} onAction={runAction} onClose={() => setSheetId(null)} />
+      {!isDesktop && (
+        <ActionsSheet
+          category={sheetCategory}
+          open={!!sheet?.open && !!sheetCategory}
+          lang={lang}
+          onAction={runAction}
+          onOpenChange={(open) => setSheet((s) => (s ? { ...s, open } : s))}
+          returnFocus={sheetTrigger}
+        />
       )}
       {form && (
         <CategoryDialog

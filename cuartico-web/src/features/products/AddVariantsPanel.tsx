@@ -2,11 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useEffect, useMemo, useState, type FocusEvent } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Button, ButtonSpinner } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import { isApiError } from '../../api/errors'
 import type { ProductResponse } from '../../api/types'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { keepFocusOnPress } from '../../components/keepFocus'
+import { SubmitButton } from '../../components/SubmitButton'
 import { useFocusAfterRender } from '../../components/useFocusAfterRender'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { listError, useFieldErrorText } from '../../components/fieldMessage'
@@ -132,13 +134,12 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
       {rootError && <FieldError className="m-0">{rootError}</FieldError>}
       <div className="grid gap-3 empty:hidden">{submitError && <ErrorAlert message={submitError} onRetry={() => void save()} />}</div>
       <FormActions>
-        <Button variant="outline" onClick={onCancel}>
+        <Button variant="outline" {...keepFocusOnPress} onClick={onCancel}>
           {t('common.cancel')}
         </Button>
-        <Button type="submit" disabled={count === 0 || busy} aria-busy={busy || undefined}>
-          {busy && <ButtonSpinner />}
+        <SubmitButton busy={busy} disabled={count === 0}>
           {t(busy ? 'common.saving' : 'variants.save_new', { count })}
-        </Button>
+        </SubmitButton>
       </FormActions>
     </form>
   )
