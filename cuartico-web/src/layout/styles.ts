@@ -1,8 +1,8 @@
 /*
  * Clases de Tailwind que comparten las piezas del esqueleto (barra lateral, barra superior, barra inferior).
  * Son solo cadenas de texto: viven aquí para no repetirlas y para que un cambio de aspecto se haga en un sitio.
- * Sin Preflight (el reset de Tailwind llega en la fase 6), así que listas y botones se "limpian" a mano
- * (`list-none m-0 p-0`, `border-0 bg-transparent`…).
+ * Desde la fase 6 Preflight (el reset de Tailwind) ya quita viñetas, márgenes, bordes y la fuente propia de los
+ * botones: aquí solo queda lo que es de Cuartico.
  */
 
 /** Foco de teclado sobre la barra teal: ámbar `sidebar-ring` (el `ring` normal no llega a 3:1 sobre teal oscuro). */
@@ -14,8 +14,8 @@ export const sidebarIconButton = [
   'focus-visible:outline-sidebar-ring',
 ].join(' ')
 
-/** Lista sin viñetas ni márgenes. */
-export const listReset = 'm-0 grid list-none gap-0.5 p-0'
+/** Lista de enlaces de la barra lateral (las viñetas y los márgenes ya los quita Preflight). */
+export const navList = 'grid gap-0.5'
 
 /** Ítem de la barra lateral: 40 px, 14 px 500; en 768–1023 solo el icono centrado, desde 1024 icono + texto. */
 export const sidebarItem = [
@@ -27,6 +27,6 @@ export const sidebarItem = [
 
 /** Botón redondo que contiene el avatar (abre la hoja «Cuenta»). */
 export const avatarButton = [
-  'grid size-control shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0',
+  'grid size-control shrink-0 cursor-pointer place-items-center rounded-full bg-transparent',
   sidebarFocus,
 ].join(' ')

@@ -27,8 +27,8 @@ export function LanguageSwitch({ layout = 'stacked', className }: { layout?: 'st
       <select
         id={id}
         className={cn(
-          'cursor-pointer rounded-md border border-solid border-input bg-card px-2 text-foreground',
-          '[font-family:inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+          'cursor-pointer rounded-md border border-input bg-card px-2 text-foreground',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           inline ? 'h-11 w-auto text-sm' : 'h-control w-full text-control',
           className,
         )}

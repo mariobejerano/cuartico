@@ -108,7 +108,7 @@ function PageSpinner({ label }: { label: string }) {
     <div
       role="status"
       aria-label={label}
-      className="mx-auto my-8 size-8 animate-spin rounded-full border-3 border-solid border-primary border-r-transparent motion-reduce:[animation-duration:2.4s]"
+      className="mx-auto my-8 size-8 animate-spin rounded-full border-3 border-primary border-r-transparent motion-reduce:[animation-duration:2.4s]"
     />
   )
 }

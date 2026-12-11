@@ -280,7 +280,7 @@ export default function ProductsListPage() {
                 </Button>
               }
             >
-              <p className="m-0">{t('products.no_results_body')}</p>
+              <p>{t('products.no_results_body')}</p>
             </EmptyState>
           ) : (
             <EmptyState
@@ -293,7 +293,7 @@ export default function ProductsListPage() {
                 </Link>
               }
             >
-              <p className="m-0">{t('products.empty_body')}</p>
+              <p>{t('products.empty_body')}</p>
             </EmptyState>
           )
         ) : data ? (
@@ -323,7 +323,7 @@ export default function ProductsListPage() {
             ) : (
               <>
                 <ProductCards page={data} isAdmin={isAdmin} returnState={returnState} onToggle={toggle} />
-                <p className="m-0 text-center text-sm text-muted-foreground">{range}</p>
+                <p className="text-center text-sm text-muted-foreground">{range}</p>
                 {data.totalPages > 1 && <Pager page={data.page + 1} pages={data.totalPages} onGo={goToPage} />}
               </>
             )}
@@ -442,8 +442,8 @@ function ProductTable({
                 type="button"
                 onClick={onSort}
                 className={cn(
-                  'inline-flex cursor-pointer items-center gap-1 rounded-sm border-0 bg-transparent p-0',
-                  '[font:inherit] text-inherit hover:text-foreground',
+                  'inline-flex cursor-pointer items-center gap-1 rounded-sm bg-transparent',
+                  'text-inherit hover:text-foreground',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 )}
               >
@@ -509,7 +509,7 @@ function ProductTable({
           ))}
         </TableBody>
       </Table>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-border px-4 py-3 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-muted-foreground">
         {footer}
       </div>
     </Card>
@@ -522,12 +522,12 @@ function ProductCards({ page, ...rest }: RowsProps) {
   const fmt = useProductFormat()
   const text = useRowText()
   return (
-    <ul className="m-0 grid list-none gap-3 p-0" aria-label={t('products.title')}>
+    <ul className="grid gap-3" aria-label={t('products.title')}>
       {page.content.map((p) => (
         <li key={p.id}>
           <article
             aria-labelledby={`pc-${p.id}`}
-            className="grid gap-2 rounded-xl border border-solid border-border bg-card p-4 text-card-foreground shadow-sm"
+            className="grid gap-2 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm"
           >
             <div className="flex items-start justify-between gap-3">
               <h2
@@ -542,16 +542,16 @@ function ProductCards({ page, ...rest }: RowsProps) {
               <ProductBadges product={p} />
             </div>
             <p className="text-[0.8125rem] text-muted-foreground [overflow-wrap:anywhere]">{`${text.sku(p)} · ${text.path(p)}`}</p>
-            <dl className="m-0 grid grid-cols-2 gap-2 border-0 border-y border-solid border-border py-2">
+            <dl className="grid grid-cols-2 gap-2 border-y border-border py-2">
               <div>
                 <dt className="text-xs text-muted-foreground">{t('products.col_price')}</dt>
-                <dd className="m-0 font-semibold tabular-nums">
+                <dd className="font-semibold tabular-nums">
                   <MoneyValue amount={p.salePrice} currency={p.salePriceCurrency} />
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">{t('products.col_available')}</dt>
-                <dd className="m-0 font-semibold tabular-nums">{fmt.quantity(p.stock.available, p.unit)}</dd>
+                <dd className="font-semibold tabular-nums">{fmt.quantity(p.stock.available, p.unit)}</dd>
               </div>
             </dl>
             <div className="flex gap-2">
@@ -603,7 +603,7 @@ function ListSkeleton({ desktop }: { desktop: boolean }) {
           {Array.from({ length: 5 }, (_, i) => (
             <div
               key={i}
-              className="grid grid-cols-[3fr_1fr_1fr_1fr] gap-6 border-0 border-t border-solid border-border p-4"
+              className="grid grid-cols-[3fr_1fr_1fr_1fr] gap-6 border-t border-border p-4"
             >
               <Skeleton />
               <Skeleton />

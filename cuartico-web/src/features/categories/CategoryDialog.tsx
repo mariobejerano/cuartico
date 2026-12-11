@@ -275,7 +275,7 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
             ) : (
               root && (
                 // El tipo no se elige: se hereda de la raíz (CA-3) o, al renombrar, no se puede cambiar (CA-8).
-                <p className="flex items-center gap-2 rounded-md border border-solid border-border bg-background p-3 text-sm">
+                <p className="flex items-center gap-2 rounded-md border border-border bg-background p-3 text-sm">
                   <Lock aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                   <span>
                     {root.id === current?.id

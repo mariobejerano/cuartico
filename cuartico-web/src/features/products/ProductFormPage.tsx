@@ -95,7 +95,7 @@ export default function ProductFormPage() {
           </Link>
         }
       >
-        <p className="m-0">{t('products.not_found_body')}</p>
+        <p>{t('products.not_found_body')}</p>
       </EmptyState>
     )
   else if (product.isError)
@@ -105,7 +105,7 @@ export default function ProductFormPage() {
       <div
         role="status"
         aria-label={t('common.loading')}
-        className="mx-auto my-8 size-8 animate-spin rounded-full border-3 border-solid border-primary border-r-transparent motion-reduce:[animation-duration:2.4s]"
+        className="mx-auto my-8 size-8 animate-spin rounded-full border-3 border-primary border-r-transparent motion-reduce:[animation-duration:2.4s]"
       />
     )
 
@@ -464,7 +464,7 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                 {(notes.dropsApplianceFields || notes.unitLockedBy) && (
                   <Alert variant="warning" role="none" className="py-2">
                     <Info aria-hidden="true" />
-                    <ul className="col-start-2 m-0 grid list-none gap-1 p-0">
+                    <ul className="col-start-2 grid gap-1">
                       {notes.dropsApplianceFields && <li>{t('products.type_change_attrs')}</li>}
                       {notes.unitLockedBy && (
                         <li>{t('products.type_change_unit', { unit: t(`unit.${LOCKED_UNIT}`), type: lockedName })}</li>
@@ -541,8 +541,8 @@ function ProductForm({ product, listPath }: ProductFormProps) {
               </div>
             )}
 
-            <fieldset aria-describedby="f-salePrice-help" className="m-0 grid min-w-0 gap-1.5 border-0 p-0">
-              <legend className="mb-1.5 p-0 text-sm leading-tight font-medium">
+            <fieldset aria-describedby="f-salePrice-help" className="grid min-w-0 gap-1.5">
+              <legend className="mb-1.5 text-sm leading-tight font-medium">
                 {t('products.sale_price')} {hint(false)}
               </legend>
               <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-3">
@@ -592,7 +592,7 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                   <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-control font-medium">
                     <input
                       type="checkbox"
-                      className="m-0 size-5 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="size-5 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       aria-describedby="f-hasVariants-help"
                       {...register('hasVariants', { onChange: () => setHasVariantsTouched(true) })}
                     />

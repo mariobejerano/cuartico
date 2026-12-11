@@ -24,11 +24,11 @@ export function StockStats({ product, ...props }: { product: ProductResponse } &
     },
   ]
   return (
-    <dl className="m-0 grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3" {...props}>
+    <dl className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3" {...props}>
       {stats.map((s) => (
-        <div key={s.key} className="rounded-md border border-solid border-border bg-muted p-3">
+        <div key={s.key} className="rounded-md border border-border bg-muted p-3">
           <dt className="text-[0.8125rem] text-muted-foreground">{t(`products.${s.key}`)}</dt>
-          <dd className="m-0 mt-0.5 text-lg font-semibold tabular-nums">{s.value}</dd>
+          <dd className="mt-0.5 text-lg font-semibold tabular-nums">{s.value}</dd>
         </div>
       ))}
     </dl>

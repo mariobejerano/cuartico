@@ -39,7 +39,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            'min-w-44 rounded-md border border-solid border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
+            'min-w-44 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md outline-none',
             'transition-opacity duration-(--duration-fast) data-starting-style:opacity-0 data-ending-style:opacity-0',
             'motion-reduce:transition-none',
             className,
@@ -53,8 +53,8 @@ function DropdownMenuContent({
 
 /** Ítem: icono 16 px + texto; 44 px y 16 px en móvil, 36 px y 14 px desde 768 px; resaltado con `accent`. */
 const itemClass = cn(
-  'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-2 text-start',
-  '[font-family:inherit] text-base text-popover-foreground no-underline outline-none select-none md:min-h-9 md:text-sm',
+  'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-sm bg-transparent px-2 text-start',
+  'text-base text-popover-foreground no-underline outline-none select-none md:min-h-9 md:text-sm',
   'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
   'data-disabled:pointer-events-none data-disabled:opacity-55',
   "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-muted-foreground",

@@ -188,7 +188,7 @@ export function VariantsCard(props: VariantsCardProps) {
               aria-hidden="true"
               className={cn(
                 variantGrid(isAdmin),
-                'hidden rounded-t-lg border border-b-0 border-solid border-border bg-muted px-4 py-2.5 text-sm font-medium text-muted-foreground xl:grid',
+                'hidden rounded-t-lg border border-b-0 border-border bg-muted px-4 py-2.5 text-sm font-medium text-muted-foreground xl:grid',
               )}
             >
               <span>{t('variants.col_variant')}</span>
@@ -199,10 +199,10 @@ export function VariantsCard(props: VariantsCardProps) {
             </div>
             <ul
               aria-label={t('variants.section')}
-              className="m-0 list-none overflow-hidden rounded-lg border border-solid border-border p-0 xl:rounded-t-none"
+              className="overflow-hidden rounded-lg border border-border xl:rounded-t-none"
             >
               {variants.map((v) => (
-                <li key={v.id} className="border-0 border-t border-solid border-border first:border-t-0">
+                <li key={v.id} className="border-t border-border first:border-t-0">
                   {editingId === v.id ? (
                     <VariantEditRow
                       product={product}
@@ -237,7 +237,7 @@ export function VariantsCard(props: VariantsCardProps) {
         </div>
 
         {single && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-border pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <p className="text-sm text-muted-foreground">{t('variants.to_simple_hint')}</p>
             <Button variant="outline" className="w-full md:w-auto" onClick={askToSimple}>
               {t('variants.to_simple')}

@@ -17,7 +17,7 @@ const row = [
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
 ].join(' ')
 
-const sectionLabel = 'm-0 text-sm font-semibold text-muted-foreground'
+const sectionLabel = 'text-sm font-semibold text-muted-foreground'
 
 /**
  * Hoja «Cuenta» / «Más» (móvil y barra contraída; design system v0.2 §7.11): nombre y rol, «Gestión» (solo ADMIN),
@@ -50,7 +50,7 @@ export function AccountSheet({
           {/* El nombre del usuario es el título de la hoja (aria-labelledby lo pone Base UI). */}
           <div className="min-w-0 py-2">
             <DrawerTitle className="truncate">{user.fullName}</DrawerTitle>
-            <p className="m-0 text-sm text-muted-foreground">{t(`role.${user.role}`)}</p>
+            <p className="text-sm text-muted-foreground">{t(`role.${user.role}`)}</p>
           </div>
           <DrawerClose
             render={<Button variant="ghost" size="icon" className="size-11" aria-label={t('common.close')} />}
@@ -63,7 +63,7 @@ export function AccountSheet({
             // Hoja «Más» del ADMIN (HU-15 D-4): módulos ocasionales arriba, la cuenta debajo.
             <div className="grid gap-1">
               <p className={sectionLabel}>{t('nav.manage')}</p>
-              <ul className="m-0 grid list-none gap-0.5 p-0">
+              <ul className="grid gap-0.5">
                 {MANAGE_ITEMS.map((item) => (
                   <li key={item.to}>
                     <NavLink to={item.to} onClick={close} className={row}>
@@ -76,11 +76,11 @@ export function AccountSheet({
             </div>
           )}
           <LanguageSwitch />
-          <div className="border-0 border-t border-solid border-border pt-2">
+          <div className="border-t border-border pt-2">
             <button
               type="button"
               onClick={logout}
-              className={cn(row, 'cursor-pointer border-0 bg-transparent [font-family:inherit]')}
+              className={cn(row, 'cursor-pointer bg-transparent')}
             >
               <LogOut aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
               <span>{t('nav.logout')}</span>

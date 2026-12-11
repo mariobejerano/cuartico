@@ -13,17 +13,6 @@ wireApiClient()
 // No ralentiza nada: en cuanto la condición se cumple, siguen.
 configure({ asyncUtilTimeout: 5_000 })
 
-// jsdom no implementa del todo <dialog>: lo justo para abrir y cerrar.
-if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
-  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '')
-  }
-  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
-    this.removeAttribute('open')
-    this.dispatchEvent(new Event('close'))
-  }
-}
-
 beforeEach(async () => {
   localStorage.clear()
   resetSessionForTests()

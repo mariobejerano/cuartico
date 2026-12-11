@@ -49,8 +49,8 @@ function SegmentedItem({ className, ...props }: WithClassName<TogglePrimitive.Pr
       data-slot="segmented-item"
       className={cn(
         // 44 px por opción en móvil; en escritorio la pista entera mide `h-control` (opciones de 34 px).
-        'min-h-11 cursor-pointer rounded-[calc(var(--radius-md)-3px)] border-0 bg-transparent px-3 md:min-h-[calc(var(--control-height)-6px)]',
-        '[font-family:inherit] text-control font-medium whitespace-nowrap text-muted-foreground',
+        'min-h-11 cursor-pointer rounded-[calc(var(--radius-md)-3px)] bg-transparent px-3 md:min-h-[calc(var(--control-height)-6px)]',
+        'text-control font-medium whitespace-nowrap text-muted-foreground',
         'transition-colors duration-(--duration-fast) hover:text-foreground',
         'data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-xs',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
