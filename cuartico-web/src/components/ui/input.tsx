@@ -18,8 +18,8 @@ const invalidRing =
 
 /** Clases del campo: las comparte `NativeSelect` (mismo alto, borde, foco y error). */
 const inputClass = cn(
-  'h-control w-full min-w-0 rounded-md border border-solid border-input bg-card px-3 shadow-xs',
-  '[font-family:inherit] text-control text-foreground placeholder:text-muted-foreground',
+  'h-control w-full min-w-0 rounded-md border border-input bg-card px-3 shadow-xs',
+  'text-control text-foreground placeholder:text-muted-foreground',
   'transition-[border-color,box-shadow] duration-(--duration-fast) outline-none',
   focusRing,
   invalidRing,

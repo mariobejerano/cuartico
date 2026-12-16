@@ -19,7 +19,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { SegmentedControl, SegmentedItem } from '@/components/ui/toggle-group'
+import { SegmentedControl, SegmentedItem } from '@/components/ui/segmented-control'
 import { cn } from '@/lib/utils'
 import { PRODUCT_TYPES, type PageResponse, type ProductResponse, type ProductType } from '../../api/types'
 import { hasRole } from '../../auth/roles'
@@ -237,7 +237,7 @@ export default function ProductsListPage() {
           </NativeSelect>
         </Field>
         <Field className="col-span-full md:col-span-1">
-          {/* Etiqueta visible del grupo (no es un <label>: un grupo de botones no es un campo) */}
+          {/* Etiqueta visible del grupo de radios (no es un <label>: el grupo se nombra con aria-labelledby) */}
           <span id={ids.status} className="text-sm leading-tight font-medium">
             {t('products.status')}
           </span>
@@ -280,7 +280,7 @@ export default function ProductsListPage() {
                 </Button>
               }
             >
-              <p className="m-0">{t('products.no_results_body')}</p>
+              <p>{t('products.no_results_body')}</p>
             </EmptyState>
           ) : (
             <EmptyState
@@ -293,7 +293,7 @@ export default function ProductsListPage() {
                 </Link>
               }
             >
-              <p className="m-0">{t('products.empty_body')}</p>
+              <p>{t('products.empty_body')}</p>
             </EmptyState>
           )
         ) : data ? (
@@ -323,7 +323,7 @@ export default function ProductsListPage() {
             ) : (
               <>
                 <ProductCards page={data} isAdmin={isAdmin} returnState={returnState} onToggle={toggle} />
-                <p className="m-0 text-center text-sm text-muted-foreground">{range}</p>
+                <p className="text-center text-sm text-muted-foreground">{range}</p>
                 {data.totalPages > 1 && <Pager page={data.page + 1} pages={data.totalPages} onGo={goToPage} />}
               </>
             )}
@@ -377,17 +377,18 @@ function useRowText() {
 }
 
 /**
- * Menú «⋯» de una fila (design system v0.2 §7.8): «Editar» y, solo para ADMIN (CA-24), «Desactivar» / «Activar».
+ * Menú «⋯» de una fila (design system v0.2 §7.8), SOLO para ADMIN: «Editar» y «Desactivar» / «Activar» (CA-24).
  * «Desactivar» no va en rojo (es reversible) y pide confirmación; «Activar» actúa directo y avisa con un toast.
  * El botón se nombra con el producto («Acciones de «Arroz blanco»»): hay uno por fila.
+ * OPERATOR no lo ve: su menú solo tendría «Editar», y un menú nunca tiene un solo ítem (v0.2.2, aprobado el
+ * 2026-12-08). En su lugar: `EditLink` en la tabla y, en la tarjeta móvil, el «Editar» que ya estaba.
  */
 function RowMenu({
   product,
-  isAdmin,
   returnState,
   onToggle,
   triggerVariant,
-}: Omit<RowsProps, 'page'> & { product: ProductResponse; triggerVariant: 'ghost' | 'outline' }) {
+}: Omit<RowsProps, 'page' | 'isAdmin'> & { product: ProductResponse; triggerVariant: 'ghost' | 'outline' }) {
   const { t } = useTranslation()
   return (
     <DropdownMenu>
@@ -403,17 +404,28 @@ function RowMenu({
           <Pencil aria-hidden="true" />
           {t('products.edit')}
         </DropdownMenuLinkItem>
-        {isAdmin && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onToggle(product)}>
-              <Power aria-hidden="true" />
-              {t(product.active ? 'products.deactivate' : 'products.activate')}
-            </DropdownMenuItem>
-          </>
-        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => onToggle(product)}>
+          <Power aria-hidden="true" />
+          {t(product.active ? 'products.deactivate' : 'products.activate')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+/**
+ * «Editar» directo en la fila de escritorio para OPERATOR (§7.5, §7.8): enlace con aspecto de botón `ghost` `sm`, con
+ * lápiz y el nombre del producto oculto a la vista («Editar Arroz blanco» para un lector de pantalla: hay uno por fila).
+ * El espacio va FUERA del span oculto, como en la tarjeta móvil.
+ */
+function EditLink({ product, returnState }: { product: ProductResponse; returnState: ListReturnState }) {
+  const { t } = useTranslation()
+  return (
+    <Link className={buttonVariants({ variant: 'ghost', size: 'sm' })} to={`/products/${product.id}/edit`} state={returnState}>
+      <Pencil aria-hidden="true" />
+      {t('products.edit')} <span className="sr-only">{product.name}</span>
+    </Link>
   )
 }
 
@@ -442,8 +454,8 @@ function ProductTable({
                 type="button"
                 onClick={onSort}
                 className={cn(
-                  'inline-flex cursor-pointer items-center gap-1 rounded-sm border-0 bg-transparent p-0',
-                  '[font:inherit] text-inherit hover:text-foreground',
+                  'inline-flex cursor-pointer items-center gap-1 rounded-sm bg-transparent',
+                  'text-inherit hover:text-foreground',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 )}
               >
@@ -503,13 +515,17 @@ function ProductTable({
                 <ProductBadges product={p} />
               </TableCell>
               <TableCell className="py-2 text-end">
-                <RowMenu product={p} triggerVariant="ghost" {...rest} />
+                {rest.isAdmin ? (
+                  <RowMenu product={p} triggerVariant="ghost" {...rest} />
+                ) : (
+                  <EditLink product={p} returnState={rest.returnState} />
+                )}
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-0 border-t border-solid border-border px-4 py-3 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-muted-foreground">
         {footer}
       </div>
     </Card>
@@ -522,12 +538,12 @@ function ProductCards({ page, ...rest }: RowsProps) {
   const fmt = useProductFormat()
   const text = useRowText()
   return (
-    <ul className="m-0 grid list-none gap-3 p-0" aria-label={t('products.title')}>
+    <ul className="grid gap-3" aria-label={t('products.title')}>
       {page.content.map((p) => (
         <li key={p.id}>
           <article
             aria-labelledby={`pc-${p.id}`}
-            className="grid gap-2 rounded-xl border border-solid border-border bg-card p-4 text-card-foreground shadow-sm"
+            className="grid gap-2 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm"
           >
             <div className="flex items-start justify-between gap-3">
               <h2
@@ -542,16 +558,16 @@ function ProductCards({ page, ...rest }: RowsProps) {
               <ProductBadges product={p} />
             </div>
             <p className="text-[0.8125rem] text-muted-foreground [overflow-wrap:anywhere]">{`${text.sku(p)} · ${text.path(p)}`}</p>
-            <dl className="m-0 grid grid-cols-2 gap-2 border-0 border-y border-solid border-border py-2">
+            <dl className="grid grid-cols-2 gap-2 border-y border-border py-2">
               <div>
                 <dt className="text-xs text-muted-foreground">{t('products.col_price')}</dt>
-                <dd className="m-0 font-semibold tabular-nums">
+                <dd className="font-semibold tabular-nums">
                   <MoneyValue amount={p.salePrice} currency={p.salePriceCurrency} />
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">{t('products.col_available')}</dt>
-                <dd className="m-0 font-semibold tabular-nums">{fmt.quantity(p.stock.available, p.unit)}</dd>
+                <dd className="font-semibold tabular-nums">{fmt.quantity(p.stock.available, p.unit)}</dd>
               </div>
             </dl>
             <div className="flex gap-2">
@@ -563,7 +579,8 @@ function ProductCards({ page, ...rest }: RowsProps) {
               >
                 {t('products.edit')} <span className="sr-only">{p.name}</span>
               </Link>
-              <RowMenu product={p} triggerVariant="outline" {...rest} />
+              {/* El «⋯» solo si tiene más de una acción (ADMIN): para OPERATOR repetiría el «Editar» de al lado. */}
+              {rest.isAdmin && <RowMenu product={p} triggerVariant="outline" {...rest} />}
             </div>
           </article>
         </li>
@@ -603,7 +620,7 @@ function ListSkeleton({ desktop }: { desktop: boolean }) {
           {Array.from({ length: 5 }, (_, i) => (
             <div
               key={i}
-              className="grid grid-cols-[3fr_1fr_1fr_1fr] gap-6 border-0 border-t border-solid border-border p-4"
+              className="grid grid-cols-[3fr_1fr_1fr_1fr] gap-6 border-t border-border p-4"
             >
               <Skeleton />
               <Skeleton />

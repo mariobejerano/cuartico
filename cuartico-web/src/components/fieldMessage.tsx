@@ -47,7 +47,7 @@ export function listError(e: { root?: RhfFieldError; message?: string; type?: st
 export function FieldErrorText({ id, text }: { id: string; text: string | null }) {
   if (!text) return null
   return (
-    <FieldError id={id} className="m-0">
+    <FieldError id={id}>
       {text}
     </FieldError>
   )

@@ -91,7 +91,7 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={cn(
-        'pointer-events-auto flex items-center gap-3 rounded-lg border border-solid border-border bg-popover py-2 ps-4 pe-2',
+        'pointer-events-auto flex items-center gap-3 rounded-lg border border-border bg-popover py-2 ps-4 pe-2',
         'text-sm font-medium text-popover-foreground shadow-lg',
         // Entrada de 200 ms desde abajo (`starting:` = @starting-style de CSS); sin movimiento si se pide.
         'transition duration-(--duration-base) ease-(--easing-standard) starting:translate-y-2 starting:opacity-0',

@@ -26,9 +26,9 @@ async function rowAction(u: ReturnType<typeof userEvent.setup>, product: string,
   await u.click(await screen.findByRole('menuitem', { name: action }))
 }
 
-/** Elige una opción del filtro de estado segmentado (Activos · Inactivos · Todos). */
+/** Elige una opción del filtro de estado segmentado (Activos · Inactivos · Todos): un grupo de radios (§7.7). */
 async function chooseStatus(u: ReturnType<typeof userEvent.setup>, label: string) {
-  await u.click(within(screen.getByRole('group', { name: 'Estado' })).getByRole('button', { name: label }))
+  await u.click(within(screen.getByRole('radiogroup', { name: 'Estado' })).getByRole('radio', { name: label }))
 }
 
 describe('Listado de productos (HU-02)', () => {
@@ -101,10 +101,11 @@ describe('Listado de productos (HU-02)', () => {
     await screen.findByRole('heading', { name: 'Arroz blanco' })
     const u = userEvent.setup()
 
-    // Filtro segmentado: «Activos» elegido por defecto, siempre una opción pulsada (aria-pressed)
-    expect(screen.getByRole('button', { name: 'Activos' })).toHaveAttribute('aria-pressed', 'true')
+    // Filtro segmentado: «Activos» marcado por defecto, siempre una opción marcada (grupo de radios, §7.7)
+    expect(screen.getByRole('radio', { name: 'Activos' })).toHaveAttribute('aria-checked', 'true')
     await chooseStatus(u, 'Inactivos')
-    expect(screen.getByRole('button', { name: 'Inactivos' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('radio', { name: 'Inactivos' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: 'Activos' })).toHaveAttribute('aria-checked', 'false')
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('active')).toBe('false'))
     await u.selectOptions(await screen.findByLabelText('Categoría'), 'Alimentos › Granos')
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('categoryId')).toBe('5'))
@@ -183,11 +184,61 @@ describe('Listado de productos (HU-02)', () => {
     await screen.findByRole('heading', { name: 'Arroz blanco' })
     expect(screen.getByRole('link', { name: 'Editar Arroz blanco' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Desactivar/ })).not.toBeInTheDocument()
-    // Su menú «⋯» solo tiene «Editar»
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Acciones de «Arroz blanco»' }))
-    const menu = await screen.findByRole('menu')
-    expect(within(menu).getByRole('menuitem', { name: 'Editar' })).toHaveAttribute('href', '/products/1/edit')
-    expect(within(menu).queryByRole('menuitem', { name: /Desactivar|Activar/ })).not.toBeInTheDocument()
+    // Sin «⋯»: un menú nunca tiene un solo ítem, y «Editar» ya está a todo el ancho de la tarjeta (§7.8, v0.2.2)
+    expect(screen.queryByRole('button', { name: /^Acciones de/ })).not.toBeInTheDocument()
+  })
+
+  it('OPERATOR en la tabla de escritorio: «Editar» directo en la fila, sin menú «⋯» (§7.5, §7.8)', async () => {
+    desktop()
+    loggedInWithProducts('OPERATOR').on(LIST, () => json(200, page([product()])))
+    renderApp('/products')
+    const table = await screen.findByRole('table')
+    expect(within(table).queryByRole('button', { name: /^Acciones de/ })).not.toBeInTheDocument()
+    // El nombre del producto, oculto a la vista, distingue cada «Editar» para un lector de pantalla.
+    const edit = within(table).getByRole('link', { name: 'Editar Arroz blanco' })
+    expect(edit).toHaveAttribute('href', '/products/1/edit')
+    expect(within(edit).getByText('Arroz blanco')).toHaveClass('sr-only')
+  })
+
+  it('el filtro de estado es un grupo de radios: las flechas mueven y eligen (§7.7)', async () => {
+    const api = loggedInWithProducts().on(LIST, () => json(200, page([product()])))
+    renderApp('/products')
+    await screen.findByRole('heading', { name: 'Arroz blanco' })
+    const u = userEvent.setup()
+
+    const group = screen.getByRole('radiogroup', { name: 'Estado' })
+    expect(within(group).getAllByRole('radio')).toHaveLength(3)
+    // Las opciones no marcadas no están en el orden de Tab: se entra al grupo por la marcada.
+    expect(within(group).getByRole('radio', { name: 'Inactivos' })).toHaveAttribute('tabindex', '-1')
+
+    within(group).getByRole('radio', { name: 'Activos' }).focus()
+    await u.keyboard('{ArrowRight}')
+    expect(within(group).getByRole('radio', { name: 'Inactivos' })).toHaveFocus()
+    await waitFor(() => expect(within(group).getByRole('radio', { name: 'Inactivos' })).toHaveAttribute('aria-checked', 'true'))
+    await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('active')).toBe('false'))
+  })
+
+  it('dos flechas seguidas (ida y vuelta) dejan marcada la opción de partida; pulsar la marcada no navega (§7.7)', async () => {
+    const api = loggedInWithProducts().on(LIST, () => json(200, page([product()])))
+    const { router } = renderApp('/products')
+    await screen.findByRole('heading', { name: 'Arroz blanco' })
+    const u = userEvent.setup()
+    const group = screen.getByRole('radiogroup', { name: 'Estado' })
+
+    // Sin esperar a que React pinte entre una y otra: así llegaban las flechas en el navegador real.
+    within(group).getByRole('radio', { name: 'Activos' }).focus()
+    await u.keyboard('{ArrowRight}{ArrowLeft}')
+    // La ida sí llegó a pedir inactivos…
+    await waitFor(() => expect(api.calls(LIST).some((c) => c.query.get('active') === 'false')).toBe(true))
+    // …y la vuelta deja «Activos» marcado y la URL limpia (los activos ya están en la caché: no hace falta pedirlos).
+    await waitFor(() => expect(within(group).getByRole('radio', { name: 'Activos' })).toHaveAttribute('aria-checked', 'true'))
+    expect(within(group).getByRole('radio', { name: 'Activos' })).toHaveFocus()
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+
+    // Pulsar la opción ya marcada no cambia nada (ni añade una entrada al historial).
+    const key = router.state.location.key
+    await u.click(within(group).getByRole('radio', { name: 'Activos' }))
+    expect(router.state.location.key).toBe(key)
   })
 
   it('el estado siempre a la vista: «Activo» e «Inactivo» en cada tarjeta (design system v0.2 §7.6)', async () => {

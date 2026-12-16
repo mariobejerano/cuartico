@@ -112,20 +112,20 @@ cuartico-web/
     ├── api/                SIN React: cliente HTTP, errores, tipos de la API, endpoints
     ├── auth/               Sesión (sin React) + hooks y guardas de rutas (con React)
     ├── i18n/               i18next y locales/es.json, en.json
-    ├── components/         Piezas de UI reutilizables (Alert, Icon, ConfirmDialog, toast, OfflineNotice, useMediaQuery,
-    │                       useLabelTooltip…)
+    ├── components/         Piezas de UI reutilizables (ConfirmDialog, toast, OfflineNotice, PasswordInput, OptionalHint,
+    │                       SubmitButton, useMediaQuery, useLabelTooltip…)
     ├── components/ui/      Componentes de shadcn/ui, adaptados: button, dialog, alert-dialog (+ dialog-styles.ts), drawer,
-    │                       dropdown-menu, toggle-group (control segmentado), native-select, table, skeleton, input,
+    │                       dropdown-menu, segmented-control (grupo de radios), native-select, table, skeleton, input,
     │                       label, field, card, badge, alert, tooltip
     ├── theme/              Tema claro/oscuro: theme.ts (SIN React) y useTheme.ts (hook); el botón es components/ThemeToggle.tsx
-    ├── lib/utils.ts        `cn()` para unir clases de Tailwind (lo importan los componentes de shadcn)
+    ├── lib/utils.ts        `cn()` para unir clases de Tailwind, con los tokens propios registrados (`text-control`, `h-control`)
     ├── layout/             Esqueleto del panel: AppLayout (rejilla), Sidebar, TopBar, BottomNav, AccountSheet (hoja
     │                       «Cuenta»/«Más»), navItems.ts (menú por rol), styles.ts (clases compartidas)
     ├── features/login/     La pantalla de login y su esquema de validación
     ├── features/products/  Catálogo de productos (HU-02, HU-15, HU-16): ver «Productos» y «Variantes» más abajo
     ├── features/categories/ Categorías (HU-15): ver «Categorías» más abajo
     ├── pages/              Páginas simples (Inicio, 404, «No tienes acceso»)
-    ├── styles/             index.css (entrada: capas de Tailwind), tokens.css (copia de docs/design) y global.css
+    ├── styles/             index.css (entrada: capas de Tailwind, Preflight y la base) y tokens.css (copia de docs/design)
     └── test/               Utilidades de test (API falsa, renderApp)
 ```
 
@@ -143,9 +143,13 @@ componentes solo pintan y llaman. En React Native se cambiará el almacenamiento
 - **Tipos de la API**: a mano en `src/api/types.ts` (único sitio) hasta generarlos desde `/v3/api-docs`.
 - **Estilos**: solo tokens de `tokens.css` v0.2. Código nuevo o migrado: utilidades de Tailwind con los nombres de
   shadcn (`bg-primary`, `text-muted-foreground`, `border-input`, `h-control`, `rounded-xl`…) y componentes de
-  `src/components/ui/`; nunca colores sueltos ni `var(--color-*)` de v0.1. Desde la fase 5 ninguna pantalla usa clases de
-  `global.css` (solo queda una base mínima que suple a Preflight; se borra en la fase 6 junto con los alias v0.1 de
-  `tokens.css` §6). Casi nunca hace falta `dark:`: los tokens cambian solos.
+  `src/components/ui/`; nunca colores sueltos ni `var(--color-*)` de v0.1. Desde la fase 6 no hay `global.css`: manda
+  **Preflight** (el reset de Tailwind), así que nada llega "de regalo" del navegador (márgenes, viñetas, bordes, tamaño de
+  los títulos, subrayado de enlaces): todo se pide con utilidades. No hace falta `border-solid`, `m-0`, `list-none` ni
+  `[font-family:inherit]`. Casi nunca hace falta `dark:`: los tokens cambian solos.
+- **Tokens propios en `cn()`**: si se añade a `@theme` un nombre nuevo que choque con un grupo de Tailwind (un tamaño de
+  letra `text-xxx`, un alto `h-xxx`…), hay que registrarlo en `lib/utils.ts`; si no, `cn()` puede borrarlo o dejar
+  dos clases en conflicto (aprendizaje §35.2).
 - **Botón de enviar**: `components/SubmitButton.tsx` (`type="submit"`, spinner y `aria-busy` con `busy`). No mueve el foco
   en el `mousedown`, así la validación al salir del campo no desplaza el botón a mitad de clic (ver aprendizaje §34.3).
   Los «Cancelar» de los formularios usan la misma regla con `{...keepFocusOnPress}` (`components/keepFocus.ts`).
@@ -189,7 +193,7 @@ Migración por fases (plan en ADR-004). Estado:
   `.desktop-only`, `.num`, `.spinner--lg`…), comprobando antes cada clase con grep, también las construidas con plantilla
   (`` `c-alert--${…}` ``). Se conservaron, porque los usaban categorías e Inicio, `.sk`, `.sk-card`, `.sk--40/65/85`,
   `.skeleton`, `.c-badge` y `.c-badge--neutral`, `.c-alert--danger`, `.c-empty`, `.spinner` y los botones y campos `c-*`.
-- **Fase 5 (categorías e Inicio) en revisión** (PR #25, `feature/tt-19-phase-5`): árbol, `CategoryDialog`, hoja de acciones e
+- **Fase 5 (categorías e Inicio) hecha** (PR #25, `f122822`): árbol, `CategoryDialog`, hoja de acciones e
   Inicio en Tailwind (ver «Categorías en Tailwind» abajo). Borrado de `global.css` **todo** el CSS v0.1 con clases (los
   restos de la fase 4 de arriba, `.c-btn*`, `.c-field`, `.c-label`, `.c-input`, `.c-select`, `.c-tag`, `.c-help`, `.c-warn`,
   `.c-check`, `.c-modal*`, `.btn-bar`, `.fab`, `.page-head`, `.list-region`, `.fields`, `.intro`, `.tree*`, `.root-card`,
@@ -197,6 +201,30 @@ Migración por fases (plan en ADR-004). Estado:
   `spin`, `pulse` y `flash`, y las reglas de `fieldset`/`legend`), cada una comprobada con grep. Queda solo la base
   (`box-sizing`, `body`, `h1`–`h3`, `p`, `a`, `:focus-visible`, `[hidden]`) hasta la fase 6. Borrados también
   `components/Icon.tsx` (iconos v0.1: ahora todo es lucide) y `components/Alert.tsx` (v0.1: ahora `ui/alert`).
+- **Fase 6 (limpieza) en curso** (`feature/tt-19-phase-6`): ver «Limpieza y cambios aprobados» abajo.
+
+### Limpieza y cambios aprobados (fase 6)
+- **Preflight activo** (`tailwindcss/preflight.css` en la capa `base`); borrados `global.css` y la capa `legacy`. Lo que
+  seguía haciendo falta vive en `@layer base` de `index.css`: colores y fuente del `body` (con los nombres v0.2) y el
+  foco ámbar por defecto (`:focus-visible`). Fuera las clases que solo suplían a Preflight (`border-solid`, `m-0`, `p-0`,
+  `list-none`, `border-0`, `[font-family:inherit]`). Retirado el polyfill de `<dialog>` de `test/setup.ts` (ya no queda
+  ningún `<dialog>` nativo). Los alias v0.1 (§6 de `tokens.css`) ya no los usa nadie, pero el archivo es copia del de
+  Lienzo: se quitarán cuando Lienzo los quite de `docs/design/tokens.css`.
+- **`cn()` conoce los tokens propios** (`lib/utils.ts`, `createCn`): antes tomaba `text-control` por un color y lo
+  borraba junto a `text-foreground` (botones e inputs sin su 16/14 px; sin Preflight heredaban 13,3 px del navegador), y
+  no veía el conflicto `h-control` / `h-11` (el login medía 40 px en escritorio en vez de 44).
+- **Login** (§7.15): `components/PasswordInput.tsx`, botón ojo / ojo tachado de 44 × 44 px dentro del campo, `aria-label`
+  que cambia («Mostrar contraseña» / «Ocultar contraseña»), `aria-controls`, sin `aria-pressed`, tooltip en ≥ 768 px
+  (`useLabelTooltip`). Es controlado: el login lo vuelve a ocultar tras un error de credenciales. Campos de 44 px también
+  en escritorio. «Entrar» usa `SubmitButton`. El login sigue validando al enviar (no al salir del campo).
+- **Listado de productos** (§7.5, §7.8): OPERATOR ya no tiene un «⋯» de un solo ítem; en escritorio, `EditLink` (`ghost`
+  `sm`, lápiz y el nombre en `sr-only`); en móvil, solo el «Editar» de la tarjeta. ADMIN sin cambios.
+- **Filtro de estado** (§7.7): `components/ui/segmented-control.tsx` (antes `toggle-group.tsx`) sobre `RadioGroup` +
+  `Radio` de Base UI: `radiogroup`, `radio`, `aria-checked`; Tab entra por la marcada y las flechas mueven y eligen.
+  Guarda una copia local del valor para que dos flechas seguidas no se pierdan mientras llega la navegación. No crea `<style>`.
+- `OptionalHint` pasa de `features/products/formParts.tsx` a `components/OptionalHint.tsx` (lo usan productos y categorías).
+- **Variantes a 360 px**: la columna derecha de la mini-tarjeta se limita al 40 % y los botones se apilan, en vez de
+  estrujar el nombre (efecto del tamaño de letra correcto de 16 px en móvil).
 
 ### Categorías e Inicio en Tailwind (fase 5, propuesta B + prototipo de HU-15)
 | Pieza | Archivo | Qué lleva |
@@ -216,13 +244,13 @@ Migración por fases (plan en ADR-004). Estado:
 ### Productos y variantes en Tailwind (fase 4, propuesta B)
 | Pieza | Archivo | Qué lleva |
 |---|---|---|
-| Listado | `features/products/ProductsListPage.tsx` | `h1` + píldora con el número de resultados; buscador con icono, `NativeSelect` de Tipo y Categoría y **control segmentado** de Estado (§7.7, `SegmentedControl`); tabla en `Card` (≥ 768 px, columna Categoría desde 1024 px) o tarjetas `ul > li > article` (móvil) con «Editar» de 44 px y «⋯»; badge «Activo»/«Inactivo» siempre visible (§7.6); menú «⋯» por fila (§7.8, `DropdownMenu`: «Editar» y, solo ADMIN, «Desactivar»/«Activar»); vacíos y errores sobre `EmptyState`; botón flotante «Nuevo producto» en móvil; skeleton con `Skeleton` |
+| Listado | `features/products/ProductsListPage.tsx` | `h1` + píldora con el número de resultados; buscador con icono, `NativeSelect` de Tipo y Categoría y **control segmentado** de Estado (§7.7, `SegmentedControl`; grupo de radios desde la fase 6); tabla en `Card` (≥ 768 px, columna Categoría desde 1024 px) o tarjetas `ul > li > article` (móvil) con «Editar» de 44 px y, solo para ADMIN, «⋯» (desde la fase 6 OPERATOR solo ve «Editar» a todo el ancho); badge «Activo»/«Inactivo» siempre visible (§7.6); menú «⋯» por fila solo para ADMIN (§7.8, `DropdownMenu`: «Editar» y «Desactivar»/«Activar»; OPERATOR, «Editar» directo desde la fase 6); vacíos y errores sobre `EmptyState`; botón flotante «Nuevo producto» en móvil; skeleton con `Skeleton` |
 | Formulario | `ProductFormPage.tsx`, `formParts.tsx`, `StockStats.tsx` | Tarjetas «Datos» e «Inventario» (con «Stock y costo» dentro, en baldosas `StockStats`), «Estado» con botón `outline`; `OptionalHint` («(opcional)»/«(obligatorio)»), `SuffixInput` (campo con sufijo «uds», «kg»…), `FormActions` (en móvil, botones a todo el ancho y el principal arriba) |
 | Variantes | `VariantsCard.tsx`, `VariantEditRow.tsx`, `VariantGenerator.tsx`, `DraftVariantList.tsx`, `AddVariantsPanel.tsx`, `ConvertToVariantsCard.tsx` | Una sola marcación por fila que se recoloca con `col-start-*`/`row-start-*`: tarjeta apilada hasta 1279 px y fila de tabla desde 1280 px (`xl:`; con la barra lateral, a 1024 px las cinco columnas no caben); habituales XS–XXL con `Toggle` de Base UI (`aria-pressed`); etiquetas con botón «Quitar» de 44 px en móvil |
 | Confirmaciones | `components/ConfirmDialog.tsx` | `kind="alert"` (por defecto) → `AlertDialog` (`role="alertdialog"`, foco en «Cancelar»); `kind="form"` → `Dialog` (pide datos, foco en el primer campo, pulsar fuera no cierra). Afecta también a categorías |
 
 - **Primitivas nuevas en `components/ui/`**: `alert-dialog`, `dropdown-menu` (opciones de 44 px en móvil y 36 px desde
-  768 px), `toggle-group` (`SegmentedControl`: un valor, no se puede "desmarcar"), `native-select` (`<select>` nativo con
+  768 px), `toggle-group` (`SegmentedControl`; en la fase 6 pasa a `segmented-control`, grupo de radios), `native-select` (`<select>` nativo con
   chevron: mejor en móvil y con React Hook Form que uno a medida, §7.3), `table`, `skeleton`. `dialog-styles.ts` comparte las
   clases de `Dialog` y `AlertDialog`. Ninguna crea `<style>` (guardarraíl en verde).
 - **Compartidos que cambian de aspecto también en categorías**: `LoadError` (sobre `EmptyState`), `FieldErrorText` (sobre
@@ -234,7 +262,7 @@ Migración por fases (plan en ADR-004). Estado:
 ### Pantallas de acceso (fase 3, propuesta B)
 | Pantalla | Archivo | Qué lleva |
 |---|---|---|
-| Login | `features/login/LoginPage.tsx` | Fondo `--login-bg` (arena con halos teal y ámbar); marca `LogoMark` 36 px + `h1` «Inicia sesión» + subtítulo; `Card` con franja de 4 px teal → ámbar (`before:`); `Field`/`Label`/`Input`/`FieldError`; «Mostrar» como `Button` `ghost` `sm` dentro del campo; «Entrar» de 44 px a todo el ancho; pie con la ayuda y, en una fila, `LanguageSwitch layout="inline"` y el sol/luna de 44 px |
+| Login | `features/login/LoginPage.tsx` | Fondo `--login-bg` (arena con halos teal y ámbar); marca `LogoMark` 36 px + `h1` «Inicia sesión» + subtítulo; `Card` con franja de 4 px teal → ámbar (`before:`); `Field`/`Label`/`Input`/`FieldError`; contraseña con `PasswordInput` (botón ojo, fase 6); «Entrar» (`SubmitButton`) de 44 px a todo el ancho; pie con la ayuda y, en una fila, `LanguageSwitch layout="inline"` y el sol/luna de 44 px |
 | Comprobando / sin conexión al arrancar | `auth/SessionScreens.tsx` | Capa fija a pantalla completa con el mismo fondo que el login; spinner `primary` o `ErrorAlert` con «Reintentar» |
 | 403 / 404 | `pages/ForbiddenPage.tsx`, `pages/NotFoundPage.tsx` | `components/EmptyState.tsx` (§7.14: `Card` centrada, icono lucide 40 px, título 16 px 600, frase 14 px, acción). El título es el `h1` de la página; la acción es un `Link` con `buttonVariants` (`outline` en 403, principal en 404) |
 
@@ -267,7 +295,7 @@ Migración por fases (plan en ADR-004). Estado:
 | Pieza | Dónde | Notas |
 |---|---|---|
 | Plugin de Vite y alias `@/` | `vite.config.ts`, `tsconfig.app.json` | `tailwindcss()` genera un `.css` estático en el build |
-| Capas CSS | `src/styles/index.css` | `theme → base → legacy → components → utilities`. `global.css` en `legacy`; `tokens.css` **sin capa** (`@custom-variant` no admite `@layer`; solo declara variables). **Sin Preflight** hasta la fase 6 |
+| Capas CSS | `src/styles/index.css` | `theme → base → components → utilities`. Preflight y la base de Cuartico (`body`, `:focus-visible`) en `base`; `tokens.css` **sin capa** (`@custom-variant` no admite `@layer`; solo declara variables) |
 | Tokens → utilidades | `src/styles/tokens.css` §5 | `@theme inline` (`--color-primary: var(--primary)` → `bg-primary`) y `@custom-variant dark` (tema elegido o del dispositivo). `@theme inline` acepta `var()` en `--shadow-*` y `--spacing-*` (confirmado: `shadow-sm`, `h-control`) |
 | Configuración de shadcn | `components.json` | Estilo `base-nova` (base Base UI), CSS en `src/styles/index.css`, alias `@/components/ui`, `@/lib/utils` |
 | CSP | `app/AppProviders.tsx` (lo usan `App.tsx` y `test/renderApp.tsx`) | `<CSPProvider disableStyleElements>` de `@base-ui/react/csp-provider`: Base UI no crea `<style>`. `AppProviders.test.tsx` falla si se quita |
@@ -295,7 +323,7 @@ Migración por fases (plan en ADR-004). Estado:
    luego sin `--dry-run`. Con `components.json` ya configurado llega a `src/components/ui/<componente>.tsx` sobre Base UI.
    Si pide instalar `lucide-react`, `tw-animate-css` o importar `shadcn/tailwind.css`, decide si hace falta (hoy no los usamos).
 2. Adáptalo antes de usarlo:
-   - `import { cn } from "cn"` → `import { cn } from '@/lib/utils'`.
+   - `import { cn } from "cn"` → `import { cn } from '@/lib/utils'` (el nuestro conoce `text-control` y `h-control`).
    - **Textos fijos en inglés** (`sr-only` «Close», «Previous/Next»…) → `t()` con claves en `es.json`/`en.json`, o quítalos.
    - Colores y tamaños de shadcn (`bg-primary`, `rounded-xl`…) ya son nuestros tokens (fase 1). Revisa lo que v0.2 cambia:
      foco `focus-visible:outline-ring` (nunca `ring-ring/50`), borde de campos `border-input`, alturas `h-control`, iconos

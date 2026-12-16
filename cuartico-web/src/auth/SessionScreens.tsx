@@ -26,7 +26,7 @@ export function CheckingSession() {
       <div role="status" className="grid justify-items-center gap-3 text-center">
         <span
           aria-hidden="true"
-          className="size-8 animate-spin rounded-full border-3 border-solid border-primary border-r-transparent motion-reduce:[animation-duration:2.4s]"
+          className="size-8 animate-spin rounded-full border-3 border-primary border-r-transparent motion-reduce:[animation-duration:2.4s]"
         />
         <p>{t('login.checking_session')}</p>
       </div>

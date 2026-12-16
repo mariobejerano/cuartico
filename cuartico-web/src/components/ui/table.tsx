@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
  * Tabla (shadcn/ui `Table`; design system v0.2 §7.5): `<table>` semántica, pensada para ir DENTRO de una `Card`.
  * Cabecera de 44 px en 14 px 500 `muted-foreground`; celdas de 14 px con 12 × 16 px; divisores `border`; hover de fila
  * `muted/50` (solo con ratón: `hover:` de Tailwind v4). Los números van a la derecha con `tabular-nums` (`text-end`).
- * Sin Preflight, el `border-collapse` y los bordes se ponen aquí a mano.
+ * Preflight ya pone `border-collapse` y el estilo sólido de los bordes; aquí solo el grosor y el color.
  */
 
 function Table({ className, ...props }: ComponentProps<'table'>) {
@@ -33,7 +33,7 @@ function TableHead({ className, ...props }: ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'h-11 border-0 border-b border-solid border-border px-4 text-start align-middle font-medium whitespace-nowrap text-muted-foreground',
+        'h-11 border-b border-border px-4 text-start align-middle font-medium whitespace-nowrap text-muted-foreground',
         className,
       )}
       {...props}
@@ -45,7 +45,7 @@ function TableCell({ className, ...props }: ComponentProps<'td'>) {
   return (
     <td
       data-slot="table-cell"
-      className={cn('border-0 border-b border-solid border-border px-4 py-3 align-middle', className)}
+      className={cn('border-b border-border px-4 py-3 align-middle', className)}
       {...props}
     />
   )

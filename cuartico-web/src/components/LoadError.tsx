@@ -23,9 +23,9 @@ export function LoadError({ error, titleKey, onRetry }: { error: unknown; titleK
         </Button>
       }
     >
-      <p className="m-0">{network ? t('net.unreachable_body') : (isApiError(error) && error.detail) || t('net.unexpected_generic')}</p>
+      <p>{network ? t('net.unreachable_body') : (isApiError(error) && error.detail) || t('net.unexpected_generic')}</p>
       {!network && isApiError(error) && error.code && (
-        <p className="m-0 mt-1 font-mono text-xs">{t('products.error_code', { code: error.code })}</p>
+        <p className="mt-1 font-mono text-xs">{t('products.error_code', { code: error.code })}</p>
       )}
     </EmptyState>
   )

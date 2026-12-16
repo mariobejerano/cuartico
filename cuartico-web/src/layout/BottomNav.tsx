@@ -44,10 +44,10 @@ export function BottomNav({ isAdmin, onOpenAccount }: { isAdmin: boolean; onOpen
       aria-label={t('nav.main')}
       className={cn(
         'fixed inset-x-0 bottom-0 z-(--z-nav) md:hidden',
-        'border-0 border-t border-solid border-border bg-card pb-[env(safe-area-inset-bottom)]',
+        'border-t border-border bg-card pb-[env(safe-area-inset-bottom)]',
       )}
     >
-      <ul className="m-0 grid h-(--layout-bottomnav-height) list-none grid-cols-3 px-2 py-0">
+      <ul className="grid h-(--layout-bottomnav-height) grid-cols-3 px-2 py-0">
         {NAV_ITEMS.map((item) => (
           <li key={item.to}>
             <NavLink to={item.to} end={item.to === '/'} className={tab}>
@@ -61,7 +61,7 @@ export function BottomNav({ isAdmin, onOpenAccount }: { isAdmin: boolean; onOpen
             aria-haspopup="dialog"
             aria-current={isAdmin && onManagePage ? 'page' : undefined}
             onClick={onOpenAccount}
-            className={cn(tab, 'cursor-pointer border-0 bg-transparent py-0 [font-family:inherit]')}
+            className={cn(tab, 'cursor-pointer bg-transparent py-0')}
           >
             <TabContent icon={isAdmin ? Menu : UserRound}>{t(isAdmin ? 'nav.more' : 'nav.account_short')}</TabContent>
           </button>

@@ -1036,6 +1036,80 @@ en Categorías a 360 px (DevTools, modo dispositivo), abre el «⋯» de una cat
 
 ---
 
+## 35. Un reset de CSS, clases que se pisan y radios que no son botones (TT-19, fase 6)
+
+### 35.1 Preflight: partir de cero a propósito
+El navegador trae su propia hoja de estilos: márgenes en `<p>` y `<h1>`, viñetas en `<ul>`, borde gris en `<fieldset>`,
+títulos grandes, enlaces azules subrayados, botones con la fuente del sistema a 13,3 px… Cada navegador con valores algo
+distintos. **Preflight** es el *reset* de Tailwind: lo pone todo a cero (`margin: 0`, `border: 0 solid`, `h1 { font-size:
+inherit }`, `a { color: inherit }`, `svg { display: block }`, botones e inputs heredan la fuente).
+
+Analogía Java: es como no fiarse de la configuración por defecto de la JVM y fijar explícitamente `-Dfile.encoding=UTF-8`,
+la zona horaria y el `Locale`. Algo más de trabajo al principio, pero el mismo resultado en todas partes.
+
+Ejemplo mínimo de lo que cambia:
+```html
+<h2>Título</h2>                                   <!-- sin Preflight: 24 px y negrita. Con Preflight: como el texto -->
+<h2 class="text-lg font-semibold">Título</h2>     <!-- con Preflight: lo que pides, nada más -->
+```
+Por qué no se activó desde el principio (ADR-004): con las pantallas v0.1 aún vivas, el reset las habría desmontado. Hasta
+la fase 5 cada componente migrado se "limpiaba" a mano (`m-0`, `list-none`, `border-solid`…); ahora esas clases sobran y se
+han quitado. Lo que la app sí necesita de base (colores del `body`, el foco ámbar) vive en `@layer base` de `index.css`:
+al estar en una capa anterior a `utilities`, cualquier clase de Tailwind lo pisa sin pelear por especificidad.
+
+### 35.2 Cuando `cn()` se equivoca: clases que se "pisan"
+`cn('px-2', 'px-4')` deja solo `px-4`: sabe que las dos son *padding horizontal*. Para eso tiene una tabla de grupos
+(tamaño de letra, color, alto…). Nuestros tokens tienen nombres propios (`text-control`, `h-control`) que la tabla no
+conocía, y pasaban dos cosas:
+```ts
+cn('text-control text-foreground')   // antes: 'text-foreground'  ← creyó que text-control era un COLOR y lo borró
+cn('h-control', 'h-11')              // antes: 'h-control h-11'   ← no vio el conflicto: ganaba la que el CSS pusiera después
+```
+Consecuencia real: botones e inputs no tenían su tamaño de letra (16 px en móvil, 14 px en escritorio) y el login medía
+40 px en vez de 44. Sin Preflight no se notaba tanto porque el navegador ponía 13,3 px por su cuenta; con Preflight los
+botones heredaron 16 px y saltó a la vista. Arreglo: `createCn` en `lib/utils.ts` registra los nombres (como registrar un
+tipo propio en el `ObjectMapper` de Jackson). Moraleja: **un reset destapa errores que el navegador tapaba**.
+
+### 35.3 Radio frente a botón pulsado
+Un filtro «Activos · Inactivos · Todos» siempre tiene **exactamente una** opción elegida. Con botones `aria-pressed` el
+lector de pantalla dice «pulsado», que promete que se puede "despulsar". Un **grupo de radios** dice la verdad: «Activos,
+botón de opción, marcado, 1 de 3». Además el teclado cambia: Tab entra por la marcada y las flechas **mueven y eligen**.
+
+Ejemplo mínimo (Base UI):
+```tsx
+<RadioGroup value={status} onValueChange={setStatus} aria-labelledby="st-label">
+  <Radio.Root value="active">Activos</Radio.Root>
+  <Radio.Root value="inactive">Inactivos</Radio.Root>
+</RadioGroup>
+```
+El aspecto no cambió: se estiliza la opción marcada con `data-checked:` en lugar de `data-pressed:`.
+
+### 35.4 Estado que va "por delante" de la URL
+En el navegador real salió un fallo que los tests no veían: con → y ← muy seguidas, la vuelta a «Activos» se perdía. El
+valor del filtro vive en la URL, y la navegación tarda un instante. Cuando llegaba la segunda flecha, el componente aún
+recibía `value="active"` (la URL vieja), así que Base UI creía que «Activos» ya estaba marcado y no avisaba. Solución:
+una **copia local** que se actualiza al momento y que se resincroniza si el valor de fuera cambia por otra vía (botón
+atrás, «Limpiar filtros»). Es el patrón «ajustar estado cuando cambia una prop» (tema 16), igual que el buscador.
+
+### 35.5 Componente controlado reutilizable: `PasswordInput`
+El botón ojo no decide solo si la contraseña se ve: recibe `visible` y `onVisibleChange` del padre (como un parámetro de
+entrada y un *callback*). Así el login puede volver a ocultarla tras un error de credenciales, y «Cambiar contraseña» podrá
+usar el mismo campo. La etiqueta del botón dice la **acción** («Mostrar contraseña» / «Ocultar contraseña») y por eso no
+lleva `aria-pressed`: juntar las dos cosas daría «Ocultar contraseña, pulsado».
+
+### Qué aprendiste hoy (TT-19, fase 6)
+1. Preflight quita los estilos por defecto del navegador: lo que no pides con una clase, no existe.
+2. Las capas CSS (`@layer base` antes que `utilities`) dejan una base que cualquier utilidad puede pisar.
+3. `cn()` solo resuelve conflictos entre clases que conoce: los tokens propios hay que registrarlos.
+4. Un filtro con una sola opción siempre elegida es un grupo de radios, no botones pulsados.
+5. Si el valor de un control vive en la URL, una copia local evita perder pulsaciones rápidas.
+
+**Mini-ejercicio (opcional):** en el login, escribe algo en «Contraseña», pulsa el ojo con el teclado (Tab hasta él e
+Intro) y escucha con el lector de pantalla del sistema (Narrador en Windows: Ctrl+Win+Intro) qué dice antes y después.
+Luego, en Productos, pon el foco en «Activos» y pulsa → y ← muy rápido: la URL debe volver a `/products`.
+
+---
+
 ## Mini-ejercicios opcionales
 1. En `src/i18n/locales/es.json` cambia `login.subtitle`, arranca `npm run dev` y mira cómo cambia sin tocar componentes.
 2. En `LoginPage.test.tsx` duplica el test de CA-2 y cambia el mensaje esperado: comprueba que falla y lee el error.

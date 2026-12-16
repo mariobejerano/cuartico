@@ -10,8 +10,8 @@ const ACTION_ICON: Record<CategoryAction, LucideIcon> = { add: Plus, rename: Pen
 
 /** Fila de la hoja: 48 px, icono + texto (design system §7.11, como la hoja «Cuenta»). */
 const row = [
-  'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md border-0 bg-transparent px-2 text-start',
-  '[font-family:inherit] text-base text-foreground hover:bg-accent',
+  'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-md bg-transparent px-2 text-start',
+  'text-base text-foreground hover:bg-accent',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
 ].join(' ')
 
@@ -67,7 +67,7 @@ export function ActionsSheet({ category: c, open, lang, onAction, onOpenChange, 
             <DrawerHeader>
               <div className="min-w-0 py-2">
                 <DrawerTitle className="[overflow-wrap:break-word]">{categoryName(c, lang)}</DrawerTitle>
-                <p className="m-0 text-sm text-muted-foreground [overflow-wrap:break-word]">
+                <p className="text-sm text-muted-foreground [overflow-wrap:break-word]">
                   {c.parentId === null
                     ? t('categories.type_tag', { type: t(`product_type.${c.productType}`) })
                     : categoryPath(c, lang)}
@@ -80,7 +80,7 @@ export function ActionsSheet({ category: c, open, lang, onAction, onOpenChange, 
               </DrawerClose>
             </DrawerHeader>
             <DrawerBody>
-              <ul className="m-0 grid list-none gap-0.5 p-0">
+              <ul className="grid gap-0.5">
                 {nodeActions(c).map((action, i) => {
                   const Icon = ACTION_ICON[action]
                   return (

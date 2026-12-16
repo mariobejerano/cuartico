@@ -23,7 +23,7 @@ export default function HomePage() {
           </Link>
         }
       >
-        <p className="m-0">{t('home.empty')}</p>
+        <p>{t('home.empty')}</p>
       </EmptyState>
     </>
   )
