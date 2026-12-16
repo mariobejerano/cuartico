@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Alias v0.1 → tokens v0.2. SOLO PARA LOS PROTOTIPOS HISTÓRICOS (Sprints 1 y 2).
+   Era el §6 de ../tokens.css; salió de ahí en v0.3 (2026-12-16), cuando la fase 6 de TT-19 dejó la app sin
+   código que los usara. Los prototipos login.html, products.html, categories.html, products-v2.html y
+   design-system.html están escritos con los nombres v0.1 y cargan este archivo DESPUÉS de ../tokens.css
+   para seguir viéndose como se aprobaron.
+   NO lo copies a cuartico-web. No añadas alias nuevos: los prototipos nuevos usan los nombres de shadcn.
+   ========================================================================== */
+:root {
+  --color-brand: var(--primary);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-bg: var(--background);
+  --color-surface: var(--card);
+  --color-surface-muted: var(--muted);
+  --color-surface-hover: var(--accent);
+  --color-surface-inverse: var(--foreground);
+  --color-text: var(--foreground);
+  --color-text-muted: var(--muted-foreground);
+  --color-text-inverse: var(--background);
+  --color-text-disabled: var(--muted-foreground);
+  --color-link: var(--primary);
+  --color-border: var(--border);
+  --color-border-strong: var(--input);
+  --color-focus: var(--ring);
+  --color-action-primary-bg: var(--primary);
+  --color-action-primary-bg-hover: var(--primary-hover);
+  --color-action-primary-bg-active: var(--primary-hover);
+  --color-action-primary-text: var(--primary-foreground);
+  --color-action-secondary-bg: var(--card);
+  --color-action-secondary-bg-hover: var(--accent);
+  --color-action-secondary-text: var(--foreground);
+  --color-action-secondary-border: var(--input);
+  --color-action-danger-bg: var(--destructive);
+  --color-action-danger-bg-hover: var(--destructive-hover);
+  --color-action-danger-text: var(--destructive-foreground);
+  --color-action-disabled-bg: var(--muted);
+  --color-action-disabled-text: var(--muted-foreground);
+  --color-success-text: var(--success-fg);
+  --color-success-bg: var(--success-bg);
+  --color-success-on-bg: var(--success-fg);
+  --color-warning-text: var(--warning-fg);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-on-bg: var(--warning-fg);
+  --color-danger-text: var(--destructive);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-on-bg: var(--danger-fg);
+  --color-info-text: var(--info-fg);
+  --color-info-bg: var(--info-bg);
+  --color-info-on-bg: var(--info-fg);
+  --color-accent-bg: var(--transit-bg);
+  --color-accent-on-bg: var(--transit-fg);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-on-bg: var(--neutral-fg);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --overlay-bg: var(--overlay);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-full: 9999px;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.25;
+  --line-height-base: 1.5;
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+}

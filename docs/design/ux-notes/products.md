@@ -81,7 +81,7 @@ hay pantalla completa sin un segundo nivel de foco atrapado.
 | Botones al final del formulario: [Cancelar] [Guardar producto] a la derecha (escritorio); en móvil a ancho completo, apilados con el primario arriba | Patrón del design system §7.1: el bloque queda abajo, cerca del pulgar, y el primario es lo primero que se ve. |
 | Tarjeta **«Estado del producto»** separada, solo ADMIN, con [Desactivar producto] / [Activar producto] | Cambiar el estado no depende de «Guardar» ni se mezcla con los datos. |
 | Desactivar = botón secundario + confirmación; **no rojo** | Es reversible; el rojo se reserva a lo irreversible (§3.1). Activar no pide confirmación. |
-| Línea de auditoría pequeña al final («Creado por mario el … · Última modificación por …») | Trazabilidad sin ocupar sitio. |
+| Línea de auditoría pequeña al final («Creado por daniel el … · Última modificación por …») | Trazabilidad sin ocupar sitio. |
 
 ### Validación y errores
 - Se valida al salir de cada campo y al enviar; al enviar, foco al primer campo con error. Un error se borra en cuanto el valor es válido.
@@ -102,7 +102,7 @@ y el foco vuelve al inicio del contenido.
 ## 4. Accesibilidad (checklist aplicada en el prototipo)
 - «Saltar al contenido», landmarks (`nav` con nombre, `main`, `aside`), un `h1` por vista.
 - Tabla con `th scope="col"`, `caption` oculto con la página, `aria-sort` en la columna ordenable.
-- Botones de fila con el nombre del producto en texto oculto; avatar con `aria-label` «Cuenta de Mario Bejerano».
+- Botones de fila con el nombre del producto en texto oculto; avatar con `aria-label` «Cuenta de Daniel Rodríguez».
 - Diálogos con `<dialog>` + `showModal()`, retorno de foco al botón que los abrió.
 - Toasts: éxito en `aria-live="polite"` (se cierran a los 5 s, se pausan con ratón/foco); errores con `role="alert"` y no se cierran solos.
 - 360 px sin scroll horizontal; objetivos ≥ 44 px (los botones `sm` de la tabla solo existen en ≥ 768).

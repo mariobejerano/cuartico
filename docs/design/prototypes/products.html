@@ -11,6 +11,7 @@
   Notas de UX y textos: ../ux-notes/products.md y ../copy.md
 -->
 <link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="legacy-aliases.css">
 <style>
 /* ===== Base ===== */
 *, *::before, *::after { box-sizing: border-box; }
@@ -292,7 +293,7 @@ legend { padding: 0; font-weight: var(--font-weight-medium); margin-bottom: var(
   </nav>
   <div class="sidebar-footer">
     <div class="account-full">
-      <div><div class="user-name" data-user-name>Mario Bejerano</div><span class="c-tag" data-user-role>Administrador</span></div>
+      <div><div class="user-name" data-user-name>Daniel Rodríguez</div><span class="c-tag" data-user-role>Administrador</span></div>
       <div class="c-field">
         <label class="c-label small" for="langSidebar" data-i18n="common.language">Idioma</label>
         <select class="c-select c-select--sm" id="langSidebar" data-lang-select>
@@ -301,7 +302,7 @@ legend { padding: 0; font-weight: var(--font-weight-medium); margin-bottom: var(
       </div>
       <a class="c-btn c-btn--secondary" href="login.html"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span data-i18n="nav.logout">Cerrar sesión</span></a>
     </div>
-    <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog" data-i18n-aria="nav.account">MB</button>
+    <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog" data-i18n-aria="nav.account">DR</button>
   </div>
 </aside>
 
@@ -309,7 +310,7 @@ legend { padding: 0; font-weight: var(--font-weight-medium); margin-bottom: var(
 <header class="topbar">
   <a class="c-btn c-btn--ghost c-btn--icon back" id="topBack" href="#/" hidden data-i18n-aria="products.back_to_list"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></a>
   <p class="topbar-title" id="topTitle" aria-hidden="true">Productos</p>
-  <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog" data-i18n-aria="nav.account">MB</button>
+  <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog" data-i18n-aria="nav.account">DR</button>
 </header>
 
 <main id="main" tabindex="-1">
@@ -479,7 +480,7 @@ legend { padding: 0; font-weight: var(--font-weight-medium); margin-bottom: var(
 <!-- ============ Hoja de cuenta (móvil y tablet) ============ -->
 <dialog class="c-modal" id="accountDialog" aria-labelledby="accName">
   <div class="body">
-    <div><h2 id="accName" data-user-name>Mario Bejerano</h2><span class="c-tag" data-user-role>Administrador</span></div>
+    <div><h2 id="accName" data-user-name>Daniel Rodríguez</h2><span class="c-tag" data-user-role>Administrador</span></div>
     <div class="c-field">
       <label class="c-label" for="langSheet" data-i18n="common.language">Idioma</label>
       <select class="c-select" id="langSheet" data-lang-select>
@@ -738,11 +739,11 @@ const RAW = [
 let DATA = RAW.map(([id, name, sku, unit, category, salePrice, cur, minStock, onHand, reserved, avgCost, active]) => ({
   id, name, sku, unit, category, salePrice, salePriceCurrency: cur, minStock, active, version: (id % 4) + 1,
   stock: { onHand, reserved, available: +(onHand - reserved).toFixed(3), averageCost: avgCost, costCurrency: avgCost == null ? null : "USD" },
-  createdBy: "mario", createdAt: "2026-10-02T14:20:00Z", updatedBy: id % 2 ? "yanelis" : "mario", updatedAt: "2026-10-27T09:05:00Z"
+  createdBy: "daniel", createdAt: "2026-10-02T14:20:00Z", updatedBy: id % 2 ? "yanelis" : "daniel", updatedAt: "2026-10-27T09:05:00Z"
 }));
 const lowStock = (p) => p.active && p.minStock > 0 && p.stock.available <= p.minStock; // lo calcula la API
 const UNITS = ["UNIT", "KG", "LB", "G", "L", "ML"];
-const USERS = { ADMIN: { name: "Mario Bejerano", initials: "MB" }, OPERATOR: { name: "Yanelis Pérez", initials: "YP" } };
+const USERS = { ADMIN: { name: "Daniel Rodríguez", initials: "DR" }, OPERATOR: { name: "Yanelis Pérez", initials: "YP" } };
 // stockBadges: false hasta HU-04 (decisión de la supervisión 2026-11-05); el panel ⚙ permite previsualizarlas
 const proto = { role: sessionStorage.getItem("proto.role") || "ADMIN", stockBadges: false };
 
@@ -1141,7 +1142,7 @@ $("#productForm").addEventListener("submit", (e) => {
     const num = (id) => (val(id) ? Number(val(id).replace(",", ".")) : null);
     const data = { name: val("name"), sku: val("sku") || null, category: val("category") || null, unit: val("unit"),
       minStock: num("minStock"), salePrice: num("salePrice"), salePriceCurrency: val("salePrice") ? $("#f-currency").value : null };
-    const now = new Date().toISOString(), user = proto.role === "ADMIN" ? "mario" : "yanelis";
+    const now = new Date().toISOString(), user = proto.role === "ADMIN" ? "daniel" : "yanelis";
     if (editing) {
       Object.assign(editing, data, { version: editing.version + 1, updatedBy: user, updatedAt: now });
       toast(t("products.saved"));
