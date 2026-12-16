@@ -39,7 +39,17 @@ export function PasswordInput({ id, visible, onVisibleChange, className, ...prop
 
   return (
     <div className="relative">
-      <Input id={id} type={visible ? 'text' : 'password'} className={cn('h-11 pe-12', className)} {...props} />
+      {/* Al verse (type="text"), el corrector mejorado del navegador podría mandar la contraseña a un servidor y el
+          teclado del móvil, cambiarle mayúsculas o palabras: se apagan los tres (Lupa, PR #26). */}
+      <Input
+        id={id}
+        type={visible ? 'text' : 'password'}
+        spellCheck={false}
+        autoCapitalize="none"
+        autoCorrect="off"
+        className={cn('h-11 pe-12', className)}
+        {...props}
+      />
       <button
         type="button"
         aria-label={label}

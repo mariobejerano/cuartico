@@ -40,6 +40,17 @@ describe('Campo de contraseña con botón ojo (design system §7.15)', () => {
     expect(document.querySelectorAll('style')).toHaveLength(0)
   })
 
+  it('sin corrector ni autocorrección, también al mostrarla (el texto no sale del navegador)', async () => {
+    const ue = userEvent.setup()
+    render(<Harness />)
+    await ue.click(screen.getByRole('button', { name: 'Mostrar contraseña' }))
+    const input = screen.getByLabelText('Contraseña')
+    expect(input).toHaveAttribute('type', 'text')
+    expect(input).toHaveAttribute('spellcheck', 'false')
+    expect(input).toHaveAttribute('autocapitalize', 'none')
+    expect(input).toHaveAttribute('autocorrect', 'off')
+  })
+
   it('en móvil no hay tooltip', async () => {
     stubViewport(360)
     const ue = userEvent.setup()
