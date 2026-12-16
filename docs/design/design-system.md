@@ -67,10 +67,13 @@ la misma estructura de tokens con otra identidad (ver [§12](#12-preparado-para-
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @layer base {
-  /* v0.3 (A): nada enfocado queda bajo una barra fija (§5.1) */
+  /* … las reglas que ya existen desde la fase 6 (PR #26): body y :focus-visible. NO se borran. */
+
+  /* v0.3 (A): se AÑADE esta regla al mismo bloque. Nada enfocado queda bajo una barra fija (§5.1) */
   html { scroll-padding-top: var(--scroll-padding-top); scroll-padding-bottom: var(--scroll-padding-bottom); }
 }
 ```
+- Ojo: el `@layer base` de arriba **ya existe** en `index.css`, con las reglas de `body` (fondo, color, fuente, alto mínimo) y `:focus-visible` (anillo `ring`). El ejemplo solo muestra lo que se añade; no sustituye el bloque.
 ```tsx
 <button className="h-control rounded-md bg-primary px-4 text-control font-medium text-primary-foreground hover:bg-primary-hover">
 ```
@@ -563,6 +566,7 @@ Se programa cuando el panel tenga **5 o más módulos** (no antes de pedidos). E
 - Disparador en la cabecera de la página: campo falso «Buscar o ir a…» con la tecla (`⌘K` en Mac, `Ctrl K` en el resto).
 - Diálogo modal (`Dialog` de Base UI) con un combobox (`role="combobox"` + `aria-activedescendant`) y grupos: **Ir a** (pantallas), **Acciones** (Nuevo producto, Registrar compra, cambiar tema) y **Productos** (búsqueda en el servidor).
 - Peso: cmdk son unos 5 KB gzip; si se puede, combobox propio con Base UI y 0 KB extra. Se mide en el PR.
+- **No usar el `CommandDialog` de cmdk ni el de shadcn**: probablemente va sobre el Dialog de Radix, que inyecta `<style>` y rompería la CSP `style-src 'self'` y el test guardarraíl (ADR-004). Si se usa cmdk, solo su `Command` (la lista y el filtro), **compuesto dentro del `Dialog` de Base UI** (§7.10). Comprobar en el PR que no aparece ningún `<style>` inyectado.
 
 ### 7.21 Dashboard: KPIs y gráfico **[Nuevo v0.3, decisiones D5 y D6] (B: HU-10)**
 

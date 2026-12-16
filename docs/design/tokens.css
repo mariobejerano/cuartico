@@ -20,7 +20,8 @@
           @import "tailwindcss/preflight.css" layer(base);
           @import "./tokens.css";                  -- SIN capa: @custom-variant no admite estar dentro de @layer
           @import "tailwindcss/utilities.css" layer(utilities);
-        Y en @layer base, la regla de scroll-padding (design-system §5.1):
+        Y AÑADIR al @layer base que ya existe (con body y :focus-visible del PR #26, que se conservan) la regla
+        de scroll-padding (design-system §5.1):
           html { scroll-padding-top: var(--scroll-padding-top); scroll-padding-bottom: var(--scroll-padding-bottom); }
      3. Tailwind procesa los bloques @theme inline (§5) y @custom-variant (§5) de este archivo: así existen
         bg-background, text-muted-foreground, border-input, ring-ring, bg-success-bg, rounded-lg, h-control, text-control…

@@ -372,21 +372,21 @@ legend { padding: 0; font-weight: var(--font-weight-medium); margin-bottom: var(
   </nav>
   <div class="sidebar-footer">
     <div class="account-full">
-      <div><div class="user-name" data-user-name>Mario Bejerano</div><span class="c-tag" data-user-role>Administrador</span></div>
+      <div><div class="user-name" data-user-name>Daniel Rodríguez</div><span class="c-tag" data-user-role>Administrador</span></div>
       <div class="c-field">
         <label class="c-label small" for="langSidebar" data-i18n="common.language">Idioma</label>
         <select class="c-select c-select--sm" id="langSidebar" data-lang-select><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select>
       </div>
       <a class="c-btn c-btn--secondary" href="login.html"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span data-i18n="nav.logout">Cerrar sesión</span></a>
     </div>
-    <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog">MB</button>
+    <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog">DR</button>
   </div>
 </aside>
 
 <header class="topbar">
   <a class="c-btn c-btn--ghost c-btn--icon back" id="topBack" href="#/" hidden data-i18n-aria="products.back_to_list"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></a>
   <p class="topbar-title" id="topTitle" aria-hidden="true">Productos</p>
-  <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog">MB</button>
+  <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog">DR</button>
 </header>
 
 <main id="main" tabindex="-1">
@@ -678,7 +678,7 @@ legend { padding: 0; font-weight: var(--font-weight-medium); margin-bottom: var(
 
 <dialog class="c-modal" id="accountDialog" aria-labelledby="accName">
   <div class="body">
-    <div><h2 id="accName" data-user-name>Mario Bejerano</h2><span class="c-tag" data-user-role>Administrador</span></div>
+    <div><h2 id="accName" data-user-name>Daniel Rodríguez</h2><span class="c-tag" data-user-role>Administrador</span></div>
     <div data-admin-only>
       <p class="sheet-section" data-i18n="nav.manage">Gestión</p>
       <ul class="sheet-list"><li><a href="categories.html"><svg class="icon" aria-hidden="true"><use href="#i-tag"/></svg><span data-i18n="nav.categories">Categorías</span></a></li></ul>
@@ -1101,7 +1101,7 @@ const mkVariant = ([size, color, sku, minStock, onHand, reserved, cost, active])
 let DATA = P_RAW.map(([id, name, categoryId, brand, model, warrantyMonths, unit, salePrice, cur, active, vs]) => ({
   id, name, categoryId, brand, model, warrantyMonths, unit, salePrice, salePriceCurrency: cur, active, version: (id % 4) + 1,
   hasVariants: vs.length > 1 || vs[0][0] != null || vs[0][1] != null, variants: vs.map(mkVariant),
-  createdBy: "mario", createdAt: "2026-10-02T14:20:00Z", updatedBy: id % 2 ? "yanelis" : "mario", updatedAt: "2026-11-09T09:05:00Z"
+  createdBy: "daniel", createdAt: "2026-10-02T14:20:00Z", updatedBy: id % 2 ? "yanelis" : "daniel", updatedAt: "2026-11-09T09:05:00Z"
 }));
 
 /* Orden de variantes (HU-16 CA-14); en la app lo hace la API y el frontend lo respeta */
@@ -1132,7 +1132,7 @@ function stockOf(p) {
 }
 const vLow = (p, v) => p.active && v.active && v.minStock > 0 && v.stock.available <= v.minStock;
 const pLow = (p) => p.variants.some((v) => vLow(p, v));
-const USERS = { ADMIN: { name: "Mario Bejerano", initials: "MB" }, OPERATOR: { name: "Yanelis Pérez", initials: "YP" } };
+const USERS = { ADMIN: { name: "Daniel Rodríguez", initials: "DR" }, OPERATOR: { name: "Yanelis Pérez", initials: "YP" } };
 const proto = { role: sessionStorage.getItem("proto.role") || "ADMIN", stockBadges: false };
 const isAdmin = () => proto.role === "ADMIN";
 
@@ -1744,7 +1744,7 @@ $("#productForm").addEventListener("submit", (e) => {
       // CA-26: lo que el tipo no admite se vacía antes de enviar (el servidor nunca lo anula por su cuenta)
       model: type === "APPLIANCE" ? val("model") || null : null, warrantyMonths: type === "APPLIANCE" && val("warranty") ? Number(val("warranty")) : null,
       unit: $("#f-unit").value, salePrice: parseNum(val("salePrice")), salePriceCurrency: val("salePrice") ? $("#f-currency").value : null };
-    const now = new Date().toISOString(), user = isAdmin() ? "mario" : "yanelis";
+    const now = new Date().toISOString(), user = isAdmin() ? "daniel" : "yanelis";
     if (editing) {
       Object.assign(editing, data, { version: editing.version + 1, updatedBy: user, updatedAt: now });
       if (simple) Object.assign(editing.variants[0], { sku: val("sku") || null, minStock: parseNum(val("minStock")) });

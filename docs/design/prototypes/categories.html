@@ -242,20 +242,20 @@ main:focus { outline: none; }
   </nav>
   <div class="sidebar-footer">
     <div class="account-full">
-      <div><div class="user-name" data-user-name>Mario Bejerano</div><span class="c-tag" data-user-role>Administrador</span></div>
+      <div><div class="user-name" data-user-name>Daniel Rodríguez</div><span class="c-tag" data-user-role>Administrador</span></div>
       <div class="c-field">
         <label class="c-label small" for="langSidebar" data-i18n="common.language">Idioma</label>
         <select class="c-select" id="langSidebar" data-lang-select><option value="es" lang="es">Español</option><option value="en" lang="en">English</option></select>
       </div>
       <a class="c-btn c-btn--secondary" href="login.html"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span data-i18n="nav.logout">Cerrar sesión</span></a>
     </div>
-    <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog">MB</button>
+    <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog">DR</button>
   </div>
 </aside>
 
 <header class="topbar">
   <p class="topbar-title" id="topTitle" aria-hidden="true">Categorías</p>
-  <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog">MB</button>
+  <button type="button" class="avatar-btn" data-open-account aria-haspopup="dialog">DR</button>
 </header>
 
 <main id="main" tabindex="-1">
@@ -301,7 +301,7 @@ main:focus { outline: none; }
 <!-- ============ Hoja «Más» / «Cuenta» ============ -->
 <dialog class="c-modal" id="accountDialog" aria-labelledby="accName">
   <div class="body">
-    <div><h2 id="accName" data-user-name>Mario Bejerano</h2><span class="c-tag" data-user-role>Administrador</span></div>
+    <div><h2 id="accName" data-user-name>Daniel Rodríguez</h2><span class="c-tag" data-user-role>Administrador</span></div>
     <!-- Módulos ocasionales (solo ADMIN por ahora: Categorías; Usuarios llegará con HU-14) -->
     <div data-admin-only>
       <p class="sheet-section" data-i18n="nav.manage">Gestión</p>
@@ -573,7 +573,7 @@ const nameKey = (s) => s.trim().toLowerCase();                                  
 const looseKey = (s) => nameKey(s).normalize("NFD").replace(/[̀-ͯ]/g, ""); // solo para el AVISO de parecido
 const sortByDisplay = (a, b) => display(a).localeCompare(display(b), lang, { sensitivity: "base" });
 
-const USERS = { ADMIN: { name: "Mario Bejerano", initials: "MB" }, OPERATOR: { name: "Yanelis Pérez", initials: "YP" } };
+const USERS = { ADMIN: { name: "Daniel Rodríguez", initials: "DR" }, OPERATOR: { name: "Yanelis Pérez", initials: "YP" } };
 const proto = { role: sessionStorage.getItem("proto.role") || "ADMIN" };
 let showInactive = false, loading = false, loadError = null, loaded = false, lastCreatedId = null;
 
