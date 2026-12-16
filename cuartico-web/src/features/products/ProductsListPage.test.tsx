@@ -218,6 +218,29 @@ describe('Listado de productos (HU-02)', () => {
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('active')).toBe('false'))
   })
 
+  it('dos flechas seguidas (ida y vuelta) dejan marcada la opción de partida; pulsar la marcada no navega (§7.7)', async () => {
+    const api = loggedInWithProducts().on(LIST, () => json(200, page([product()])))
+    const { router } = renderApp('/products')
+    await screen.findByRole('heading', { name: 'Arroz blanco' })
+    const u = userEvent.setup()
+    const group = screen.getByRole('radiogroup', { name: 'Estado' })
+
+    // Sin esperar a que React pinte entre una y otra: así llegaban las flechas en el navegador real.
+    within(group).getByRole('radio', { name: 'Activos' }).focus()
+    await u.keyboard('{ArrowRight}{ArrowLeft}')
+    // La ida sí llegó a pedir inactivos…
+    await waitFor(() => expect(api.calls(LIST).some((c) => c.query.get('active') === 'false')).toBe(true))
+    // …y la vuelta deja «Activos» marcado y la URL limpia (los activos ya están en la caché: no hace falta pedirlos).
+    await waitFor(() => expect(within(group).getByRole('radio', { name: 'Activos' })).toHaveAttribute('aria-checked', 'true'))
+    expect(within(group).getByRole('radio', { name: 'Activos' })).toHaveFocus()
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+
+    // Pulsar la opción ya marcada no cambia nada (ni añade una entrada al historial).
+    const key = router.state.location.key
+    await u.click(within(group).getByRole('radio', { name: 'Activos' }))
+    expect(router.state.location.key).toBe(key)
+  })
+
   it('el estado siempre a la vista: «Activo» e «Inactivo» en cada tarjeta (design system v0.2 §7.6)', async () => {
     loggedInWithProducts().on(LIST, () => json(200, page([product(), product({ id: 2, name: 'Viejo', active: false })])))
     renderApp('/products?status=all')

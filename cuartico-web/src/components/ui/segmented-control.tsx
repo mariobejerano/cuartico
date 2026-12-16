@@ -1,5 +1,6 @@
 import { Radio as RadioPrimitive } from '@base-ui/react/radio'
 import { RadioGroup as RadioGroupPrimitive } from '@base-ui/react/radio-group'
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /*
@@ -31,12 +32,25 @@ function SegmentedControl<Value extends string>({
   value: Value
   onValueChange: (value: Value) => void
 }) {
+  // Copia local del valor, puesta al día al instante. Por qué (revisión de la fase 6 en el navegador): quien usa el
+  // filtro guarda el valor en la URL, y la navegación llega un poco después. Con dos flechas seguidas (→ y ←), la
+  // segunda llegaba cuando Base UI aún veía marcada la opción de partida, así que no avisaba y la vuelta se perdía.
+  // Si el valor de fuera cambia (atrás, «Limpiar filtros»), manda el de fuera: se ajusta durante el render, el patrón
+  // que recomienda React para "estado que sigue a una prop".
+  const [current, setCurrent] = useState(value)
+  const [synced, setSynced] = useState(value)
+  if (value !== synced) {
+    setSynced(value)
+    setCurrent(value)
+  }
+
   return (
     <RadioGroupPrimitive<Value>
       data-slot="segmented-control"
-      value={value}
+      value={current}
       onValueChange={(next) => {
-        if (next !== value) onValueChange(next)
+        setCurrent(next)
+        onValueChange(next)
       }}
       className={cn(
         // Pista `muted` con 3 px de margen; opciones de ancho igual. Móvil: ancho completo; escritorio: según el texto.
