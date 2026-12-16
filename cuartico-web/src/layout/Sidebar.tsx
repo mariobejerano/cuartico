@@ -12,7 +12,7 @@ import { useLabelTooltip } from '../components/useLabelTooltip'
 import { useMediaQuery } from '../components/useMediaQuery'
 import { LogoMark } from './LogoMark'
 import { MANAGE_ITEMS, NAV_ITEMS, type NavItem } from './navItems'
-import { avatarButton, listReset, sidebarFocus, sidebarIconButton, sidebarItem } from './styles'
+import { avatarButton, navList, sidebarFocus, sidebarIconButton, sidebarItem } from './styles'
 import { UserAvatar } from './UserAvatar'
 
 /** Barra contraída (solo iconos): entre 768 y 1023 px. Ahí los iconos llevan tooltip con su nombre. */
@@ -35,7 +35,7 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
     <aside
       className={cn(
         'sticky top-0 hidden h-dvh flex-col gap-1 overflow-y-auto md:flex',
-        'border-0 border-e border-solid border-sidebar-border bg-sidebar px-2 py-3 text-sidebar-foreground lg:px-3 lg:py-4',
+        'border-e border-sidebar-border bg-sidebar px-2 py-3 text-sidebar-foreground lg:px-3 lg:py-4',
       )}
     >
       <Link
@@ -54,7 +54,7 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
       </Link>
 
       <nav aria-label={t('nav.main')}>
-        <ul className={listReset}>
+        <ul className={navList}>
           {NAV_ITEMS.map((item) => (
             <li key={item.to}>
               <SidebarLink item={item} collapsed={collapsed} />
@@ -73,7 +73,7 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
             >
               {t('nav.manage')}
             </p>
-            <ul aria-labelledby={manageLabelId} className={cn(listReset, 'mt-4 lg:mt-0')}>
+            <ul aria-labelledby={manageLabelId} className={cn(navList, 'mt-4 lg:mt-0')}>
               {MANAGE_ITEMS.map((item) => (
                 <li key={item.to}>
                   <SidebarLink item={item} collapsed={collapsed} />
@@ -84,7 +84,7 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
         )}
       </nav>
 
-      <div className="mt-auto grid gap-2 border-0 border-t border-solid border-sidebar-border pt-3">
+      <div className="mt-auto grid gap-2 border-t border-sidebar-border pt-3">
         <div className="flex flex-col items-center gap-2 lg:flex-row lg:gap-2.5 lg:ps-1">
           {/* 768–1023: el avatar es un botón que abre la hoja «Cuenta» (ahí están el nombre y el idioma). */}
           <button
@@ -101,8 +101,8 @@ export function Sidebar({ user, onOpenAccount }: { user: UserResponse; onOpenAcc
           {/* ≥ 1024: avatar decorativo con el nombre y el rol al lado; el botón de tema a la derecha (§7.12). */}
           <UserAvatar fullName={user.fullName} className="hidden lg:inline-grid" />
           <div className="hidden min-w-0 flex-1 lg:block">
-            <p className="m-0 truncate text-sm leading-snug font-semibold">{user.fullName}</p>
-            <p className="m-0 text-xs text-sidebar-muted-foreground">{t(`role.${user.role}`)}</p>
+            <p className="truncate text-sm leading-snug font-semibold">{user.fullName}</p>
+            <p className="text-xs text-sidebar-muted-foreground">{t(`role.${user.role}`)}</p>
           </div>
           <ThemeToggle tooltipSide="right" className={sidebarIconButton} />
         </div>
@@ -160,7 +160,7 @@ function LogoutButton({ collapsed }: { collapsed: boolean }) {
       <button
         type="button"
         onClick={() => void session.logout()}
-        className={cn(sidebarItem, 'cursor-pointer border-0 bg-transparent [font-family:inherit]')}
+        className={cn(sidebarItem, 'cursor-pointer bg-transparent')}
         {...triggerProps}
       >
         <LogOut aria-hidden="true" className="size-5 shrink-0 text-sidebar-muted-foreground" />

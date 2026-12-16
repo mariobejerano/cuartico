@@ -8,8 +8,9 @@ import { Field, FieldDescription } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
+import { OptionalHint } from '../../components/OptionalHint'
 import { useFocusAfterRender } from '../../components/useFocusAfterRender'
-import { OptionalHint, SuffixInput } from './formParts'
+import { SuffixInput } from './formParts'
 import {
   addColors,
   addSizes,
@@ -121,20 +122,20 @@ export function VariantGenerator({ idPrefix, existing, takenSkus, unitShort, onA
 
   const chips = (axis: Axis, list: string[]) => (
     <ul
-      className="m-0 flex list-none flex-wrap gap-1.5 p-0 empty:hidden"
+      className="flex flex-wrap gap-1.5 empty:hidden"
       ref={chipLists[axis]}
       aria-label={t(axis === 'size' ? 'gen.chosen_sizes' : 'gen.chosen_colors')}
     >
       {list.map((v, i) => (
         <li
           key={v}
-          className="inline-flex items-center gap-0.5 rounded-full border border-solid border-primary/25 bg-brand-subtle ps-2.5 text-sm font-medium text-brand-subtle-foreground"
+          className="inline-flex items-center gap-0.5 rounded-full border border-primary/25 bg-brand-subtle ps-2.5 text-sm font-medium text-brand-subtle-foreground"
         >
           {v}
           <button
             type="button"
             className={cn(
-              'grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-current md:size-8',
+              'grid size-11 cursor-pointer place-items-center rounded-full bg-transparent text-current md:size-8',
               'hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
             )}
             aria-label={t(axis === 'size' ? 'gen.remove_size' : 'gen.remove_color', { v })}
@@ -186,8 +187,8 @@ export function VariantGenerator({ idPrefix, existing, takenSkus, unitShort, onA
               pressed={sizes.includes(s)}
               onPressedChange={() => togglePreset(s)}
               className={cn(
-                'inline-flex min-h-11 min-w-12 cursor-pointer items-center justify-center gap-1 rounded-full border border-solid border-border bg-card px-3 md:min-h-9',
-                '[font-family:inherit] text-sm font-medium text-foreground hover:bg-accent',
+                'inline-flex min-h-11 min-w-12 cursor-pointer items-center justify-center gap-1 rounded-full border border-border bg-card px-3 md:min-h-9',
+                'text-sm font-medium text-foreground hover:bg-accent',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                 // Elegida: color de marca Y una marca ✓ (el estado no va solo en el color)
                 'data-pressed:border-primary data-pressed:bg-brand-subtle data-pressed:text-brand-subtle-foreground',

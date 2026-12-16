@@ -131,7 +131,7 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
           />
         </div>
       )}
-      {rootError && <FieldError className="m-0">{rootError}</FieldError>}
+      {rootError && <FieldError>{rootError}</FieldError>}
       <div className="grid gap-3 empty:hidden">{submitError && <ErrorAlert message={submitError} onRetry={() => void save()} />}</div>
       <FormActions>
         <Button variant="outline" {...keepFocusOnPress} onClick={onCancel}>

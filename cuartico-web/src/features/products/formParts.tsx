@@ -1,5 +1,4 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
@@ -7,12 +6,6 @@ import { cn } from '@/lib/utils'
  * Piezas pequeñas que repiten los formularios de productos y variantes (TT-19, fase 4). No son primitivas de shadcn
  * (`ui/`): son combinaciones con reglas de Cuartico (design system v0.2 §7.1 y §7.2).
  */
-
-/** «(obligatorio)» / «(opcional)» tras la etiqueta, en `muted-foreground` y peso normal (§7.2). */
-export function OptionalHint({ required }: { required: boolean }) {
-  const { t } = useTranslation()
-  return <span className="font-normal text-muted-foreground">{t(required ? 'common.required' : 'common.optional')}</span>
-}
 
 /**
  * Campo con sufijo visible a la derecha («kg», «meses»). El sufijo es decorativo (`aria-hidden`): la unidad ya la

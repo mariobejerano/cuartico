@@ -15,8 +15,8 @@ import { cn } from '@/lib/utils'
 const buttonVariants = cva(
   [
     'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap',
-    'h-control px-4 rounded-md border border-solid border-transparent',
-    '[font-family:inherit] text-control font-medium leading-tight no-underline cursor-pointer',
+    'h-control px-4 rounded-md border border-transparent',
+    'text-control font-medium leading-tight no-underline cursor-pointer',
     'transition-colors duration-(--duration-fast) ease-(--easing-standard)',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
     'disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none',
@@ -71,7 +71,7 @@ function ButtonSpinner() {
     <span
       aria-hidden="true"
       data-slot="spinner"
-      className="size-4 shrink-0 animate-spin rounded-full border-2 border-solid border-current border-r-transparent motion-reduce:[animation-duration:2.4s]"
+      className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:[animation-duration:2.4s]"
     />
   )
 }

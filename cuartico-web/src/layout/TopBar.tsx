@@ -40,7 +40,7 @@ export function TopBar({ user, onOpenAccount }: { user: UserResponse; onOpenAcco
             <ChevronLeft aria-hidden="true" className="size-6" />
           </Link>
           {/* Solo visual: el título real de la página es su <h1>. */}
-          <p aria-hidden="true" className="m-0 min-w-0 flex-1 truncate text-lg font-semibold">
+          <p aria-hidden="true" className="min-w-0 flex-1 truncate text-lg font-semibold">
             {t(form[1] === 'new' ? 'products.new' : 'products.edit_title')}
           </p>
         </>

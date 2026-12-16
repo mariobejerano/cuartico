@@ -56,7 +56,7 @@ export function CategoryNode(props: CategoryNodeProps) {
         className={cn(
           'relative isolate flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3',
           'transition-colors duration-(--duration-fast)',
-          isRoot ? 'bg-background' : 'border-0 border-t border-solid border-border hover:bg-muted/50',
+          isRoot ? 'bg-background' : 'border-t border-border hover:bg-muted/50',
           // Fila nueva: una capa `brand-subtle` (pseudo-elemento ::before, DETRÁS del texto gracias a `isolate` + `-z-10`)
           // que aparece de golpe y se apaga en 1 s al quitarse la marca. Va en una capa aparte para que el segundo de la
           // transición no ralentice también el hover de la fila (Lupa, PR #25).
@@ -111,8 +111,8 @@ export function CategoryNode(props: CategoryNodeProps) {
         )}
       </div>
       {children.length > 0 && (
-        // Guía vertical = profundidad. Sin Preflight hasta la fase 6: hay que quitar margen, sangría y viñetas del <ul>.
-        <ul className="m-0 ms-5 list-none border-0 border-s-2 border-solid border-border p-0 md:ms-8">
+        // Guía vertical = profundidad (Preflight ya quita margen, sangría y viñetas del <ul>).
+        <ul className="ms-5 border-s-2 border-border md:ms-8">
           {children.map((child) => (
             <li key={child.id}>
               <CategoryNode {...props} category={child} />

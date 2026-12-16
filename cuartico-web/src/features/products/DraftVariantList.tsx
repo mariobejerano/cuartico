@@ -65,7 +65,7 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
         aria-hidden="true"
         className={cn(
           draftGrid,
-          'hidden rounded-t-lg border border-b-0 border-solid border-border bg-muted px-3 py-2 text-sm font-medium text-muted-foreground md:grid',
+          'hidden rounded-t-lg border border-b-0 border-border bg-muted px-3 py-2 text-sm font-medium text-muted-foreground md:grid',
         )}
       >
         <span>{t('variants.col_variant')}</span>
@@ -76,7 +76,7 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
       <ul
         ref={listRef}
         aria-label={label}
-        className="m-0 grid list-none gap-3 p-0 md:gap-0 md:overflow-hidden md:rounded-b-lg md:border md:border-solid md:border-border"
+        className="grid gap-3 md:gap-0 md:overflow-hidden md:rounded-b-lg md:border md:border-border"
       >
         {rows.map((row, i) => {
           const id = `${idPrefix}-${row.key}`
@@ -89,7 +89,7 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
               key={row.fieldId}
               className={cn(
                 draftGrid,
-                'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-y-2 rounded-md border border-solid border-border bg-card p-3',
+                'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-y-2 rounded-md border border-border bg-card p-3',
                 'md:rounded-none md:border-0 md:border-t md:py-2 md:first:border-t-0',
               )}
             >

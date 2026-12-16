@@ -220,14 +220,56 @@ describe('Login (HU-01)', () => {
     expect(screen.getByRole('main')).toContainElement(theme)
   })
 
-  it('mostrar y ocultar la contraseña', async () => {
+  it('mostrar y ocultar la contraseña: botón de icono cuya etiqueta dice la acción, sin aria-pressed (§7.15)', async () => {
     installFakeApi()
     renderApp('/login')
     await screen.findByRole('heading', { name: 'Inicia sesión' })
     const u = userEvent.setup()
-    await u.click(screen.getByRole('button', { name: 'Mostrar' }))
+    const password = screen.getByLabelText('Contraseña')
+    await u.type(password, 'secret')
+
+    const show = screen.getByRole('button', { name: 'Mostrar contraseña' })
+    expect(show).toHaveAttribute('aria-controls', 'password')
+    expect(show).not.toHaveAttribute('aria-pressed') // la etiqueta cambia: «pulsado» sería una doble negación
+    await u.click(show)
+    expect(password).toHaveAttribute('type', 'text')
+    expect(password).toHaveValue('secret') // lo escrito no se borra
+
+    // Es el MISMO botón (no se vuelve a montar): el foco se queda en él y ahora ofrece ocultar.
+    const hide = screen.getByRole('button', { name: 'Ocultar contraseña' })
+    expect(hide).toBe(show)
+    expect(hide).toHaveFocus()
+    await u.click(hide)
+    expect(password).toHaveAttribute('type', 'password')
+  })
+
+  it('tras un error de credenciales la contraseña se vacía y vuelve a ocultarse (CA-2, §7.15)', async () => {
+    installFakeApi().on('POST /api/v1/auth/login', () =>
+      problem(401, 'auth.invalid_credentials', 'Usuario o contraseña incorrectos'),
+    )
+    renderApp('/login')
+    await screen.findByRole('heading', { name: 'Inicia sesión' })
+    const u = userEvent.setup()
+    await u.type(screen.getByLabelText('Usuario'), 'mario')
+    await u.type(screen.getByLabelText('Contraseña'), 'wrong')
+    await u.click(screen.getByRole('button', { name: 'Mostrar contraseña' }))
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'text')
-    await u.click(screen.getByRole('button', { name: 'Ocultar' }))
+
+    await u.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Usuario o contraseña incorrectos')
+    expect(screen.getByLabelText('Contraseña')).toHaveValue('')
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'password')
+    expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toBeInTheDocument()
+  })
+
+  it('el botón de contraseña habla inglés con la interfaz en inglés', async () => {
+    installFakeApi()
+    renderApp('/login')
+    await screen.findByRole('heading', { name: 'Inicia sesión' })
+    const u = userEvent.setup()
+    await u.selectOptions(screen.getByRole('combobox', { name: 'Idioma' }), 'English')
+    await u.click(await screen.findByRole('button', { name: 'Show password' }))
+    expect(screen.getByRole('button', { name: 'Hide password' })).toBeInTheDocument()
   })
 })

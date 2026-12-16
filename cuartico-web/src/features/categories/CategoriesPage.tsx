@@ -96,7 +96,7 @@ export default function CategoriesPage() {
             <input
               id={checkId}
               type="checkbox"
-              className="m-0 size-5 cursor-pointer accent-primary"
+              className="size-5 cursor-pointer accent-primary"
               checked={showInactive}
               onChange={(e) => setShowInactive(e.target.checked)}
             />
@@ -122,12 +122,12 @@ export default function CategoriesPage() {
         ) : categories.isError && !categories.data ? (
           <LoadError error={categories.error} titleKey="categories.load_error_title" onRetry={() => void categories.refetch()} />
         ) : (
-          <ul className="m-0 grid list-none gap-4 p-0" aria-label={t('categories.title')}>
+          <ul className="grid gap-4" aria-label={t('categories.title')}>
             {roots.map((root) => (
               // Cada categoría principal es una tarjeta (§7.4); `overflow-hidden` recorta el fondo de la cabecera
               <li
                 key={root.id}
-                className="overflow-hidden rounded-xl border border-solid border-border bg-card text-card-foreground shadow-sm"
+                className="overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm"
               >
                 <CategoryNode
                   category={root}

@@ -3,18 +3,39 @@
  *
  * Cascade layers: con capas, gana la regla de la capa declarada MÁS TARDE, sin importar la especificidad.
  * Y el CSS SIN capa gana a cualquier capa.
- * Orden: theme (variables de Tailwind) → legacy (global.css de siempre) → utilities (clases de Tailwind).
- *   - Las utilidades de Tailwind ganan siempre al CSS antiguo: un componente migrado no hereda estilos viejos por accidente.
- *   - tokens.css va SIN capa (fase 1): `@custom-variant` no puede ir dentro de `@layer`. Solo declara variables
+ * Orden: theme (variables de Tailwind) → base (Preflight + la base de Cuartico) → components → utilities (clases).
+ *   - Preflight (el reset de Tailwind) desde la fase 6: quita márgenes, viñetas y bordes por defecto, hace que botones e
+ *     inputs hereden la fuente y el color, pone los títulos al tamaño del texto y los SVG en `display: block`.
+ *     Todo se pide después con utilidades: nada llega "de regalo" del navegador.
+ *   - tokens.css va SIN capa: `@custom-variant` no puede ir dentro de `@layer`. Solo declara variables
  *     (`--primary`, `--radius-md`…) en `:root`, así que no compite con ninguna regla de estilo; donde un nombre coincide
  *     con uno de Tailwind (--radius-md, --text-sm, --shadow-lg…), manda el valor de Lienzo.
- *   - Sin Preflight (el reset de Tailwind, capa base) ni tw-animate-css. Desde la fase 5 todas las pantallas están
- *     migradas y global.css solo guarda una base mínima; Preflight se activa (y global.css se borra) en la fase 6.
+ *   - Sin tw-animate-css (las pocas animaciones son utilidades o `@keyframes` del propio Tailwind).
  * Todo acaba en un único .css estático del build (CSP style-src 'self').
  */
-@layer theme, base, legacy, components, utilities;
+@layer theme, base, components, utilities;
 
 @import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
 @import "./tokens.css";
-@import "./global.css" layer(legacy);
 @import "tailwindcss/utilities.css" layer(utilities);
+
+/*
+ * Base de Cuartico, encima de Preflight (lo que antes vivía en global.css y sigue haciendo falta).
+ * En la capa `base`: cualquier utilidad (capa `utilities`) la pisa sin pelear por especificidad.
+ */
+@layer base {
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-family-base);
+  }
+
+  /* Foco de teclado por defecto (ámbar `ring`, §6). Los componentes que lo necesiten lo cambian con utilidades. */
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
