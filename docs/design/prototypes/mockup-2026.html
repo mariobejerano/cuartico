@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuartico · Mockup 2026 (propuesta)</title>
+<!--
+  Mockup del panel Cuartico con las pautas de diseño de 2026 · Lienzo · 2026-12-11
+  Estado: PROPUESTA, pendiente de aprobación de la supervisión. Notas y tabla de cambios: ../mockup-2026.md
+  Base: propuesta B aprobada (paleta, claro/oscuro, botón sol/luna) y design system v0.2.2.
+  Autocontenido: sin CDN, sin fuentes web, sin scripts externos. Se abre sin red.
+  Los datos son ficticios (tasa del día inventada: 1 USD = 440 CUP). El JS solo simula: NO es código para la app.
+  Estado en la URL: #s=dash|list|form&w=desktop|mobile
+-->
+<style>
+/* =====================================================================
+   1. TOKENS (copia de ../tokens.css v0.2; ningún color nuevo)
+   ===================================================================== */
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --background: #faf8f5; --foreground: #1c1917;
+  --card: #ffffff; --card-foreground: #1c1917; --popover: #ffffff;
+  --primary: #0f766e; --primary-hover: #115e59; --primary-foreground: #ffffff;
+  --secondary: #f3efe9; --secondary-hover: #ebe4da;
+  --muted: #f3efe9; --muted-foreground: #57534e;
+  --accent: #fdf3e1; --accent-foreground: #1c1917;
+  --destructive: #b91c1c; --destructive-hover: #991b1b; --destructive-foreground: #ffffff;
+  --border: #e7e1d8; --input: #8f877d; --ring: #b45309; --ring-soft: rgb(180 83 9 / 0.2);
+  --brand-subtle: #ccfbf1; --brand-subtle-foreground: #115e59;
+  --success-bg: #dcfce7; --success-fg: #166534;
+  --warning-bg: #fef3c7; --warning-fg: #92400e;
+  --danger-bg: #fee2e2;  --danger-fg: #991b1b;
+  --info-bg: #dbeafe;    --info-fg: #1e40af;
+  --transit-bg: #ede9fe; --transit-fg: #5b21b6;
+  --neutral-bg: #efe9e1; --neutral-fg: #44403c;
+  --sidebar: #134e4a; --sidebar-foreground: #f0fdfa; --sidebar-muted-foreground: #99f6e4;
+  --sidebar-primary: #fbbf24; --sidebar-accent: #1f625d; --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1f625d; --sidebar-ring: #fbbf24;
+  --mark-bg: #0f766e; --mark-fg: #ffffff; --mark-accent: #fbbf24;
+  --elevation-xs: 0 1px 2px rgb(68 52 34 / 0.06);
+  --elevation-sm: 0 1px 2px rgb(68 52 34 / 0.06), 0 2px 6px rgb(68 52 34 / 0.06);
+  --elevation-md: 0 4px 12px rgb(68 52 34 / 0.1);
+  --elevation-lg: 0 14px 32px rgb(68 52 34 / 0.16), 0 2px 6px rgb(68 52 34 / 0.08);
+  --overlay: rgb(0 0 0 / 0.5);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #171412; --foreground: #f5f0e8;
+  --card: #221e1b; --card-foreground: #f5f0e8; --popover: #221e1b;
+  --primary: #2dd4bf; --primary-hover: #5eead4; --primary-foreground: #042f2e;
+  --secondary: #2e2925; --secondary-hover: #3a332d;
+  --muted: #2e2925; --muted-foreground: #b5ada3;
+  --accent: #33291f; --accent-foreground: #f5f0e8;
+  --destructive: #f87171; --destructive-hover: #fca5a5; --destructive-foreground: #450a0a;
+  --border: #38322c; --input: #7a7269; --ring: #fcd34d; --ring-soft: rgb(252 211 77 / 0.2);
+  --brand-subtle: #042f2e; --brand-subtle-foreground: #5eead4;
+  --success-bg: #052e16; --success-fg: #86efac;
+  --warning-bg: #451a03; --warning-fg: #fcd34d;
+  --danger-bg: #450a0a;  --danger-fg: #fca5a5;
+  --info-bg: #172554;    --info-fg: #93c5fd;
+  --transit-bg: #2e1065; --transit-fg: #c4b5fd;
+  --neutral-bg: #2e2925; --neutral-fg: #e7e0d6;
+  --sidebar: #102624; --sidebar-foreground: #f0fdfa; --sidebar-muted-foreground: #99f6e4;
+  --sidebar-primary: #fbbf24; --sidebar-accent: #1b3b38; --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1b3b38; --sidebar-ring: #fcd34d;
+  --mark-bg: #2dd4bf; --mark-fg: #042f2e; --mark-accent: #fbbf24;
+  --elevation-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --elevation-sm: 0 1px 3px rgb(0 0 0 / 0.5);
+  --elevation-md: 0 4px 10px rgb(0 0 0 / 0.5);
+  --elevation-lg: 0 14px 32px rgb(0 0 0 / 0.6);
+  --overlay: rgb(0 0 0 / 0.6);
+}
+:root {
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --toolbar-h: 3.25rem;        /* barra de la tabla y barra de acciones masivas (misma altura: una sustituye a la otra) */
+  --sp-top: 1rem; --sp-bottom: 1rem;   /* scroll-padding: lo ajusta el JS según las barras fijas visibles */
+}
+
+/* =====================================================================
+   2. BASE
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--sp-top); scroll-padding-bottom: var(--sp-bottom); }
+body { margin: 0; font-family: var(--font-sans); line-height: 1.5; background: var(--background); color: var(--foreground); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+h1, h2, h3 { line-height: 1.25; }
+a { color: var(--primary); text-underline-offset: 3px; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.icon { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-lg { width: 1.25rem; height: 1.25rem; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted-foreground); }
+.skip-link { position: absolute; left: 0.5rem; top: -100px; z-index: 70; background: var(--card); padding: 0.5rem 1rem; border-radius: var(--radius-md); box-shadow: var(--elevation-md); }
+.skip-link:focus { top: 0.5rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; } }
+
+/* =====================================================================
+   3. BARRA DEL PROTOTIPO (borde magenta discontinuo: NO es parte del diseño)
+   ===================================================================== */
+.proto-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1.25rem; padding: 0.75rem 1rem; background: var(--muted); border-bottom: 2px dashed #c026d3; font-size: 0.875rem; }
+.proto-bar .title { width: 100%; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; }
+.proto-group { display: grid; gap: 0.25rem; }
+.proto-group > span { font-weight: 500; color: var(--muted-foreground); font-size: 0.8125rem; }
+.proto-seg { display: inline-flex; flex-wrap: wrap; background: var(--card); border: 1px dashed #c026d3; border-radius: var(--radius-md); padding: 2px; gap: 2px; }
+.proto-seg button { min-height: 2.25rem; padding: 0 0.75rem; border: 0; border-radius: calc(var(--radius-md) - 2px); background: transparent; cursor: pointer; font-weight: 500; color: var(--muted-foreground); }
+.proto-seg button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+
+/* =====================================================================
+   4. MARCO (escritorio = ancho de la ventana · móvil = 360 px con scroll propio)
+   ===================================================================== */
+.frame { container: app / inline-size; position: relative; background: var(--background); }
+.frame.is-mobile { width: min(360px, 100%); margin: 1rem auto 2rem; border: 1px solid var(--border); border-radius: 1.5rem; overflow: clip; box-shadow: var(--elevation-lg); }
+.frame.is-mobile .viewport { height: 740px; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--sp-top); scroll-padding-bottom: var(--sp-bottom); }
+.app { --control-h: 2.75rem; --control-h-sm: 2.75rem; --field-font: 1rem; --body-font: 1rem; font-size: var(--body-font); }
+@container app (min-width: 768px) { .app { --control-h: 2.5rem; --control-h-sm: 2rem; --field-font: 0.875rem; --body-font: 0.875rem; } }
+
+/* =====================================================================
+   5. COMPONENTES BASE (equivalentes a shadcn/ui con tokens v0.2)
+   ===================================================================== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: var(--control-h); padding: 0 1rem; border-radius: var(--radius-md); border: 1px solid transparent; font-size: var(--body-font); font-weight: 500; line-height: 1.2; white-space: nowrap; cursor: pointer; text-decoration: none; background: transparent; color: var(--foreground); transition: background-color 120ms, color 120ms; }
+.btn-default { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--elevation-xs); }
+.btn-outline { background: var(--card); border-color: var(--border); box-shadow: var(--elevation-xs); }
+.btn-destructive { background: var(--destructive); color: var(--destructive-foreground); }
+.btn-link { padding: 0; min-height: 0; color: var(--primary); text-decoration: underline; }
+@media (hover: hover) {
+  .btn-default:hover { background: var(--primary-hover); }
+  .btn-outline:hover, .btn-ghost:hover { background: var(--accent); color: var(--accent-foreground); }
+  .btn-destructive:hover { background: var(--destructive-hover); }
+}
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+.btn-sm { min-height: var(--control-h-sm); padding: 0 0.75rem; }
+.btn-icon { width: var(--control-h); padding: 0; }
+.btn-icon.btn-sm { width: var(--control-h-sm); }
+.btn-block { width: 100%; }
+.spinner { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+kbd { font-family: var(--font-mono); font-size: 0.75rem; padding: 0.0625rem 0.375rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 0.375rem; background: var(--muted); color: var(--muted-foreground); }
+
+.field { display: grid; gap: 0.375rem; align-content: start; min-width: 0; }
+.label { font-size: 0.875rem; font-weight: 500; }
+.label .opt { font-weight: 400; color: var(--muted-foreground); }
+.input, .select { width: 100%; height: var(--control-h); padding: 0 0.75rem; border: 1px solid var(--input); border-radius: var(--radius-md); background-color: var(--card); color: var(--foreground); font-size: var(--field-font); box-shadow: var(--elevation-xs); }
+.select { appearance: none; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; }
+.input:focus-visible, .select:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring), 0 0 0 4px var(--ring-soft); }
+.input[aria-invalid="true"], .select[aria-invalid="true"] { border-color: var(--destructive); box-shadow: 0 0 0 1px var(--destructive); }
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-wrap.has-icon .input { padding-left: 2.25rem; }
+.input-wrap.has-icon > .icon { position: absolute; left: 0.75rem; color: var(--muted-foreground); pointer-events: none; }
+.help { font-size: 0.875rem; color: var(--muted-foreground); }
+.error { font-size: 0.875rem; color: var(--destructive); display: flex; gap: 0.375rem; align-items: flex-start; font-weight: 500; }
+.error .icon { margin-top: 0.15rem; }
+.money { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: 0.5rem; }
+.check { display: inline-grid; place-items: center; width: 2rem; height: 2rem; cursor: pointer; border-radius: var(--radius-sm); }
+.check input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--primary); cursor: pointer; }
+
+.card { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--elevation-sm); }
+.card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; padding: 1rem 1rem 0; }
+.card-title { font-size: 1.0625rem; font-weight: 700; }
+.card-description { font-size: 0.875rem; color: var(--muted-foreground); }
+.card-content { padding: 1rem; }
+@container app (min-width: 768px) { .card-header { padding: 1.25rem 1.5rem 0; } .card-content { padding: 1.25rem 1.5rem; } }
+
+.badge { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.0625rem 0.5rem; border-radius: 9999px; font-size: 0.8125rem; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+.badge-dot::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: currentColor; }
+.badge .icon { width: 0.875rem; height: 0.875rem; }
+.b-success { background: var(--success-bg); color: var(--success-fg); }
+.b-warning { background: var(--warning-bg); color: var(--warning-fg); }
+.b-danger  { background: var(--danger-bg);  color: var(--danger-fg); }
+.b-info    { background: var(--info-bg);    color: var(--info-fg); }
+.b-transit { background: var(--transit-bg); color: var(--transit-fg); }
+.b-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+.b-brand   { background: var(--brand-subtle); color: var(--brand-subtle-foreground); }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--muted); padding: 3px; border-radius: var(--radius-md); }
+.seg [role="radio"] { min-height: var(--control-h); padding: 0 0.75rem; border: 0; border-radius: calc(var(--radius-md) - 3px); background: transparent; color: var(--muted-foreground); font-size: var(--body-font); font-weight: 500; cursor: pointer; }
+.seg [role="radio"][aria-checked="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--elevation-xs); }
+@container app (min-width: 768px) { .seg [role="radio"] { min-height: calc(var(--control-h) - 6px); } }
+
+.skel { display: block; background: var(--muted); border-radius: var(--radius-sm); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.55; } }
+
+.empty { display: grid; justify-items: center; gap: 0.5rem; padding: 2.5rem 1rem; text-align: center; }
+.empty > .icon { width: 2.5rem; height: 2.5rem; stroke-width: 1.5; color: var(--muted-foreground); }
+.empty h2, .empty h3 { font-size: 1rem; font-weight: 600; }
+.empty p { max-width: 32rem; color: var(--muted-foreground); font-size: 0.875rem; }
+.empty .btn { margin-top: 0.5rem; }
+.empty.is-error > .icon { color: var(--destructive); }
+
+.alert { display: flex; gap: 0.625rem; align-items: flex-start; padding: 0.75rem 1rem; border-radius: var(--radius-lg); font-size: 0.875rem; }
+.alert-info { background: var(--info-bg); color: var(--info-fg); }
+
+/* Menú «⋯» */
+.menu { position: fixed; z-index: 50; min-width: 12rem; padding: 0.25rem; background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--elevation-md); }
+.menu [role="menuitem"] { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 2.25rem; padding: 0 0.5rem; border: 0; background: none; border-radius: var(--radius-sm); font-size: 0.875rem; text-align: left; cursor: pointer; color: var(--foreground); }
+.menu [role="menuitem"]:hover, .menu [role="menuitem"]:focus-visible { background: var(--accent); outline: none; }
+.menu hr { border: 0; border-top: 1px solid var(--border); margin: 0.25rem -0.25rem; }
+html[data-compact="1"] .menu [role="menuitem"] { min-height: 2.75rem; font-size: 1rem; }
+
+/* Diálogos (Base UI Dialog/AlertDialog en la app) */
+dialog.dlg { width: min(30rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--popover); color: var(--foreground); box-shadow: var(--elevation-lg); }
+dialog.dlg::backdrop { background: var(--overlay); }
+.dlg-inner { display: grid; gap: 1rem; padding: 1.5rem; }
+.dlg-title { font-size: 1.125rem; font-weight: 700; }
+.dlg-body { color: var(--muted-foreground); font-size: 0.9375rem; display: grid; gap: 0.75rem; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+html[data-compact="1"] dialog.dlg { width: min(360px, 100%); max-width: 100%; margin: auto auto 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+html[data-compact="1"] .dlg-actions { flex-direction: column-reverse; }
+html[data-compact="1"] .dlg-actions .btn { min-height: 2.75rem; font-size: 1rem; width: 100%; }
+
+/* Toasts (propios, sin Sonner) */
+.toaster { position: fixed; z-index: 60; right: 1rem; bottom: 1rem; width: min(22rem, calc(100% - 2rem)); }
+.frame.is-mobile .toaster { position: absolute; right: auto; left: 50%; transform: translateX(-50%); bottom: calc(4rem + 5.5rem); width: min(340px, calc(100% - 2rem)); }
+.toaster ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.toast { display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.5rem 0.5rem 1rem; background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--elevation-lg); font-size: 0.875rem; font-weight: 500; animation: toast-in 200ms ease-out; }
+.toast > .icon { width: 1.25rem; height: 1.25rem; color: var(--success-fg); }
+.toast.is-info > .icon { color: var(--info-fg); }
+.toast p { flex: 1; }
+@keyframes toast-in { from { opacity: 0; } }
+
+/* Marca */
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.0625rem; text-decoration: none; color: inherit; }
+.brand svg { width: 1.75rem; height: 1.75rem; flex: none; }
+.mk-bg { fill: var(--mark-bg); } .mk-fg { fill: var(--mark-fg); } .mk-ac { fill: var(--mark-accent); }
+
+/* =====================================================================
+   6. LAYOUT: barra lateral, barra superior y barra inferior (propuesta B)
+   ===================================================================== */
+.shell { display: block; }
+.sidebar { display: none; }
+.main-col { display: flex; flex-direction: column; min-height: 100svh; min-width: 0; }
+.frame.is-mobile .main-col { min-height: 740px; }
+main { flex: 1; padding: 1rem; outline: none; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 0.25rem; height: 3.5rem; padding: 0 0.5rem 0 1rem; background: var(--sidebar); color: var(--sidebar-foreground); }
+.topbar .brand { flex: 1; }
+.topbar :focus-visible, .sidebar :focus-visible, .bulkbar :focus-visible { outline-color: var(--sidebar-ring); }
+.on-teal { color: var(--sidebar-foreground); }
+@media (hover: hover) { .on-teal:hover { background: var(--sidebar-accent) !important; color: var(--sidebar-accent-foreground) !important; } }
+.avatar { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 9999px; background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-size: 0.75rem; font-weight: 700; flex: none; }
+.avatar-btn { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; background: none; border-radius: 9999px; cursor: pointer; }
+.bottomnav { position: sticky; bottom: 0; z-index: 20; background: var(--card); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+.bottomnav ul { list-style: none; padding: 0.25rem 0.5rem; display: grid; grid-template-columns: repeat(4, 1fr); }
+.bottomnav a { display: grid; justify-items: center; gap: 0.125rem; padding: 0.375rem 0 0.25rem; min-height: 3.5rem; color: var(--muted-foreground); text-decoration: none; font-size: 0.75rem; font-weight: 500; }
+.bottomnav .pill { display: grid; place-items: center; width: 3.5rem; height: 1.875rem; border-radius: 9999px; }
+.bottomnav a[aria-current="page"] { color: var(--foreground); font-weight: 600; }
+.bottomnav a[aria-current="page"] .pill { background: var(--brand-subtle); color: var(--brand-subtle-foreground); }
+
+.sidebar { position: sticky; top: 0; height: 100svh; flex-direction: column; gap: 0.25rem; padding: 0.75rem 0.5rem; background: var(--sidebar); color: var(--sidebar-foreground); }
+.sidebar .brand { justify-content: center; padding: 0.5rem 0 1rem; }
+.sidebar .brand-name, .sidebar .lbl, .sidebar .group-label, .sidebar .who { display: none; }
+.nav { list-style: none; padding: 0; display: grid; gap: 0.125rem; }
+.nav a { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.625rem; min-height: 2.5rem; padding: 0 0.625rem; border-radius: var(--radius-md); color: var(--sidebar-foreground); text-decoration: none; font-size: 0.875rem; font-weight: 500; }
+.nav a .icon { color: var(--sidebar-muted-foreground); }
+@media (hover: hover) { .nav a:hover { background: var(--sidebar-accent); } }
+.nav a[aria-current="page"] { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: 600; }
+.nav a[aria-current="page"] .icon { color: currentColor; }
+.nav a[aria-current="page"]::before { content: ""; position: absolute; left: -0.5rem; top: 0.5rem; bottom: 0.5rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--sidebar-primary); }
+.nav .soon { margin-left: auto; font-size: 0.6875rem; color: var(--sidebar-muted-foreground); }
+.group-label { padding: 1rem 0.625rem 0.25rem; font-size: 0.75rem; font-weight: 500; color: var(--sidebar-muted-foreground); }
+.sidebar-foot { margin-top: auto; display: grid; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--sidebar-border); }
+.user { display: flex; align-items: center; justify-content: center; gap: 0.625rem; padding: 0.25rem; }
+.who { flex: 1; min-width: 0; }
+.who strong { display: block; font-size: 0.875rem; line-height: 1.3; }
+.who span { font-size: 0.75rem; color: var(--sidebar-muted-foreground); }
+
+/* Barra de página en escritorio: migas + búsqueda ⌘K */
+.deskbar { display: none; }
+@container app (min-width: 768px) {
+  .shell { display: grid; grid-template-columns: 4rem minmax(0, 1fr); }
+  .sidebar { display: flex; }
+  .topbar, .bottomnav, .fab-wrap { display: none !important; }
+  main { padding: 0 2rem 2rem; }
+  .deskbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; padding: 0.75rem 2rem 0; }
+}
+@container app (min-width: 1024px) {
+  .shell { grid-template-columns: 15rem minmax(0, 1fr); }
+  .sidebar { padding: 1rem 0.75rem; }
+  .sidebar .brand { justify-content: flex-start; padding: 0.25rem 0.625rem 1rem; }
+  .sidebar .brand-name, .sidebar .lbl, .sidebar .group-label { display: block; }
+  .sidebar .who { display: block; }
+  .nav a, .user { justify-content: flex-start; }
+  .nav a[aria-current="page"]::before { left: -0.75rem; }
+}
+.cmdk-trigger { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 16rem; height: 2.5rem; padding: 0 0.5rem 0 0.75rem; border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--card); color: var(--muted-foreground); font-size: 0.875rem; cursor: pointer; box-shadow: var(--elevation-xs); }
+.cmdk-trigger span { flex: 1; text-align: left; }
+.crumbs ol { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; font-size: 0.875rem; color: var(--muted-foreground); }
+.crumbs li + li::before { content: "/"; margin-right: 0.25rem; color: var(--muted-foreground); }
+.crumbs a { color: var(--muted-foreground); }
+.crumbs [aria-current="page"] { color: var(--foreground); font-weight: 500; }
+.back-link { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; font-size: 0.9375rem; font-weight: 500; color: var(--foreground); text-decoration: none; justify-self: start; }
+
+/* Botón flotante «Nuevo» (móvil) */
+.fab-wrap { position: sticky; bottom: calc(4rem + 1rem); z-index: 15; height: 0; display: flex; justify-content: flex-end; padding-right: 1rem; pointer-events: none; }
+.fab { pointer-events: auto; transform: translateY(-100%); border-radius: 9999px; min-height: 3.5rem; padding: 0 1.25rem; box-shadow: var(--elevation-lg); font-size: 1rem; }
+
+/* =====================================================================
+   7. PANTALLAS
+   ===================================================================== */
+.page { display: grid; gap: 1rem; max-width: 80rem; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.page-head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 1.5rem; font-weight: 700; }
+.page-head h1:focus { outline: none; }
+.page-head .sub { width: 100%; font-size: 0.875rem; color: var(--muted-foreground); margin-top: -0.5rem; }
+.count { padding: 0 0.625rem; border-radius: 9999px; background: var(--muted); color: var(--muted-foreground); font-size: 0.875rem; font-weight: 500; }
+.only-wide { display: none !important; }
+@container app (min-width: 768px) { .only-wide { display: revert !important; } .only-narrow { display: none !important; } }
+
+/* --- Dashboard --- */
+.kpis { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+@container app (min-width: 1024px) { .kpis { grid-template-columns: repeat(4, 1fr); gap: 1rem; } }
+.kpi { position: relative; display: grid; gap: 0.25rem; padding: 0.875rem 1rem; align-content: start; }
+.kpi .k-label { display: flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
+.kpi .k-value { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.kpi .k-value small { font-size: 0.875rem; font-weight: 500; color: var(--muted-foreground); }
+.kpi .k-note { font-size: 0.8125rem; color: var(--muted-foreground); display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+.kpi a.k-link { position: absolute; inset: 0; border-radius: inherit; }
+.kpi a.k-link:focus-visible { outline-offset: 0; }
+@media (hover: hover) { .kpi:has(a.k-link:hover) { border-color: var(--input); } }
+.kpi.is-first { border-top: 3px solid var(--primary); }
+.t-warn { color: var(--warning-fg); } .t-danger { color: var(--danger-fg); } .t-ok { color: var(--success-fg); }
+@container app (min-width: 768px) { .kpi { padding: 1rem 1.25rem; } .kpi .k-value { font-size: 1.75rem; } }
+.dash-grid { display: grid; gap: 1rem; }
+@container app (min-width: 1024px) { .dash-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.olist { list-style: none; padding: 0; }
+.olist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--border); font-size: 0.875rem; }
+.olist .o-who { font-weight: 600; }
+.olist .o-meta { color: var(--muted-foreground); font-size: 0.8125rem; grid-column: 1; }
+.olist .o-amt { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.olist .o-badges { display: flex; gap: 0.375rem; flex-wrap: wrap; justify-content: flex-end; grid-column: 2; grid-row: 2 / span 2; align-self: start; }
+@container app (min-width: 768px) { .olist li { padding: 0.75rem 1.5rem; } }
+.slist li { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.slist .s-icon { width: 1.25rem; height: 1.25rem; }
+.slist .s-name { font-weight: 500; }
+.slist .s-meta { font-size: 0.8125rem; color: var(--muted-foreground); }
+.card-foot-link { display: flex; justify-content: flex-end; padding: 0.5rem 1rem 0.75rem; border-top: 1px solid var(--border); }
+.card-foot-link a { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; font-size: 0.875rem; font-weight: 500; }
+@container app (min-width: 768px) { .card-foot-link { padding: 0.25rem 1.5rem 0.5rem; } .card-foot-link a { min-height: 2.25rem; } }
+.chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; align-items: end; height: 11rem; padding: 0.5rem 0 0; }
+.bar { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 0.25rem; height: 100%; font-size: 0.75rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.bar .col { align-self: end; width: 100%; max-width: 2.5rem; background: var(--primary); border-radius: 6px 6px 0 0; }
+.bar.is-today .d { color: var(--foreground); font-weight: 700; }
+.chart-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.8125rem; color: var(--muted-foreground); margin-top: 0.75rem; }
+.rate { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; color: var(--muted-foreground); }
+
+/* --- Listado --- */
+.filters { display: grid; gap: 0.75rem; grid-template-columns: 1fr 1fr; }
+.filters .f-search, .filters .f-status { grid-column: 1 / -1; }
+@container app (min-width: 768px) {
+  .filters { grid-template-columns: minmax(14rem, 2fr) minmax(10rem, 1.2fr) minmax(9rem, 1fr) minmax(12rem, 1.3fr); align-items: end; }
+  .filters .f-search, .filters .f-status { grid-column: auto; }
+}
+.m-filterrow { display: flex; gap: 0.5rem; }
+.m-filterrow .f-search { flex: 1; }
+.fcount { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.25rem; border-radius: 9999px; background: var(--primary); color: var(--primary-foreground); font-size: 0.75rem; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+.chips > span { color: var(--muted-foreground); }
+.chip { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 0.5rem 0 0.75rem; border: 1px solid var(--border); border-radius: 9999px; background: var(--muted); color: var(--foreground); font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+@container app (min-width: 768px) { .chip { min-height: 2rem; } }
+@media (hover: hover) { .chip:hover { border-color: var(--input); } }
+.list-layout { display: grid; gap: 1rem; align-items: start; }
+@container app (min-width: 1024px) { .list-layout.has-panel { grid-template-columns: minmax(0, 1fr) 23rem; } }
+.list-card { min-width: 0; }
+@container app (min-width: 768px) { .list-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--elevation-sm); overflow: clip; } }
+.list-toolbar, .bulkbar { position: sticky; top: 3.5rem; z-index: 10; display: flex; align-items: center; gap: 0.5rem; min-height: var(--toolbar-h); padding: 0.375rem 0; font-size: 0.875rem; background: var(--background); }
+@container app (min-width: 768px) { .list-toolbar, .bulkbar { top: 0; padding: 0.375rem 0.75rem 0.375rem 1rem; background: var(--card); border-bottom: 1px solid var(--border); } }
+.list-toolbar .grow { flex: 1; color: var(--muted-foreground); }
+.bulkbar { flex-wrap: wrap; background: var(--sidebar) !important; color: var(--sidebar-foreground); padding: 0.375rem 0.5rem; border-radius: var(--radius-md); }
+@container app (min-width: 768px) { .bulkbar { border-radius: 0; border-bottom-color: var(--sidebar) !important; } }
+.bulkbar .grow { flex: 1; font-weight: 600; min-width: 8rem; }
+.bulkbar .btn { color: var(--sidebar-foreground); }
+.bulkbar .btn-link { color: var(--sidebar-foreground); font-weight: 500; }
+.density { display: inline-grid; grid-auto-flow: column; background: var(--muted); padding: 3px; border-radius: var(--radius-md); }
+.density [role="radio"] { min-height: 1.75rem; padding: 0 0.625rem; border: 0; border-radius: calc(var(--radius-md) - 3px); background: none; color: var(--muted-foreground); font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
+.density [role="radio"][aria-checked="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--elevation-xs); }
+
+.table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.table th { position: sticky; top: var(--toolbar-h); z-index: 5; height: 2.75rem; padding: 0 1rem; text-align: left; font-weight: 500; color: var(--muted-foreground); background: var(--card); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.table td { height: 3rem; padding: 0.25rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .c-check { width: 3rem; padding: 0 0 0 0.5rem; }
+.table .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table .c-act { width: 1%; white-space: nowrap; text-align: right; padding-right: 0.75rem; }
+@media (hover: hover) { .table tbody tr:hover { background: color-mix(in srgb, var(--muted) 50%, transparent); } }
+.table tr[aria-selected="true"], .table tr[aria-selected="true"]:hover { background: var(--brand-subtle); }
+.table tr.is-editing { box-shadow: inset 3px 0 0 var(--ring); }
+.cell-title { color: var(--foreground); font-weight: 500; text-decoration: none; }
+.cell-title:hover { text-decoration: underline; }
+.cell-sub { font-size: 0.8125rem; color: var(--muted-foreground); line-height: 1.35; }
+.stock { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0.125rem; }
+.table.is-compact td { height: 2.5rem; padding-block: 0; }
+.table.is-compact .cell-sub { display: none; }
+.table .col-sku, .table .sub-cat { display: none; }
+.table.is-compact .col-sku { display: table-cell; }
+.table.is-compact .stock { flex-direction: row-reverse; align-items: center; gap: 0.5rem; }
+.mono { font-family: var(--font-mono); font-size: 0.8125rem; }
+@container app (max-width: 1023px) { .table .col-cat { display: none; } .table .sub-cat { display: inline; } }
+.list-layout.has-panel .table .col-cat { display: none; }
+.list-layout.has-panel .table .sub-cat { display: inline; }
+.table-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--muted-foreground); }
+.pager { display: flex; align-items: center; gap: 0.25rem; }
+.pager .btn[aria-current="page"] { background: var(--muted); color: var(--foreground); font-weight: 700; }
+.m-pager { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.5rem; padding: 0.5rem 0 1rem; text-align: center; font-size: 0.875rem; color: var(--muted-foreground); }
+
+/* Tarjetas de producto (móvil) */
+.plist { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.pcard { padding: 0.75rem 1rem 1rem; display: grid; gap: 0.5rem; }
+.pcard.is-selected { background: var(--brand-subtle); border-color: var(--primary); }
+.pcard-top { display: flex; align-items: flex-start; gap: 0.5rem; }
+.pcard-top .t { flex: 1; min-width: 0; }
+.pcard-top .cell-title { font-size: 1rem; font-weight: 600; }
+.pcard .cell-sub { overflow-wrap: anywhere; }
+.pcard dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem 0; border-block: 1px solid var(--border); }
+.pcard dt { font-size: 0.75rem; color: var(--muted-foreground); }
+.pcard dd { font-weight: 600; font-variant-numeric: tabular-nums; display: grid; gap: 0.25rem; justify-items: start; }
+.pcard-actions { display: flex; gap: 0.5rem; }
+.pcard-actions .btn-outline { flex: 1; }
+.pcard .check { width: 2.75rem; height: 2.75rem; margin: -0.5rem 0 -0.5rem -0.75rem; }
+
+/* Panel lateral de edición (no modal) */
+.side-panel { position: sticky; top: 1rem; max-height: calc(100svh - 2rem); overflow: auto; display: grid; grid-template-rows: auto 1fr auto; }
+.side-panel .sp-head { display: flex; align-items: flex-start; gap: 0.5rem; padding: 1rem 0.75rem 0.75rem 1.25rem; border-bottom: 1px solid var(--border); }
+.side-panel .sp-head h2 { flex: 1; font-size: 1.0625rem; font-weight: 700; }
+.side-panel .sp-head h2:focus { outline: none; }
+.side-panel .sp-head p { font-size: 0.8125rem; color: var(--muted-foreground); font-weight: 400; margin-top: 0.125rem; }
+.side-panel form { display: grid; gap: 1rem; padding: 1rem 1.25rem; align-content: start; }
+.side-panel .sp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--border); }
+.stockbox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.stockbox div { background: var(--muted); border-radius: var(--radius-md); padding: 0.5rem 0.625rem; }
+.stockbox dt { font-size: 0.75rem; color: var(--muted-foreground); }
+.stockbox dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* --- Formulario --- */
+.form-page { max-width: 52rem; }
+.form-grid { display: grid; gap: 1rem; }
+@container app (min-width: 768px) { .form-grid { grid-template-columns: 1fr 1fr; gap: 1.25rem; } .span-2 { grid-column: 1 / -1; } }
+.form-actions { display: flex; flex-direction: column; gap: 0.5rem; }
+@container app (min-width: 768px) { .form-actions { flex-direction: row-reverse; justify-content: flex-start; } }
+.err-summary { padding: 1rem 1.25rem; border: 2px solid var(--destructive); border-radius: var(--radius-lg); background: var(--card); display: grid; gap: 0.5rem; }
+.err-summary:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.err-summary h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.0625rem; font-weight: 700; }
+.err-summary h2 .icon { color: var(--destructive); width: 1.25rem; height: 1.25rem; }
+.err-summary ul { padding-left: 1.75rem; display: grid; gap: 0.25rem; }
+.err-summary a { color: var(--destructive); font-weight: 500; }
+.audit { font-size: 0.75rem; color: var(--muted-foreground); }
+
+/* Command palette (⌘K / Ctrl+K) */
+dialog.cmdk { width: min(36rem, calc(100% - 2rem)); margin: 12vh auto auto; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--popover); color: var(--foreground); box-shadow: var(--elevation-lg); }
+dialog.cmdk::backdrop { background: var(--overlay); }
+.cmdk-input { display: flex; align-items: center; gap: 0.5rem; padding: 0 1rem; border-bottom: 1px solid var(--border); }
+.cmdk-input input { flex: 1; height: 3rem; border: 0; background: none; font-size: 1rem; outline: none; }
+.cmdk-input:focus-within { box-shadow: inset 0 -2px 0 var(--ring); }
+.cmdk-list { max-height: 22rem; overflow: auto; padding: 0.375rem; }
+.cmdk-group { padding: 0.5rem 0.625rem 0.25rem; font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground); }
+.cmdk-item { display: flex; align-items: center; gap: 0.625rem; min-height: 2.5rem; padding: 0 0.625rem; border-radius: var(--radius-sm); font-size: 0.875rem; cursor: pointer; }
+.cmdk-item .hint { margin-left: auto; font-size: 0.8125rem; color: var(--muted-foreground); }
+.cmdk-item[aria-selected="true"] { background: var(--accent); box-shadow: inset 2px 0 0 var(--ring); }
+.cmdk-empty { padding: 1.5rem; text-align: center; color: var(--muted-foreground); font-size: 0.875rem; }
+.cmdk-foot { display: flex; gap: 1rem; padding: 0.5rem 1rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--muted-foreground); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 32 32"><rect class="mk-bg" width="32" height="32" rx="8"/><rect class="mk-fg" x="8" y="8" width="7" height="7" rx="1.5"/><rect class="mk-fg" x="17" y="8" width="7" height="7" rx="1.5"/><rect class="mk-fg" x="8" y="17" width="7" height="7" rx="1.5"/><rect class="mk-ac" x="17" y="17" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><path d="M21 12H9"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+</svg>
+
+<!-- ===== Barra del prototipo (no forma parte del diseño) ===== -->
+<div class="proto-bar" role="region" aria-label="Controles del prototipo">
+  <div class="title"><strong>Mockup 2026 · Propuesta (pendiente de aprobación)</strong><span class="muted">Datos ficticios · base propuesta B + v0.2.2 · notas en <code>docs/design/mockup-2026.md</code></span></div>
+  <div class="proto-group"><span>Pantalla</span><div class="proto-seg" data-proto="screen"><button type="button" data-v="dash">a) Inicio</button><button type="button" data-v="list">b) Productos</button><button type="button" data-v="form">c) Formulario</button></div></div>
+  <div class="proto-group"><span>Vista</span><div class="proto-seg" data-proto="mode"><button type="button" data-v="desktop">Escritorio</button><button type="button" data-v="mobile">Móvil 360 px</button></div></div>
+  <div class="proto-group"><span>Tema</span><div class="proto-seg" data-proto="theme"><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Oscuro</button></div></div>
+  <div class="proto-group"><span>Datos</span><div class="proto-seg" data-proto="data"><button type="button" data-v="normal">Normal</button><button type="button" data-v="loading">Cargando</button><button type="button" data-v="slow">Cargando &gt; 10 s</button><button type="button" data-v="empty">Vacío</button><button type="button" data-v="error">Error</button></div></div>
+  <div class="proto-group"><span>Rol</span><div class="proto-seg" data-proto="role"><button type="button" data-v="ADMIN">ADMIN</button><button type="button" data-v="OPERATOR">OPERATOR</button></div></div>
+</div>
+
+<div id="frame" class="frame">
+ <div class="viewport" id="viewport">
+  <div class="app shell">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <!-- Barra lateral (≥ 768 px) -->
+    <nav class="sidebar" aria-label="Principal">
+      <a class="brand" href="#" data-go="dash" aria-label="Cuartico, ir a Inicio"><svg aria-hidden="true"><use href="#mark"/></svg><span class="brand-name" aria-hidden="true">Cuartico</span></a>
+      <ul class="nav">
+        <li><a href="#" data-go="dash" title="Inicio"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Inicio</span></a></li>
+        <li><a href="#" data-na title="Pedidos"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-bag"/></svg><span class="lbl">Pedidos</span></a></li>
+        <li><a href="#" data-na title="Combos"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-gift"/></svg><span class="lbl">Combos</span></a></li>
+        <li><a href="#" data-go="list" title="Productos"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-box"/></svg><span class="lbl">Productos</span></a></li>
+        <li><a href="#" data-na title="Compras"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-truck"/></svg><span class="lbl">Compras</span></a></li>
+        <li><a href="#" data-na title="Clientes"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-users"/></svg><span class="lbl">Clientes</span></a></li>
+      </ul>
+      <p class="group-label" data-admin>Gestión</p>
+      <ul class="nav" data-admin>
+        <li><a href="#" data-na title="Categorías"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-folder"/></svg><span class="lbl">Categorías</span></a></li>
+      </ul>
+      <div class="sidebar-foot">
+        <div class="user">
+          <span class="avatar" aria-hidden="true">DR</span>
+          <span class="who"><strong>Daniela Rosales</strong><span data-rolelabel>Administradora</span></span>
+          <button type="button" class="btn btn-ghost btn-icon on-teal" data-theme-btn aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        </div>
+        <a href="#" class="btn btn-ghost on-teal" data-na style="justify-content:flex-start"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span class="lbl">Cerrar sesión</span></a>
+      </div>
+    </nav>
+
+    <div class="main-col">
+      <!-- Barra superior móvil -->
+      <header class="topbar">
+        <a class="brand" href="#" data-go="dash"><svg aria-hidden="true"><use href="#mark"/></svg>Cuartico</a>
+        <button type="button" class="btn btn-ghost btn-icon on-teal" data-theme-btn aria-label="Cambiar a modo oscuro"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        <button type="button" class="avatar-btn" data-na aria-label="Cuenta: Daniela Rosales"><span class="avatar" aria-hidden="true">DR</span></button>
+      </header>
+
+      <!-- Barra de página en escritorio: migas (solo si hay 2+ niveles) y búsqueda global -->
+      <div class="deskbar">
+        <nav class="crumbs" aria-label="Migas de pan" id="crumbs"></nav>
+        <button type="button" class="cmdk-trigger" id="cmdk-open" aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar o ir a…</span><kbd data-kbd>Ctrl K</kbd></button>
+      </div>
+
+      <main id="main" tabindex="-1">
+        <div role="status" class="sr-only" id="live"></div>
+
+        <!-- ================= a) INICIO / DASHBOARD ================= -->
+        <section class="page" data-screen="dash" aria-labelledby="h-dash">
+          <div class="page-head">
+            <h1 id="h-dash" tabindex="-1">Inicio</h1>
+            <button type="button" class="btn btn-default" data-na><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Nuevo pedido</button>
+            <p class="sub">Jueves, 11 de diciembre · <span class="rate"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>Tasa del día: 1 USD = 440 CUP (9:30)</span></p>
+          </div>
+          <p class="alert alert-info" data-slow hidden><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Está tardando más de lo normal. Revisa tu conexión.</span></p>
+          <div id="dash-body"></div>
+        </section>
+
+        <!-- ================= b) PRODUCTOS ================= -->
+        <section class="page" data-screen="list" aria-labelledby="h-list" hidden>
+          <div class="page-head">
+            <h1 id="h-list" tabindex="-1">Productos <span class="count" id="count" aria-hidden="true"></span></h1>
+            <button type="button" class="btn btn-default only-wide" data-go="form" data-new><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Nuevo producto</button>
+          </div>
+          <p class="alert alert-info" data-slow hidden><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Está tardando más de lo normal. Revisa tu conexión.</span></p>
+
+          <div id="filters-block" class="stack" style="display:grid;gap:0.75rem">
+            <!-- Móvil: búsqueda + botón Filtros (n) -->
+            <div class="m-filterrow only-narrow">
+              <div class="field f-search"><label class="sr-only" for="q-m">Buscar por nombre o SKU</label>
+                <div class="input-wrap has-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="q-m" type="search" placeholder="Nombre o SKU" data-q></div></div>
+              <button type="button" class="btn btn-outline" id="m-filters-btn" aria-expanded="false" aria-controls="filters"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>Filtros <span class="fcount" id="fcount" hidden></span></button>
+            </div>
+            <div class="filters" id="filters">
+              <div class="field f-search only-wide"><label class="label" for="q-d">Buscar por nombre o SKU</label>
+                <div class="input-wrap has-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="input" id="q-d" type="search" data-q></div></div>
+              <div class="field"><label class="label" for="f-cat-filter">Categoría</label><select class="select" id="f-cat-filter"></select></div>
+              <div class="field"><label class="label" for="f-stock-filter">Stock</label><select class="select" id="f-stock-filter"><option value="">Todos</option><option value="low">Bajo o sin stock</option></select></div>
+              <div class="field f-status"><span class="label" id="lbl-status">Estado</span>
+                <div class="seg" role="radiogroup" aria-labelledby="lbl-status" id="status-seg">
+                  <button type="button" role="radio" data-v="active" aria-checked="true">Activos</button>
+                  <button type="button" role="radio" data-v="inactive" aria-checked="false" tabindex="-1">Inactivos</button>
+                  <button type="button" role="radio" data-v="all" aria-checked="false" tabindex="-1">Todos</button>
+                </div></div>
+            </div>
+            <div class="chips" id="chips" hidden></div>
+          </div>
+
+          <div class="list-layout" id="list-layout">
+            <div class="list-card" id="list-card">
+              <div class="list-toolbar" id="toolbar">
+                <span class="grow" id="tb-text"></span>
+                <button type="button" class="btn btn-outline btn-sm only-narrow" id="m-select">Seleccionar</button>
+                <span class="only-wide" style="display:inline-flex;align-items:center;gap:0.5rem"><span id="lbl-density" class="muted">Filas</span>
+                  <span class="density" role="radiogroup" aria-labelledby="lbl-density" id="density">
+                    <button type="button" role="radio" data-v="std" aria-checked="true">Estándar</button>
+                    <button type="button" role="radio" data-v="compact" aria-checked="false" tabindex="-1">Compactas</button>
+                  </span></span>
+              </div>
+              <div class="bulkbar" id="bulkbar" role="region" aria-label="Acciones con la selección" hidden>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm on-teal" id="bulk-clear" aria-label="Quitar la selección"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+                <span class="grow" id="bulk-text" aria-live="polite"></span>
+                <button type="button" class="btn btn-ghost btn-sm on-teal" id="bulk-all" hidden></button>
+                <button type="button" class="btn btn-ghost btn-sm on-teal" id="bulk-cat"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Cambiar categoría</button>
+                <button type="button" class="btn btn-ghost btn-sm on-teal" id="bulk-off" data-admin><svg class="icon" aria-hidden="true"><use href="#i-out"/></svg>Desactivar</button>
+              </div>
+              <div id="list-body"></div>
+            </div>
+            <aside class="card side-panel" id="panel" role="dialog" aria-labelledby="panel-title" hidden></aside>
+          </div>
+        </section>
+
+        <!-- ================= c) FORMULARIO ================= -->
+        <section class="page form-page" data-screen="form" aria-labelledby="h-form" hidden>
+          <a href="#" class="back-link only-narrow" data-go="list"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-left"/></svg>Productos</a>
+          <div class="page-head"><h1 id="h-form" tabindex="-1">Nuevo producto</h1></div>
+          <div class="err-summary" id="err-summary" tabindex="-1" role="alert" aria-labelledby="err-title" hidden>
+            <h2 id="err-title"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span></span></h2>
+            <p class="help">Pulsa cada error para ir al campo.</p>
+            <ul id="err-list"></ul>
+          </div>
+          <form id="pform" novalidate class="stack" style="display:grid;gap:1rem">
+            <section class="card" aria-labelledby="sec-data">
+              <div class="card-header"><h2 class="card-title" id="sec-data">Datos del producto</h2></div>
+              <div class="card-content form-grid">
+                <div class="field span-2" data-f="name"><label class="label" for="f-name">Nombre <span class="opt">(obligatorio)</span></label>
+                  <p class="help" id="f-name-help">Incluye la presentación si importa: «Aceite de girasol 1 L».</p>
+                  <p class="error" id="f-name-err" hidden></p>
+                  <input class="input" id="f-name" aria-describedby="f-name-help f-name-err" autocomplete="off"></div>
+                <div class="field" data-f="sku"><label class="label" for="f-sku">SKU <span class="opt">(opcional)</span></label>
+                  <p class="help" id="f-sku-help">Código interno único. Letras sin tilde, números, punto, guion y guion bajo.</p>
+                  <p class="error" id="f-sku-err" hidden></p>
+                  <input class="input mono" id="f-sku" aria-describedby="f-sku-help f-sku-err" autocomplete="off" autocapitalize="characters"></div>
+                <div class="field" data-f="cat"><label class="label" for="f-cat">Categoría <span class="opt">(obligatorio)</span></label>
+                  <p class="help" id="f-cat-help">El tipo sale de la categoría y decide qué datos se piden.</p>
+                  <p class="error" id="f-cat-err" hidden></p>
+                  <select class="select" id="f-cat" aria-describedby="f-cat-help f-cat-err"></select></div>
+              </div>
+            </section>
+            <section class="card" aria-labelledby="sec-price">
+              <div class="card-header"><h2 class="card-title" id="sec-price">Precio e inventario</h2></div>
+              <div class="card-content form-grid">
+                <fieldset class="field" data-f="price"><legend class="label">Precio de venta de referencia <span class="opt">(opcional)</span></legend>
+                  <p class="help" id="f-price-help">Orientativo. El precio real lo fija cada combo o pedido.</p>
+                  <p class="error" id="f-price-err" hidden></p>
+                  <div class="money"><label class="sr-only" for="f-price">Importe</label><input class="input num" id="f-price" inputmode="decimal" aria-describedby="f-price-help f-price-err">
+                    <label class="sr-only" for="f-cur">Moneda</label><select class="select" id="f-cur"><option>USD</option><option>CUP</option></select></div></fieldset>
+                <div class="field" data-f="unit"><label class="label" for="f-unit">Unidad de medida <span class="opt">(obligatorio)</span></label>
+                  <p class="help" id="f-unit-help">Cómo se cuenta el stock de este producto.</p>
+                  <select class="select" id="f-unit" aria-describedby="f-unit-help"><option value="u">Unidad (u)</option><option value="kg">Kilogramo (kg)</option><option value="lb">Libra (lb)</option><option value="L">Litro (L)</option></select></div>
+                <div class="field" data-f="min"><label class="label" for="f-min">Stock mínimo <span class="opt">(opcional)</span></label>
+                  <p class="help" id="f-min-help">Te avisaremos cuando el disponible llegue a esta cantidad. 0 = sin aviso.</p>
+                  <p class="error" id="f-min-err" hidden></p>
+                  <input class="input num" id="f-min" inputmode="decimal" aria-describedby="f-min-help f-min-err"></div>
+                <p class="help span-2" id="f-stock-note">El stock empieza en 0 y se actualiza con las compras y ventas.</p>
+              </div>
+            </section>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-default" id="f-submit">Guardar producto</button>
+              <button type="button" class="btn btn-outline" data-go="list">Cancelar</button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <div class="fab-wrap" data-fab><button type="button" class="btn btn-default fab" data-go="form" data-new><svg class="icon icon-lg" aria-hidden="true"><use href="#i-plus"/></svg>Nuevo</button></div>
+
+      <!-- Barra inferior móvil -->
+      <nav class="bottomnav" aria-label="Principal">
+        <ul>
+          <li><a href="#" data-go="dash"><span class="pill"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-home"/></svg></span>Inicio</a></li>
+          <li><a href="#" data-na><span class="pill"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-bag"/></svg></span>Pedidos</a></li>
+          <li><a href="#" data-go="list"><span class="pill"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-box"/></svg></span>Productos</a></li>
+          <li><a href="#" data-na><span class="pill"><svg class="icon icon-lg" aria-hidden="true"><use href="#i-menu"/></svg></span>Más</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+ </div>
+ <div class="toaster" aria-live="polite"><ol id="toasts"></ol></div>
+</div>
+
+<div class="menu" id="rowmenu" role="menu" hidden></div>
+
+<dialog class="dlg" id="dlg-confirm" aria-labelledby="dc-title" aria-describedby="dc-body">
+  <form method="dialog" class="dlg-inner">
+    <h2 class="dlg-title" id="dc-title"></h2>
+    <div class="dlg-body" id="dc-body"></div>
+    <div class="dlg-actions"><button class="btn btn-outline" value="cancel" id="dc-cancel">Cancelar</button><button class="btn btn-default" value="ok" id="dc-ok"></button></div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlg-cat" aria-labelledby="dk-title">
+  <form method="dialog" class="dlg-inner">
+    <h2 class="dlg-title" id="dk-title"></h2>
+    <div class="field"><label class="label" for="dk-select">Nueva categoría</label><select class="select" id="dk-select" style="--control-h:2.75rem"></select></div>
+    <div class="dlg-actions"><button class="btn btn-outline" value="cancel">Cancelar</button><button class="btn btn-default" value="ok">Cambiar categoría</button></div>
+  </form>
+</dialog>
+
+<dialog class="cmdk" id="cmdk" aria-label="Buscar o ir a">
+  <div class="cmdk-input"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="cmdk-q" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" aria-label="Buscar pantallas, acciones o productos" placeholder="Pantallas, acciones o productos…" autocomplete="off"></div>
+  <div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Resultados"></div>
+  <div class="cmdk-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> moverse</span><span><kbd>Intro</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></div>
+</dialog>
+
+<script>
+/* ======================= DATOS FICTICIOS ======================= */
+const RATE = 440; // 1 USD = 440 CUP (inventada)
+const CATS = ["Alimentos › Granos", "Alimentos › Aceites", "Alimentos › Básicos", "Alimentos › Lácteos", "Alimentos › Café", "Alimentos › Pastas", "Alimentos › Conservas", "Cárnicos › Congelados", "Aseo › Personal", "Aseo › Hogar", "Bebidas", "Electrodomésticos", "Ropa"];
+let P = [
+  { id: 1,  name: "Arroz blanco 5 lb",          sku: "ARR-5LB",     cat: 0,  price: 3.8,   cur: "USD", avail: 46, min: 10, unit: "u", active: true },
+  { id: 2,  name: "Frijoles negros 1 kg",       sku: "FRI-NEG-1K",  cat: 0,  price: 2.9,   cur: "USD", avail: 31, min: 10, unit: "u", active: true },
+  { id: 3,  name: "Aceite de girasol 1 L",      sku: "ACE-GIR-1L",  cat: 1,  price: 3.5,   cur: "USD", avail: 4,  min: 12, unit: "u", active: true },
+  { id: 4,  name: "Azúcar blanca 1 kg",         sku: "AZU-1K",      cat: 2,  price: 1.6,   cur: "USD", avail: 58, min: 15, unit: "u", active: true },
+  { id: 5,  name: "Leche en polvo 1 kg",        sku: "LEC-POL-1K",  cat: 3,  price: 9.75,  cur: "USD", avail: 0,  min: 10, unit: "u", active: true },
+  { id: 6,  name: "Pollo troceado 10 lb",       sku: "POL-10LB",    cat: 7,  price: 14.5,  cur: "USD", avail: 7,  min: 8,  unit: "u", active: true },
+  { id: 7,  name: "Café molido 250 g",          sku: "CAF-250",     cat: 4,  price: 1450,  cur: "CUP", avail: 0,  min: 15, unit: "u", active: true },
+  { id: 8,  name: "Espaguetis 500 g",           sku: "PAS-ESP-500", cat: 5,  price: 650,   cur: "CUP", avail: 80, min: 20, unit: "u", active: true },
+  { id: 9,  name: "Puré de tomate 400 g",       sku: "TOM-PUR-400", cat: 6,  price: 520,   cur: "CUP", avail: 5,  min: 12, unit: "u", active: true },
+  { id: 10, name: "Jabón de baño (3 u)",        sku: "ASE-JAB-3",   cat: 8,  price: 2.25,  cur: "USD", avail: 40, min: 10, unit: "u", active: true },
+  { id: 11, name: "Detergente en polvo 1 kg",   sku: "ASE-DET-1K",  cat: 9,  price: 3.1,   cur: "USD", avail: 9,  min: 10, unit: "u", active: true },
+  { id: 12, name: "Salchichas (12 u)",          sku: "CAR-SAL-12",  cat: 7,  price: 2.8,   cur: "USD", avail: 15, min: 6,  unit: "u", active: true },
+  { id: 13, name: "Huevos (cartón de 30)",      sku: "HUE-30",      cat: 2,  price: 8.5,   cur: "USD", avail: 12, min: 5,  unit: "u", active: true },
+  { id: 14, name: "Olla arrocera 1,8 L",        sku: "ELE-OLL-18",  cat: 11, price: 32,    cur: "USD", avail: 6,  min: 2,  unit: "u", active: true },
+  { id: 15, name: "Camiseta básica",            sku: "",            cat: 12, price: 6,     cur: "USD", avail: 54, min: 0,  unit: "u", active: true, variants: 8 },
+  { id: 16, name: "Ventilador de pie 16\"",     sku: "ELE-VEN-16",  cat: 11, price: 45,    cur: "USD", avail: 3,  min: 2,  unit: "u", active: true },
+  { id: 17, name: "Galletas de soda",           sku: "GAL-SOD",     cat: 2,  price: 380,   cur: "CUP", avail: 64, min: 20, unit: "u", active: true },
+  { id: 18, name: "Malta (6 latas)",            sku: "BEB-MAL-6",   cat: 10, price: 4.9,   cur: "USD", avail: 18, min: 6,  unit: "u", active: true },
+  { id: 19, name: "Pasta dental 100 ml",        sku: "ASE-PAS-100", cat: 8,  price: 1.75,  cur: "USD", avail: 0,  min: 0,  unit: "u", active: false },
+  { id: 20, name: "Picadillo de res 1 lb",      sku: "PIC-RES-1LB", cat: 7,  price: 3.2,   cur: "USD", avail: 22, min: 8,  unit: "u", active: true },
+];
+const ORDERS = [
+  { code: "P-0218", who: "Yamilé Rodríguez", to: "Centro Habana", what: "Combo Familiar", st: "PENDING", pay: "UNPAID", amt: [68, "USD"], when: "hace 3 días", old: true },
+  { code: "P-0221", who: "Osmany Pérez", to: "Santiago de Cuba", what: "Combo Aseo + Combo Básico", st: "CONFIRMED", pay: "PARTIALLY_PAID", amt: [45000, "CUP"], when: "hace 2 días", old: true },
+  { code: "P-0224", who: "Lázara Hernández", to: "Matanzas", what: "Combo Pollo 10 lb", st: "PENDING", pay: "PAID", amt: [39.5, "USD"], when: "ayer" },
+  { code: "P-0225", who: "Reinier Castillo", to: "Holguín", what: "Combo Cumpleaños", st: "IN_TRANSIT", pay: "PAID", amt: [92, "USD"], when: "ayer" },
+  { code: "P-0227", who: "Dayana Morales", to: "Cienfuegos", what: "Combo Básico", st: "PENDING", pay: "UNPAID", amt: [18900, "CUP"], when: "hoy" },
+];
+const ST = { PENDING: ["b-warning", "Pendiente"], CONFIRMED: ["b-info", "Confirmado"], IN_TRANSIT: ["b-transit", "En camino"], DELIVERED: ["b-success", "Entregado"], CANCELLED: ["b-neutral", "Cancelado"] };
+const PAY = { UNPAID: ["b-danger", "Sin pagar"], PARTIALLY_PAID: ["b-warning", "Pago parcial"], PAID: ["b-success", "Pagado"] };
+const SALES = [["L", "lun", 280], ["M", "mar", 315], ["X", "mié", 260], ["J", "jue", 410], ["V", "vie", 372], ["S", "sáb", 455], ["D", "hoy", 326]];
+const PAGE_SIZE = 8; // en la app: 20 (páginas pequeñas para la red lenta)
+
+/* ======================= ESTADO ======================= */
+const S = { screen: "dash", mode: "desktop", data: "normal", role: "ADMIN", q: "", cat: "", stock: "", status: "active", page: 1,
+  sel: new Set(), allMatching: false, density: "std", panelId: null, dirty: false, mFilters: false, mSelect: false, formId: null };
+
+/* ======================= UTILIDADES ======================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ico = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+function money(n, cur) { const [i, d] = Number(n).toFixed(2).split("."); return i.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "," + d + " " + cur; }
+function intg(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+const badge = ([cls, txt]) => `<span class="badge badge-dot ${cls}">${txt}</span>`;
+function stockState(p) { if (!p.active) return null; if (p.avail === 0) return "out"; if (p.min > 0 && p.avail <= p.min) return "low"; return null; }
+function stockBadge(p) {
+  const s = stockState(p);
+  if (s === "out") return `<span class="badge b-danger">${ico("out")}Sin stock</span>`;
+  if (s === "low") return `<span class="badge b-warning">${ico("warn")}Stock bajo</span>`;
+  return "";
+}
+const isCompact = () => $("#frame").clientWidth < 768;
+const isWide = () => $("#frame").clientWidth >= 1024;
+const announce = t => { const l = $("#live"); l.textContent = ""; setTimeout(() => l.textContent = t, 50); };
+
+/* ======================= TOASTS ======================= */
+function toast(msg, opts = {}) {
+  const li = document.createElement("li");
+  li.className = "toast" + (opts.info ? " is-info" : "");
+  li.innerHTML = `${ico(opts.info ? "alert" : "check")}<p>${esc(msg)}</p>` +
+    (opts.undo ? `<button type="button" class="btn btn-ghost btn-sm">Deshacer</button>` : "") +
+    `<button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Cerrar">${ico("x")}</button>`;
+  const ol = $("#toasts"); ol.prepend(li);
+  while (ol.children.length > 3) ol.lastElementChild.remove();
+  const btns = $$("button", li);
+  if (opts.undo) btns[0].onclick = () => { opts.undo(); li.remove(); };
+  btns[btns.length - 1].onclick = () => li.remove();
+  setTimeout(() => li.remove(), 5000);
+}
+const notIncluded = () => toast("Pantalla no incluida en este mockup.", { info: true });
+
+/* ======================= TEMA ======================= */
+function setTheme(t, save = true) {
+  document.documentElement.setAttribute("data-theme", t);
+  if (save) { try { localStorage.setItem("cuartico.theme", t); } catch (e) {} }
+  const next = t === "dark" ? "claro" : "oscuro";
+  $$("[data-theme-btn]").forEach(b => { b.setAttribute("aria-label", `Cambiar a modo ${next}`); b.title = `Cambiar a modo ${next}`; b.querySelector("use").setAttribute("href", t === "dark" ? "#i-sun" : "#i-moon"); });
+  syncProto();
+}
+$$("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; setTheme(t); announce(t === "dark" ? "Modo oscuro activado" : "Modo claro activado");
+}));
+
+/* ======================= NAVEGACIÓN ======================= */
+function go(screen, opts = {}) {
+  if (S.screen === "list" && screen !== "list") closePanel(true);
+  S.screen = screen;
+  if (screen === "form") prepareForm(opts.id ?? null);
+  render();
+  const h = $(`[data-screen="${screen}"] h1`);
+  if (!opts.noFocus) { h.focus({ preventScroll: true }); (isCompact() && $("#frame").classList.contains("is-mobile") ? $("#viewport") : window).scrollTo(0, 0); }
+  writeHash();
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-go]");
+  if (a) { e.preventDefault(); if (a.hasAttribute("aria-disabled") && a.getAttribute("aria-disabled") === "true") return; go(a.dataset.go, { id: a.dataset.id ? +a.dataset.id : null }); return; }
+  const n = e.target.closest("[data-na]");
+  if (n) { e.preventDefault(); notIncluded(); }
+});
+
+/* ======================= DASHBOARD ======================= */
+function renderDash() {
+  const el = $("#dash-body");
+  if (S.data === "loading" || S.data === "slow") {
+    const sk = `<li class="card kpi" aria-hidden="true"><span class="skel" style="width:60%;height:0.875rem"></span><span class="skel" style="width:45%;height:1.75rem;margin-top:0.25rem"></span><span class="skel" style="width:80%;height:0.75rem;margin-top:0.25rem"></span></li>`;
+    const card = h => `<div class="card" aria-hidden="true" style="padding:1.25rem;display:grid;gap:0.75rem"><span class="skel" style="width:40%;height:1rem"></span>${'<span class="skel" style="height:2.25rem"></span>'.repeat(h)}</div>`;
+    el.innerHTML = `<p class="sr-only">Cargando el resumen…</p><ul class="kpis">${sk.repeat(4)}</ul><div class="dash-grid" style="margin-top:1rem">${card(4)}${card(4)}</div>`;
+    return;
+  }
+  if (S.data === "empty") {
+    el.innerHTML = `<div class="card"><div class="empty">${ico("inbox")}<h2>Aquí verás cómo va el negocio</h2>
+      <p>Cuando registres productos, compras y pedidos, este resumen te dirá qué pedidos atender, cuánto te deben y qué se está agotando.</p>
+      <ol style="text-align:left;font-size:0.875rem;display:grid;gap:0.25rem;margin-top:0.5rem"><li><a href="#" data-go="list">Crea tus productos</a></li><li>Registra la primera compra para tener stock</li><li>Arma un combo y registra un pedido</li></ol></div></div>`;
+    return;
+  }
+  const low = P.filter(p => stockState(p)).sort((a, b) => (a.avail === 0 ? -1 : 0) - (b.avail === 0 ? -1 : 0) || a.avail / Math.max(a.min, 1) - b.avail / Math.max(b.min, 1));
+  const out = low.filter(p => p.avail === 0).length;
+  const max = Math.max(...SALES.map(s => s[2]));
+  const ordersModule = S.data === "error"
+    ? `<div class="empty is-error" id="orders-err">${ico("alert")}<h3>No se pudieron cargar los pedidos</h3><p>El resto del resumen está al día. Código para soporte: ORD-503.</p><button type="button" class="btn btn-outline" id="orders-retry">${ico("retry")}Reintentar</button></div>`
+    : `<ul class="olist">${ORDERS.map(o => `<li><span class="o-who">${o.who} <span class="muted" style="font-weight:400">→ ${o.to}</span></span><span class="o-amt">${money(...o.amt)}</span>
+        <span class="o-meta">${o.code} · ${o.what} · ${o.old ? `<span class="t-warn" style="font-weight:500">${ico("clock")} ${o.when}</span>` : o.when}</span><span class="o-badges">${badge(ST[o.st])}${badge(PAY[o.pay])}</span></li>`).join("")}</ul>
+       <div class="card-foot-link"><a href="#" data-na>Ver los 14 pedidos ${ico("arrow")}</a></div>`;
+  el.innerHTML = `
+  <h2 class="sr-only">Indicadores</h2>
+  <ul class="kpis">
+    <li class="card kpi is-first"><span class="k-label">${ico("bag")}Pedidos por atender</span><span class="k-value">14</span>
+      <span class="k-note"><span class="t-warn" style="font-weight:500">${ico("clock")}3 llevan más de 2 días</span></span><a class="k-link" href="#" data-na aria-label="Pedidos por atender: 14, 3 llevan más de 2 días. Ver pedidos"></a></li>
+    <li class="card kpi"><span class="k-label">${ico("wallet")}Por cobrar</span><span class="k-value">1&nbsp;286 <small>USD eq.</small></span>
+      <span class="k-note">412 USD + 384&nbsp;560 CUP · 11 pedidos</span><a class="k-link" href="#" data-na aria-label="Por cobrar: 1286 USD equivalentes en 11 pedidos. Ver cobros"></a></li>
+    <li class="card kpi"><span class="k-label">${ico("warn")}Stock bajo</span><span class="k-value">${low.length} <small>productos</small></span>
+      <span class="k-note"><span class="t-danger" style="font-weight:500;display:inline-flex;gap:0.25rem;align-items:center">${ico("out")}${out} sin stock</span></span><a class="k-link" href="#" data-stocklink aria-label="Stock bajo: ${low.length} productos, ${out} sin stock. Ver en Productos"></a></li>
+    <li class="card kpi"><span class="k-label">${ico("trend")}Ventas 7 días</span><span class="k-value">2&nbsp;418 <small>USD eq.</small></span>
+      <span class="k-note"><span class="t-ok" style="font-weight:500">+12&nbsp;%</span> frente a los 7 anteriores</span></li>
+  </ul>
+  <div class="dash-grid" style="margin-top:1rem">
+    <section class="card" aria-labelledby="h-orders"><div class="card-header" style="padding-bottom:0.75rem"><div><h2 class="card-title" id="h-orders">Pedidos por atender</h2><p class="card-description">Los más antiguos primero</p></div></div>${ordersModule}</section>
+    <section class="card" aria-labelledby="h-low"><div class="card-header" style="padding-bottom:0.75rem"><div><h2 class="card-title" id="h-low">Stock bajo</h2><p class="card-description">Lo más urgente primero</p></div></div>
+      <ul class="olist slist">${low.map(p => `<li>${p.avail === 0 ? `<svg class="icon s-icon t-danger" aria-hidden="true"><use href="#i-out"/></svg>` : `<svg class="icon s-icon t-warn" aria-hidden="true"><use href="#i-warn"/></svg>`}
+        <span><span class="s-name">${p.name}</span><br><span class="s-meta num">${p.avail} ${p.unit} de mín. ${p.min} ${p.unit}</span></span>${stockBadge(p)}</li>`).join("")}</ul>
+      <div class="card-foot-link"><a href="#" data-na>Registrar compra ${ico("arrow")}</a></div></section>
+    <section class="card" aria-labelledby="h-sales"><div class="card-header"><div><h2 class="card-title" id="h-sales">Ventas de los últimos 7 días</h2><p class="card-description">Pedidos entregados, en USD equivalentes a la tasa de cada pago</p></div></div>
+      <div class="card-content">
+        <div class="chart" role="img" aria-label="Ventas diarias en USD equivalentes: ${SALES.map(s => `${s[1]} ${s[2]}`).join(", ")}. Máximo el sábado.">
+          ${SALES.map((s, i) => `<div class="bar${i === 6 ? " is-today" : ""}" aria-hidden="true"><span>${s[2]}</span><span class="col" style="height:${Math.round(s[2] / max * 100)}%"></span><span class="d">${i === 6 ? "Hoy" : s[0]}</span></div>`).join("")}
+        </div>
+        <p class="chart-meta"><span>1&nbsp;506 USD + 401&nbsp;280 CUP (≈ 912 USD)</span><span>63 pedidos entregados</span></p>
+      </div></section>
+    <section class="card" aria-labelledby="h-debt"><div class="card-header" style="padding-bottom:0.75rem"><div><h2 class="card-title" id="h-debt">Mayores saldos por cobrar</h2><p class="card-description">Total: 412 USD + 384&nbsp;560 CUP</p></div></div>
+      <ul class="olist"><li><span class="o-who">Yamilé Rodríguez</span><span class="o-amt">68,00&nbsp;USD</span><span class="o-meta">P-0218 · sin pagos · hace 3 días</span><span class="o-badges">${badge(PAY.UNPAID)}</span></li>
+        <li><span class="o-who">Osmany Pérez</span><span class="o-amt">20&nbsp;000,00&nbsp;CUP</span><span class="o-meta">P-0221 · pagó 25&nbsp;000,00 de 45&nbsp;000,00 CUP</span><span class="o-badges">${badge(PAY.PARTIALLY_PAID)}</span></li>
+        <li><span class="o-who">Dayana Morales</span><span class="o-amt">18&nbsp;900,00&nbsp;CUP</span><span class="o-meta">P-0227 · sin pagos · hoy</span><span class="o-badges">${badge(PAY.UNPAID)}</span></li></ul>
+      <div class="card-foot-link"><a href="#" data-na>Ver los 11 cobros ${ico("arrow")}</a></div></section>
+  </div>`;
+  const r = $("#orders-retry");
+  if (r) r.onclick = () => { r.disabled = true; r.setAttribute("aria-busy", "true"); r.innerHTML = `<span class="spinner" aria-hidden="true"></span>Reintentando…`; setTimeout(() => { S.data = "normal"; render(); syncProto(); $("#h-orders").setAttribute("tabindex", "-1"); $("#h-orders").focus(); }, 1200); };
+  const sl = $("[data-stocklink]");
+  if (sl) sl.onclick = e => { e.preventDefault(); S.stock = "low"; S.status = "active"; S.q = ""; S.cat = ""; S.page = 1; go("list"); };
+}
+
+/* ======================= LISTADO ======================= */
+function filtered() {
+  const q = S.q.trim().toLowerCase();
+  return P.filter(p => (S.status === "all" || (S.status === "active") === p.active)
+    && (!S.cat || CATS[p.cat].startsWith(S.cat))
+    && (!S.stock || stockState(p))
+    && (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)));
+}
+function fillCatSelects() {
+  const roots = [...new Set(CATS.map(c => c.split(" › ")[0]))];
+  const opts = [];
+  roots.forEach(r => { opts.push([r, r]); CATS.filter(c => c.startsWith(r + " › ")).forEach(c => opts.push([c, "  " + c.split(" › ")[1]])); });
+  $("#f-cat-filter").innerHTML = `<option value="">Todas</option>` + opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  const leaf = CATS.map((c, i) => `<option value="${i}">${esc(c)}</option>`).join("");
+  $("#f-cat").innerHTML = `<option value="">Elige una categoría</option>` + leaf;
+  $("#dk-select").innerHTML = leaf;
+}
+function activeFilters() {
+  const f = [];
+  if (S.q.trim()) f.push(["q", `Búsqueda: «${S.q.trim()}»`]);
+  if (S.cat) f.push(["cat", `Categoría: ${S.cat}`]);
+  if (S.stock) f.push(["stock", "Stock: bajo o sin stock"]);
+  if (S.status !== "active") f.push(["status", `Estado: ${S.status === "all" ? "Todos" : "Inactivos"}`]);
+  return f;
+}
+function renderChips() {
+  const f = activeFilters(), c = $("#chips");
+  c.hidden = !f.length || S.data === "empty";
+  c.innerHTML = `<span>Filtros activos:</span>` + f.map(([k, t]) => `<button type="button" class="chip" data-chip="${k}" aria-label="Quitar filtro ${esc(t)}">${esc(t)}${ico("x")}</button>`).join("")
+    + `<button type="button" class="btn btn-link" data-clear style="min-height:2.75rem">Limpiar filtros</button>`;
+  const n = $("#fcount"); n.hidden = !f.length; n.textContent = f.length;
+  $("#m-filters-btn").setAttribute("aria-label", f.length ? `Filtros, ${f.length} activos` : "Filtros");
+}
+function clearFilter(k) { if (k === "q") S.q = ""; if (k === "cat") S.cat = ""; if (k === "stock") S.stock = ""; if (k === "status") S.status = "active"; S.page = 1; }
+
+function renderList() {
+  const body = $("#list-body"), adm = S.role === "ADMIN";
+  // Filtros: sincronizar controles
+  $$("[data-q]").forEach(i => { if (i !== document.activeElement) i.value = S.q; });
+  $("#f-cat-filter").value = S.cat; $("#f-stock-filter").value = S.stock;
+  $$("#status-seg [role=radio]").forEach(b => { const on = b.dataset.v === S.status; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+  $$("#density [role=radio]").forEach(b => { const on = b.dataset.v === S.density; b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+  $("#filters").classList.toggle("is-open", S.mFilters);
+  $("#m-filters-btn").setAttribute("aria-expanded", S.mFilters);
+  $("#filters").style.display = (isCompact() && !S.mFilters) ? "none" : "";
+  $("#filters-block").hidden = S.data === "empty";
+  renderChips();
+
+  const loading = S.data === "loading" || S.data === "slow";
+  const rows = filtered();
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (S.page > pages) S.page = pages;
+  const pageRows = rows.slice((S.page - 1) * PAGE_SIZE, S.page * PAGE_SIZE);
+  const selCount = S.allMatching ? rows.length : S.sel.size;
+  const hasSel = selCount > 0;
+
+  $("#count").hidden = loading || S.data === "error" || S.data === "empty";
+  $("#count").textContent = `${rows.length} ${rows.length === 1 ? "producto" : "productos"}`;
+
+  // Barra de la tabla ↔ barra de acciones masivas (Carbon)
+  const showSel = hasSel && !loading && S.data === "normal";
+  $("#toolbar").hidden = showSel || S.data === "empty" || S.data === "error";
+  $("#bulkbar").hidden = !showSel;
+  $("#tb-text").textContent = loading ? "Cargando…" : `${rows.length} ${rows.length === 1 ? "producto" : "productos"}`;
+  $("#m-select").textContent = S.mSelect ? "Cancelar" : "Seleccionar";
+  $("#m-select").hidden = loading || !rows.length;
+  if (showSel) {
+    $("#bulk-text").textContent = `${selCount} ${selCount === 1 ? "seleccionado" : "seleccionados"}`;
+    const pageAll = pageRows.length && pageRows.every(p => S.sel.has(p.id));
+    const ba = $("#bulk-all");
+    ba.hidden = S.allMatching || !pageAll || rows.length <= pageRows.length;
+    ba.textContent = `Seleccionar los ${rows.length}`;
+  }
+  $$("[data-admin]", $("#bulkbar")).forEach(x => x.hidden = !adm);
+
+  if (loading) {
+    const skRow = `<tr aria-hidden="true"><td class="c-check"><span class="skel" style="width:1.125rem;height:1.125rem;margin-left:0.5rem"></span></td><td><span class="skel" style="width:70%;height:0.875rem"></span><span class="skel" style="width:40%;height:0.75rem;margin-top:0.375rem"></span></td><td class="col-cat"><span class="skel" style="width:80%;height:0.875rem"></span></td><td><span class="skel" style="width:60%;height:0.875rem;margin-left:auto"></span></td><td><span class="skel" style="width:50%;height:0.875rem;margin-left:auto"></span></td><td><span class="skel" style="width:3.5rem;height:1.25rem;border-radius:9999px"></span></td><td></td></tr>`;
+    const skCard = `<li class="card pcard" aria-hidden="true"><span class="skel" style="width:65%;height:1rem"></span><span class="skel" style="width:45%;height:0.75rem"></span><span class="skel" style="height:2.5rem"></span><span class="skel" style="height:2.75rem"></span></li>`;
+    body.innerHTML = `<p class="sr-only">Cargando productos…</p><table class="table only-wide"><tbody>${skRow.repeat(6)}</tbody></table><ul class="plist only-narrow">${skCard.repeat(4)}</ul>`;
+    return;
+  }
+  if (S.data === "error") {
+    body.innerHTML = `<div class="card"><div class="empty is-error">${ico("alert")}<h2>No se pudieron cargar los productos</h2><p>Puede ser la conexión. Tus filtros se mantienen. Código para soporte: PRD-503.</p><button type="button" class="btn btn-outline" id="list-retry">${ico("retry")}Reintentar</button></div></div>`;
+    $("#list-retry").onclick = e => { const b = e.currentTarget; b.disabled = true; b.innerHTML = `<span class="spinner" aria-hidden="true"></span>Reintentando…`; setTimeout(() => { S.data = "normal"; render(); syncProto(); $("#h-list").focus(); }, 1200); };
+    return;
+  }
+  if (S.data === "empty") {
+    body.innerHTML = `<div class="card"><div class="empty">${ico("box")}<h2>Todavía no hay productos</h2><p>Crea el primero para poder registrar compras y armar combos.</p><button type="button" class="btn btn-outline" data-go="form" data-new>${ico("plus")}Nuevo producto</button></div></div>`;
+    return;
+  }
+  if (!rows.length) {
+    const t = S.q.trim() ? `No hay productos que coincidan con «${esc(S.q.trim())}»` : "No hay productos con estos filtros";
+    body.innerHTML = `<div class="empty">${ico("search")}<h2>${t}</h2><p>Prueba con otra palabra o revisa los filtros. La búsqueda distingue tildes: «azucar» no encuentra «Azúcar».</p><button type="button" class="btn btn-outline" data-clear>Limpiar filtros</button></div>`;
+    return;
+  }
+
+  const showChecks = !isCompact() || S.mSelect;
+  const allOnPage = pageRows.every(p => S.allMatching || S.sel.has(p.id));
+  const someOnPage = pageRows.some(p => S.allMatching || S.sel.has(p.id));
+  const isSel = p => S.allMatching || S.sel.has(p.id);
+  const dis = hasSel ? ` aria-disabled="true" title="Quita la selección para usar las acciones de fila"` : "";
+  const status = p => p.active ? `<span class="badge badge-dot b-success">Activo</span>` : `<span class="badge badge-dot b-neutral">Inactivo</span>`;
+  const sub = p => `${p.variants ? `<span class="badge b-brand">${p.variants} variantes</span>` : `SKU ${esc(p.sku)}`}<span class="sub-cat"> · ${esc(CATS[p.cat])}</span>`;
+  const editBtn = p => `<button type="button" class="btn btn-ghost btn-sm" data-edit="${p.id}"${dis}>${ico("pencil")}Editar<span class="sr-only"> ${esc(p.name)}</span></button>`;
+  const menuBtn = (p, cls = "btn-ghost") => adm ? `<button type="button" class="btn ${cls} btn-icon btn-sm" data-menu="${p.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Acciones de «${esc(p.name)}»"${dis}>${ico("dots")}</button>` : "";
+
+  const table = `<table class="table only-wide${S.density === "compact" ? " is-compact" : ""}" aria-label="Productos" aria-rowcount="${rows.length + 1}">
+    <thead><tr>
+      <th class="c-check" scope="col"><label class="check"><input type="checkbox" id="sel-page" aria-label="Seleccionar los productos de esta página" ${allOnPage ? "checked" : ""}></label></th>
+      <th scope="col">Producto</th><th scope="col" class="col-sku">SKU</th><th scope="col" class="col-cat">Categoría</th>
+      <th scope="col" class="r">Precio de referencia</th><th scope="col" class="r">Disponible</th><th scope="col">Estado</th><th scope="col" class="c-act"><span class="sr-only">Acciones</span></th>
+    </tr></thead>
+    <tbody>${pageRows.map(p => `<tr aria-selected="${isSel(p)}" class="${S.panelId === p.id ? "is-editing" : ""}">
+      <td class="c-check"><label class="check"><input type="checkbox" data-sel="${p.id}" aria-label="Seleccionar ${esc(p.name)}" ${isSel(p) ? "checked" : ""}></label></td>
+      <td><a href="#" class="cell-title" data-go="form" data-id="${p.id}">${esc(p.name)}</a><div class="cell-sub">${sub(p)}</div></td>
+      <td class="col-sku mono">${esc(p.sku || "—")}</td>
+      <td class="col-cat muted">${esc(CATS[p.cat])}</td>
+      <td class="r">${money(p.price, p.cur)}</td>
+      <td class="r"><span class="stock"><span>${p.avail} ${p.unit}</span>${stockBadge(p)}</span></td>
+      <td>${status(p)}</td>
+      <td class="c-act">${editBtn(p)}${menuBtn(p)}</td></tr>`).join("")}</tbody></table>
+    <div class="table-foot only-wide"><span>Mostrando ${(S.page - 1) * PAGE_SIZE + 1}–${Math.min(S.page * PAGE_SIZE, rows.length)} de ${rows.length}</span>
+      <nav class="pager" aria-label="Paginación"><button type="button" class="btn btn-ghost btn-sm" data-page="${S.page - 1}" ${S.page === 1 ? "disabled" : ""}>${ico("left")}Anterior</button>
+      ${Array.from({ length: pages }, (_, i) => `<button type="button" class="btn btn-ghost btn-sm btn-icon" data-page="${i + 1}" ${i + 1 === S.page ? 'aria-current="page"' : ""} aria-label="Página ${i + 1}">${i + 1}</button>`).join("")}
+      <button type="button" class="btn btn-ghost btn-sm" data-page="${S.page + 1}" ${S.page === pages ? "disabled" : ""}>Siguiente${ico("right")}</button></nav></div>`;
+
+  const cards = `<ul class="plist only-narrow">${pageRows.map(p => `<li class="card pcard${isSel(p) && S.mSelect ? " is-selected" : ""}">
+      <div class="pcard-top">${showChecks && isCompact() ? `<label class="check"><input type="checkbox" data-sel="${p.id}" aria-label="Seleccionar ${esc(p.name)}" ${isSel(p) ? "checked" : ""}></label>` : ""}
+        <div class="t"><a href="#" class="cell-title" data-go="form" data-id="${p.id}">${esc(p.name)}</a>
+        <div class="cell-sub">${p.variants ? `${p.variants} variantes` : `SKU ${esc(p.sku)}`} · ${esc(CATS[p.cat])}</div></div>${status(p)}</div>
+      <dl><div><dt>Precio de referencia</dt><dd>${money(p.price, p.cur)}</dd></div><div><dt>Disponible</dt><dd><span>${p.avail} ${p.unit}</span>${stockBadge(p)}</dd></div></dl>
+      ${S.mSelect ? "" : `<div class="pcard-actions"><button type="button" class="btn btn-outline" data-go="form" data-id="${p.id}">${ico("pencil")}Editar<span class="sr-only"> ${esc(p.name)}</span></button>${menuBtn(p, "btn-outline")}</div>`}
+    </li>`).join("")}</ul>
+    <nav class="m-pager only-narrow" aria-label="Paginación"><button type="button" class="btn btn-outline btn-icon" data-page="${S.page - 1}" ${S.page === 1 ? "disabled" : ""} aria-label="Página anterior">${ico("left", "icon icon-lg")}</button>
+      <span>Página ${S.page} de ${pages}<br>${rows.length} productos</span>
+      <button type="button" class="btn btn-outline btn-icon" data-page="${S.page + 1}" ${S.page === pages ? "disabled" : ""} aria-label="Página siguiente">${ico("right", "icon icon-lg")}</button></nav>`;
+
+  body.innerHTML = table + cards;
+  const sp = $("#sel-page"); if (sp) sp.indeterminate = !allOnPage && someOnPage;
+}
+
+// Eventos del listado
+$$("[data-q]").forEach(i => i.addEventListener("input", () => { S.q = i.value; S.page = 1; S.sel.clear(); S.allMatching = false; renderList(); updateScrollPadding(); announce(`${filtered().length} productos`); }));
+$("#f-cat-filter").onchange = e => { S.cat = e.target.value; S.page = 1; renderList(); announce(`${filtered().length} productos`); };
+$("#f-stock-filter").onchange = e => { S.stock = e.target.value; S.page = 1; renderList(); announce(`${filtered().length} productos`); };
+function radioGroup(el, key, after) {
+  el.addEventListener("click", e => { const b = e.target.closest("[role=radio]"); if (!b) return; S[key] = b.dataset.v; S.page = 1; after(); });
+  el.addEventListener("keydown", e => {
+    if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault(); const bs = $$("[role=radio]", el); let i = bs.findIndex(b => b.getAttribute("aria-checked") === "true");
+    i = (i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length; S[key] = bs[i].dataset.v; after(); $$("[role=radio]", el)[i].focus();
+  });
+}
+radioGroup($("#status-seg"), "status", () => { renderList(); announce(`${filtered().length} productos`); });
+radioGroup($("#density"), "density", () => renderList());
+$("#m-filters-btn").onclick = () => { S.mFilters = !S.mFilters; renderList(); };
+$("#m-select").onclick = () => { S.mSelect = !S.mSelect; if (!S.mSelect) { S.sel.clear(); S.allMatching = false; } renderList(); updateScrollPadding(); };
+$("#bulk-clear").onclick = () => { S.sel.clear(); S.allMatching = false; S.mSelect = false; renderList(); updateScrollPadding(); $("#h-list").focus(); announce("Selección quitada"); };
+$("#bulk-all").onclick = () => { S.allMatching = true; renderList(); };
+
+$("#list-body").addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "sel-page") { const rows = filtered().slice((S.page - 1) * PAGE_SIZE, S.page * PAGE_SIZE); S.allMatching = false; rows.forEach(p => t.checked ? S.sel.add(p.id) : S.sel.delete(p.id)); }
+  else if (t.dataset.sel) { const id = +t.dataset.sel; if (S.allMatching) { S.allMatching = false; filtered().forEach(p => S.sel.add(p.id)); } t.checked ? S.sel.add(id) : S.sel.delete(id); }
+  else return;
+  if (S.sel.size && S.panelId) closePanel(true);
+  const focusSel = t.id || `[data-sel="${t.dataset.sel}"]`;
+  renderList(); updateScrollPadding();
+  const back = t.id ? $("#sel-page") : $(`#list-body ${isCompact() ? ".plist" : ".table"} [data-sel="${t.dataset.sel}"]`); if (back) back.focus();
+});
+document.addEventListener("click", e => {
+  const pg = e.target.closest("[data-page]");
+  if (pg && !pg.disabled) { S.page = +pg.dataset.page; renderList(); (isCompact() ? $("#h-list") : $("#list-card")).scrollIntoView({ block: "start" }); $("#h-list").focus({ preventScroll: true }); announce(`Página ${S.page}`); return; }
+  const ch = e.target.closest("[data-chip]");
+  if (ch) { clearFilter(ch.dataset.chip); renderList(); const next = $("[data-chip]") || $(isCompact() ? "#q-m" : "#q-d"); next.focus(); announce(`${filtered().length} productos`); return; }
+  if (e.target.closest("[data-clear]")) { ["q", "cat", "stock", "status"].forEach(clearFilter); renderList(); $(isCompact() ? "#q-m" : "#q-d").focus(); announce(`${filtered().length} productos`); return; }
+  const ed = e.target.closest("[data-edit]");
+  if (ed) { if (ed.getAttribute("aria-disabled") === "true") return; openPanel(+ed.dataset.edit, ed); return; }
+  const mb = e.target.closest("[data-menu]");
+  if (mb) { if (mb.getAttribute("aria-disabled") === "true") return; openMenu(+mb.dataset.menu, mb); }
+});
+
+/* Menú «⋯» */
+let menuTrigger = null;
+function openMenu(id, btn) {
+  const p = P.find(x => x.id === id), m = $("#rowmenu");
+  m.innerHTML = `<button role="menuitem" type="button" data-mi="full">${ico("pencil")}Abrir ficha completa</button><hr>
+    <button role="menuitem" type="button" data-mi="toggle">${ico(p.active ? "out" : "check")}${p.active ? "Desactivar" : "Activar"}</button>`;
+  m.hidden = false; menuTrigger = btn; btn.setAttribute("aria-expanded", "true");
+  const r = btn.getBoundingClientRect(); const mw = m.offsetWidth, mh = m.offsetHeight;
+  m.style.left = Math.max(8, r.right - mw) + "px";
+  m.style.top = (r.bottom + mh + 8 > innerHeight ? r.top - mh - 4 : r.bottom + 4) + "px";
+  $$("[role=menuitem]", m)[0].focus();
+  m.onclick = e => { const it = e.target.closest("[data-mi]"); if (!it) return; closeMenu(false);
+    if (it.dataset.mi === "full") go("form", { id });
+    else if (p.active) confirmDlg(`¿Desactivar «${p.name}»?`, `No se podrá usar en compras, combos ni pedidos nuevos. Lo ya registrado no cambia. Puedes volver a activarlo cuando quieras.${p.avail ? `<br><strong style="color:var(--foreground)">Todavía tiene stock: ${p.avail} ${p.unit} disponibles.</strong>` : ""}`, "Desactivar", () => { p.active = false; renderList(); toast(`«${p.name}» desactivado.`, { undo: () => { p.active = true; renderList(); } }); }, btn);
+    else { p.active = true; renderList(); toast(`«${p.name}» activado.`); } };
+}
+function closeMenu(ret = true) { const m = $("#rowmenu"); if (m.hidden) return; m.hidden = true; if (menuTrigger) { menuTrigger.setAttribute("aria-expanded", "false"); if (ret) menuTrigger.focus(); } }
+$("#rowmenu").addEventListener("keydown", e => {
+  const items = $$("[role=menuitem]", e.currentTarget); const i = items.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  if (e.key === "ArrowUp") { e.preventDefault(); items[(i + items.length - 1) % items.length].focus(); }
+  if (e.key === "Escape") { e.preventDefault(); closeMenu(); }
+  if (e.key === "Tab") closeMenu(false);
+});
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#rowmenu, [data-menu]")) closeMenu(false); });
+
+/* Diálogo de confirmación genérico */
+function confirmDlg(title, body, okText, onOk, returnTo) {
+  const d = $("#dlg-confirm");
+  $("#dc-title").textContent = title; $("#dc-body").innerHTML = `<p>${body}</p>`; $("#dc-ok").textContent = okText;
+  d.returnValue = ""; d.showModal(); $("#dc-cancel").focus();
+  d.onclose = () => { if (d.returnValue === "ok") onOk(); if (returnTo && document.contains(returnTo)) returnTo.focus(); else $("#h-list").focus(); };
+}
+
+/* Acciones masivas */
+function selectedProducts() { return S.allMatching ? filtered() : P.filter(p => S.sel.has(p.id)); }
+$("#bulk-cat").onclick = () => {
+  const n = selectedProducts().length, d = $("#dlg-cat");
+  $("#dk-title").textContent = `Cambiar la categoría de ${n} ${n === 1 ? "producto" : "productos"}`;
+  d.returnValue = ""; d.showModal(); $("#dk-select").focus();
+  d.onclose = () => { if (d.returnValue === "ok") { const sel = selectedProducts(); const prev = sel.map(p => [p, p.cat]); const c = +$("#dk-select").value; sel.forEach(p => p.cat = c);
+    S.sel.clear(); S.allMatching = false; S.mSelect = false; renderList(); updateScrollPadding(); $("#h-list").focus();
+    toast(`Categoría cambiada en ${sel.length} productos.`, { undo: () => { prev.forEach(([p, c0]) => p.cat = c0); renderList(); } }); } else $("#bulk-cat").focus(); };
+};
+$("#bulk-off").onclick = () => {
+  const sel = selectedProducts().filter(p => p.active), withStock = sel.filter(p => p.avail > 0).length;
+  if (!sel.length) { toast("Los productos elegidos ya están inactivos.", { info: true }); return; }
+  confirmDlg(`¿Desactivar ${sel.length} ${sel.length === 1 ? "producto" : "productos"}?`,
+    `No se podrán usar en compras, combos ni pedidos nuevos. Lo ya registrado no cambia.${withStock ? `<br><strong style="color:var(--foreground)">${withStock} todavía tienen stock.</strong>` : ""}`,
+    `Desactivar ${sel.length}`, () => { sel.forEach(p => p.active = false); S.sel.clear(); S.allMatching = false; S.mSelect = false; renderList(); updateScrollPadding();
+      toast(`${sel.length} productos desactivados.`, { undo: () => { sel.forEach(p => p.active = true); renderList(); } }); }, $("#h-list"));
+};
+
+/* Panel lateral de edición (no modal, ≥ 1024 px) */
+let panelTrigger = null;
+function openPanel(id, trigger) {
+  if (!isWide()) { go("form", { id }); return; }
+  if (S.panelId && S.dirty && S.panelId !== id) {
+    confirmDlg("¿Descartar los cambios?", "Lo que has escrito en este producto no se guardará.", "Descartar", () => { S.dirty = false; openPanel(id, trigger); }, trigger); return;
+  }
+  const p = P.find(x => x.id === id); S.panelId = id; S.dirty = false; panelTrigger = trigger;
+  const el = $("#panel"); el.hidden = false; $("#list-layout").classList.add("has-panel");
+  el.innerHTML = `<div class="sp-head"><h2 id="panel-title" tabindex="-1">Editar «${esc(p.name)}»<p>${p.sku ? "SKU " + esc(p.sku) : p.variants + " variantes"} · se queda abierto mientras revisas la tabla</p></h2>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" id="panel-x" aria-label="Cerrar el panel">${ico("x")}</button></div>
+    <form id="qform" novalidate>
+      <div class="err-summary" id="q-sum" tabindex="-1" role="alert" hidden><h2 style="font-size:0.9375rem">${ico("alert")}<span></span></h2><ul></ul></div>
+      <div class="field"><label class="label" for="q-name">Nombre <span class="opt">(obligatorio)</span></label><p class="error" id="q-name-err" hidden></p><input class="input" id="q-name" value="${esc(p.name)}" aria-describedby="q-name-err"></div>
+      <div class="field"><label class="label" for="q-cat">Categoría</label><select class="select" id="q-cat">${CATS.map((c, i) => `<option value="${i}" ${i === p.cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
+      <fieldset class="field"><legend class="label">Precio de venta de referencia</legend><p class="error" id="q-price-err" hidden></p>
+        <div class="money"><label class="sr-only" for="q-price">Importe</label><input class="input num" id="q-price" inputmode="decimal" value="${String(p.price.toFixed(2)).replace(".", ",")}" aria-describedby="q-price-err">
+        <label class="sr-only" for="q-cur">Moneda</label><select class="select" id="q-cur"><option ${p.cur === "USD" ? "selected" : ""}>USD</option><option ${p.cur === "CUP" ? "selected" : ""}>CUP</option></select></div></fieldset>
+      <div class="field"><label class="label" for="q-min">Stock mínimo</label><p class="help" id="q-min-help">0 = sin aviso.</p><p class="error" id="q-min-err" hidden></p><input class="input num" id="q-min" inputmode="decimal" value="${p.min}" aria-describedby="q-min-help q-min-err"></div>
+      <div><h3 style="font-size:0.9375rem;font-weight:700;margin-bottom:0.5rem">Stock</h3><dl class="stockbox"><div><dt>Físico</dt><dd>${p.avail + 2} ${p.unit}</dd></div><div><dt>Reservado</dt><dd>2 ${p.unit}</dd></div><div><dt>Disponible</dt><dd>${p.avail} ${p.unit}</dd></div></dl>
+        <p class="help" style="margin-top:0.375rem">${stockBadge(p) || ""} Se actualiza con las compras y ventas.</p></div>
+    </form>
+    <div class="sp-foot"><a href="#" data-go="form" data-id="${p.id}" style="font-size:0.875rem">Abrir ficha completa</a>
+      <span style="display:flex;gap:0.5rem"><button type="button" class="btn btn-outline" id="q-cancel">Cancelar</button><button type="submit" form="qform" class="btn btn-default">Guardar</button></span></div>`;
+  renderList();
+  $("#panel-title").focus();
+  $("#qform").addEventListener("input", () => S.dirty = true);
+  $("#panel-x").onclick = () => closePanel(); $("#q-cancel").onclick = () => closePanel();
+  $("#qform").onsubmit = e => { e.preventDefault(); saveQuick(p); };
+  updateScrollPadding();
+}
+function closePanel(silent) {
+  if (!S.panelId) return;
+  if (!silent && S.dirty) { confirmDlg("¿Descartar los cambios?", "Lo que has escrito en este producto no se guardará.", "Descartar", () => { S.dirty = false; closePanel(); }, panelTrigger); return; }
+  const id = S.panelId; S.panelId = null; S.dirty = false; $("#panel").hidden = true; $("#list-layout").classList.remove("has-panel");
+  if (!silent) { renderList(); const b = $(`[data-edit="${id}"]`); (b || $("#h-list")).focus(); }
+}
+$("#panel").addEventListener("keydown", e => { if (e.key === "Escape" && !$("#dlg-confirm").open) { e.preventDefault(); closePanel(); } });
+function saveQuick(p) {
+  const errs = [];
+  const name = $("#q-name").value.trim(), price = $("#q-price").value.trim(), min = $("#q-min").value.trim();
+  setErr("q-name", !name ? "Escribe el nombre del producto." : null, errs);
+  setErr("q-price", price && !/^\d+([.,]\d{1,2})?$/.test(price) ? "Escribe un número igual o mayor que 0, con hasta 2 decimales." : null, errs);
+  setErr("q-min", min && !/^\d+([.,]\d{1,3})?$/.test(min) ? "Escribe un número igual o mayor que 0, con hasta 3 decimales." : null, errs);
+  const sum = $("#q-sum");
+  if (errs.length) { sum.hidden = false; $("span", sum).textContent = errs.length === 1 ? "Hay 1 problema que corregir" : `Hay ${errs.length} problemas que corregir`;
+    $("ul", sum).innerHTML = errs.map(([id, m]) => `<li><a href="#${id}">${m}</a></li>`).join(""); sum.focus(); return; }
+  sum.hidden = true;
+  p.name = name; p.cat = +$("#q-cat").value; p.price = price ? +price.replace(",", ".") : 0; p.cur = $("#q-cur").value; p.min = min ? +min.replace(",", ".") : 0;
+  S.dirty = false; closePanel(); toast("Cambios guardados.");
+}
+
+/* ======================= FORMULARIO ======================= */
+function prepareForm(id) {
+  S.formId = id;
+  const p = id ? P.find(x => x.id === id) : null;
+  $("#h-form").textContent = p ? `Editar «${p.name}»` : "Nuevo producto";
+  $("#err-summary").hidden = true;
+  ["name", "sku", "cat", "price", "min"].forEach(f => setErr("f-" + f, null));
+  if (p) { $("#f-name").value = p.name; $("#f-sku").value = p.sku; $("#f-cat").value = p.cat; $("#f-price").value = p.price.toFixed(2).replace(".", ","); $("#f-cur").value = p.cur; $("#f-unit").value = p.unit; $("#f-min").value = p.min; }
+  else { // Datos de ejemplo con errores para la demostración
+    $("#f-name").value = ""; $("#f-sku").value = "ARRÓZ-5LB"; $("#f-cat").value = ""; $("#f-price").value = "3,555"; $("#f-cur").value = "USD"; $("#f-unit").value = "u"; $("#f-min").value = "10"; }
+  $("#f-stock-note").textContent = p ? `Disponible: ${p.avail} ${p.unit}. Se actualiza con las compras y ventas.` : "El stock empieza en 0 y se actualiza con las compras y ventas.";
+  document.title = (p ? "Editar producto" : "Nuevo producto") + " · Cuartico";
+}
+function setErr(id, msg, list) {
+  const input = $("#" + id), err = $("#" + id + "-err");
+  if (!input || !err) return;
+  if (msg) { input.setAttribute("aria-invalid", "true"); err.hidden = false; err.innerHTML = `${ico("alert")}<span><span class="sr-only">Error: </span>${msg}</span>`; list && list.push([id, msg]); }
+  else { input.removeAttribute("aria-invalid"); err.hidden = true; err.innerHTML = ""; }
+}
+$("#pform").addEventListener("submit", e => {
+  e.preventDefault();
+  const errs = [];
+  const name = $("#f-name").value.trim(), sku = $("#f-sku").value.trim(), price = $("#f-price").value.trim(), min = $("#f-min").value.trim();
+  setErr("f-name", !name ? "Escribe el nombre del producto." : name.length < 2 ? "El nombre debe tener al menos 2 caracteres." : null, errs);
+  setErr("f-sku", sku && !/^[A-Za-z0-9._-]+$/.test(sku) ? "Usa solo letras sin tilde, números, punto (.), guion (-) o guion bajo (_)." : null, errs);
+  setErr("f-cat", !$("#f-cat").value ? "Elige una categoría." : null, errs);
+  setErr("f-price", price && !/^\d+([.,]\d{1,2})?$/.test(price) ? "Escribe un número igual o mayor que 0, con hasta 2 decimales." : null, errs);
+  setErr("f-min", min && !/^\d+([.,]\d{1,3})?$/.test(min) ? "Escribe un número igual o mayor que 0, con hasta 3 decimales." : null, errs);
+  const sum = $("#err-summary"), base = (S.formId ? "Editar producto" : "Nuevo producto") + " · Cuartico";
+  if (errs.length) {
+    $("#err-title span").textContent = errs.length === 1 ? "Hay 1 problema que corregir" : `Hay ${errs.length} problemas que corregir`;
+    $("#err-list").innerHTML = errs.map(([id, m]) => `<li><a href="#${id}">${m}</a></li>`).join("");
+    sum.hidden = false; document.title = "Error: " + base;
+    sum.scrollIntoView({ block: "start" }); sum.focus({ preventScroll: true });
+    return;
+  }
+  sum.hidden = true; document.title = base;
+  const b = $("#f-submit"); b.disabled = true; b.setAttribute("aria-busy", "true"); b.innerHTML = `<span class="spinner" aria-hidden="true"></span>Guardando…`;
+  setTimeout(() => {
+    b.disabled = false; b.removeAttribute("aria-busy"); b.textContent = "Guardar producto";
+    const data = { name, sku, cat: +$("#f-cat").value, price: price ? +price.replace(",", ".") : 0, cur: $("#f-cur").value, unit: $("#f-unit").value, min: min ? +min.replace(",", ".") : 0 };
+    if (S.formId) { Object.assign(P.find(x => x.id === S.formId), data); toast("Cambios guardados."); }
+    else { P.unshift({ id: Date.now(), avail: 0, active: true, ...data }); toast(`Producto «${name}» creado.`); }
+    S.q = ""; S.cat = ""; S.stock = ""; S.status = "active"; S.page = 1; go("list");
+  }, 900);
+});
+// Enlaces del resumen: llevan al campo (el scroll-padding evita que quede debajo de la barra fija: WCAG 2.4.11)
+document.addEventListener("click", e => {
+  const a = e.target.closest(".err-summary a[href^='#']");
+  if (!a) return; e.preventDefault();
+  const f = document.getElementById(a.getAttribute("href").slice(1));
+  const fld = f.closest(".field") || f; fld.scrollIntoView({ block: "start" }); f.focus({ preventScroll: true });
+});
+
+/* ======================= COMMAND PALETTE ======================= */
+const CMD_BASE = [
+  { g: "Ir a", t: "Inicio", i: "home", run: () => go("dash") },
+  { g: "Ir a", t: "Productos", i: "box", run: () => go("list") },
+  { g: "Ir a", t: "Pedidos", i: "bag", hint: "próximamente", run: notIncluded },
+  { g: "Ir a", t: "Combos", i: "gift", hint: "próximamente", run: notIncluded },
+  { g: "Ir a", t: "Compras", i: "truck", hint: "HU-04", run: notIncluded },
+  { g: "Acciones", t: "Nuevo producto", i: "plus", run: () => go("form") },
+  { g: "Acciones", t: "Registrar compra", i: "truck", hint: "HU-04", run: notIncluded },
+  { g: "Acciones", t: "Cambiar a modo oscuro / claro", i: "moon", run: () => $("[data-theme-btn]").click() },
+];
+let cmdItems = [], cmdIdx = 0;
+function renderCmd() {
+  const q = $("#cmdk-q").value.trim().toLowerCase();
+  const prods = P.filter(p => p.active).map(p => ({ g: "Productos", t: p.name, i: "box", hint: p.sku, run: () => { go("list"); setTimeout(() => openPanel(p.id, null), 0); } }));
+  cmdItems = [...CMD_BASE, ...prods].filter(c => !q || c.t.toLowerCase().includes(q) || (c.hint || "").toLowerCase().includes(q));
+  if (!q) cmdItems = cmdItems.filter(c => c.g !== "Productos" || cmdItems.indexOf(c) < CMD_BASE.length + 4);
+  cmdIdx = Math.min(cmdIdx, Math.max(0, cmdItems.length - 1));
+  let g = "", html = "";
+  cmdItems.forEach((c, i) => { if (c.g !== g) { g = c.g; html += `<div class="cmdk-group" role="presentation">${g}</div>`; }
+    html += `<div class="cmdk-item" role="option" id="cmd-${i}" data-i="${i}" aria-selected="${i === cmdIdx}">${ico(c.i)}<span>${esc(c.t)}</span>${c.hint ? `<span class="hint">${esc(c.hint)}</span>` : ""}</div>`; });
+  $("#cmdk-list").innerHTML = html || `<p class="cmdk-empty">Sin resultados para «${esc(q)}».</p>`;
+  $("#cmdk-q").setAttribute("aria-activedescendant", cmdItems.length ? `cmd-${cmdIdx}` : "");
+  const sel = $(`#cmd-${cmdIdx}`); if (sel) sel.scrollIntoView({ block: "nearest" });
+}
+function openCmd() { if (isCompact()) return; const d = $("#cmdk"); if (d.open) return; $("#cmdk-q").value = ""; cmdIdx = 0; renderCmd(); d.showModal(); $("#cmdk-q").focus(); }
+function runCmd(i) { const c = cmdItems[i]; if (!c) return; $("#cmdk").close(); c.run(); }
+$("#cmdk-open").onclick = openCmd;
+$("#cmdk-q").addEventListener("input", () => { cmdIdx = 0; renderCmd(); });
+$("#cmdk-q").addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") { e.preventDefault(); cmdIdx = (cmdIdx + 1) % Math.max(1, cmdItems.length); renderCmd(); }
+  if (e.key === "ArrowUp") { e.preventDefault(); cmdIdx = (cmdIdx - 1 + cmdItems.length) % Math.max(1, cmdItems.length); renderCmd(); }
+  if (e.key === "Enter") { e.preventDefault(); runCmd(cmdIdx); }
+});
+$("#cmdk-list").addEventListener("click", e => { const it = e.target.closest("[data-i]"); if (it) runCmd(+it.dataset.i); });
+$("#cmdk").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("#cmdk").addEventListener("close", () => { if (S.screen && !$("#dlg-confirm").open) { const b = $("#cmdk-open"); if (document.activeElement === document.body) b.focus(); } });
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); } });
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+$$("[data-kbd]").forEach(k => k.textContent = isMac ? "⌘K" : "Ctrl K");
+
+/* ======================= MIGAS ======================= */
+function renderCrumbs() {
+  // NN/g: sin migas en páginas de 1 nivel; la página actual no es enlace.
+  const c = $("#crumbs");
+  if (S.screen !== "form") { c.innerHTML = ""; c.hidden = true; return; }
+  c.hidden = false;
+  c.innerHTML = `<ol><li><a href="#" data-go="list">Productos</a></li><li><span aria-current="page">${S.formId ? esc(P.find(p => p.id === S.formId).name) : "Nuevo producto"}</span></li></ol>`;
+}
+
+/* ======================= SCROLL-PADDING (WCAG 2.4.11) ======================= */
+function updateScrollPadding() {
+  const r = document.documentElement.style;
+  const compact = isCompact();
+  let top = 16, bottom = 16;
+  if (compact) { top += 56; bottom += 64; if (S.screen === "list") top += 52; if (S.screen === "list") bottom += 72; }
+  else if (S.screen === "list" && S.data === "normal") top += 52 + 44;
+  r.setProperty("--sp-top", top + "px"); r.setProperty("--sp-bottom", bottom + "px");
+}
+
+/* ======================= RENDER GENERAL ======================= */
+function render() {
+  $$("[data-screen]").forEach(s => s.hidden = s.dataset.screen !== S.screen);
+  $$(".nav a, .bottomnav a").forEach(a => a.dataset.go === S.screen || (S.screen === "form" && a.dataset.go === "list") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $$("[data-slow]").forEach(x => x.hidden = S.data !== "slow" || S.screen === "form");
+  $$("[data-admin]").forEach(x => x.hidden = S.role !== "ADMIN");
+  $$("[data-rolelabel]").forEach(x => x.textContent = S.role === "ADMIN" ? "Administradora" : "Operadora");
+  $$("[data-fab]").forEach(x => x.hidden = S.screen !== "list" || S.mSelect);
+  if (S.screen === "dash") { renderDash(); document.title = "Inicio · Cuartico"; }
+  if (S.screen === "list") { renderList(); document.title = "Productos · Cuartico"; }
+  renderCrumbs(); updateScrollPadding();
+}
+
+/* ======================= BARRA DEL PROTOTIPO ======================= */
+function syncProto() {
+  const vals = { screen: S.screen, mode: S.mode, theme: document.documentElement.dataset.theme, data: S.data, role: S.role };
+  $$("[data-proto]").forEach(g => $$("button", g).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === vals[g.dataset.proto])));
+}
+$$("[data-proto]").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const k = g.dataset.proto, v = b.dataset.v;
+  if (k === "screen") go(v, { noFocus: true });
+  if (k === "mode") { S.mode = v; $("#frame").classList.toggle("is-mobile", v === "mobile"); document.documentElement.dataset.compact = v === "mobile" ? "1" : "0"; closePanel(true); S.mFilters = false; render(); writeHash(); }
+  if (k === "theme") setTheme(v);
+  if (k === "data") { S.data = v; S.sel.clear(); S.allMatching = false; closePanel(true); render(); }
+  if (k === "role") { S.role = v; S.sel.clear(); S.allMatching = false; render(); }
+  syncProto();
+}));
+function writeHash() { history.replaceState(null, "", `#s=${S.screen}&w=${S.mode}`); }
+new ResizeObserver(() => { if (S.screen === "list") renderList(); updateScrollPadding(); if (!isWide()) closePanel(true); document.documentElement.dataset.compact = isCompact() ? "1" : "0"; }).observe($("#frame"));
+
+/* ======================= ARRANQUE ======================= */
+(function init() {
+  fillCatSelects();
+  let t = null; try { t = localStorage.getItem("cuartico.theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  setTheme(t, false);
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (["dash", "list", "form"].includes(h.get("s"))) S.screen = h.get("s");
+  if (h.get("w") === "mobile") { S.mode = "mobile"; $("#frame").classList.add("is-mobile"); }
+  if (S.screen === "form") prepareForm(null);
+  render(); syncProto();
+})();
+</script>
+</body>
+</html>

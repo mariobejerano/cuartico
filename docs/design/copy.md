@@ -1,6 +1,6 @@
 # Textos de interfaz (es / en) — Sprints 1 a 3
 
-> Responsable: Lienzo · **Estado: §1–7 aprobadas por la supervisión (2026-11-07); §8–10 (Sprint 2) Aprobado (2026-11-09); §11 (Sprint 3, tema) aprobada (2026-11-26).** v0.2.2 (2026-12-08): se añade `products.badge_active` (§5) y se cambian `login.show_password` / `login.hide_password` (§3, aprobado para la fase 6).
+> Responsable: Lienzo · **Estado: §1–7 aprobadas por la supervisión (2026-11-07); §8–10 (Sprint 2) Aprobado (2026-11-09); §11 (Sprint 3, tema) aprobada (2026-11-26); §12 (mockup 2026) aprobada (2026-12-16).** v0.2.2 (2026-12-08): se añade `products.badge_active` (§5) y se cambian `login.show_password` / `login.hide_password` (§3, aprobado para la fase 6). v0.3 (2026-12-16): §12, con los textos separados en (A) PR de seguimiento y (B) con su historia.
 > Complementa el [§9 del design system](design-system.md#9-textos-de-interfaz-comunes-sin-cambios) (textos comunes).
 > Las claves son orientativas para `react-i18next` (Forja-Front fija la estructura); **el texto sí es el propuesto**.
 > Los prototipos usan exactamente estas claves: [`login.html`](prototypes/login.html) y [`products.html`](prototypes/products.html).
@@ -533,3 +533,88 @@ vacía esos campos); si llegara, se ve la alerta genérica con este `detail`.
 
 En inglés, "Switch to…" (no "Toggle…", que es jerga y no dice a qué cambia). Las dos claves de estado son recomendadas
 pero prescindibles: si la supervisión prefiere menos claves, se quitan y queda solo el cambio de etiqueta del botón.
+
+## 12. Mockup 2026 (v0.3) · **Aprobado (2026-12-16)**
+
+> Textos del [mockup 2026](mockup-2026.md#6-textos-nuevos-es--en), aprobado por la supervisión el 2026-12-16, ya ajustados a las claves que existen.
+> Design system: [§15](design-system.md#15-v03-mockup-2026-aprobado-2026-12-16). **(A)** = entran en el PR de seguimiento de `cuartico-web`; **(B)** = se añaden con su historia (no los metas antes: serían claves sin uso).
+> Cambios respecto a la tabla del mockup: `filters.clear` → se reutiliza `common.clear_filters` (§1); la paginación reutiliza `common.previous`, `common.next`, `common.page_of` y `common.pagination`; `table.density*` se descarta (D3: sin selector).
+
+### 12.1 (A) Formularios: validación al enviar y resumen de errores
+
+| Clave | es | en | Dónde |
+|---|---|---|---|
+| `form.error_summary_one` / `_other` | Hay 1 problema que corregir / Hay {{count}} problemas que corregir | There is 1 problem to fix / There are {{count}} problems to fix | Título del resumen (§7.16) |
+| `form.error_summary_help` | Pulsa cada error para ir al campo. | Select each error to go to the field. | Debajo del título, 14 px `muted-foreground` |
+| `form.error_title_prefix` | Error: | Error: | Delante de `document.title` (con un espacio detrás) |
+
+**Mensajes concretos por campo** (sustituyen a `validation.required` en esos campos). Criterio: verbo que dice qué hacer («Escribe», «Elige») + qué campo, porque en el resumen se leen sin el campo al lado.
+
+| Clave | es | en |
+|---|---|---|
+| `products.name_required` | Escribe el nombre del producto. | Enter the product name. |
+| `products.category_required` | Elige una categoría. | Choose a category. |
+| `products.unit_required` | Elige la unidad de medida. | Choose the unit of measure. |
+| `products.currency_required` | Elige la moneda del precio. | Choose the price currency. |
+| `products.amount_required` | Escribe el importe o deja también la moneda vacía. | Enter the amount or leave the currency empty too. |
+| `categories.name_es_required` | Escribe el nombre en español. | Enter the name in Spanish. |
+| `categories.type_required` | Elige el tipo de producto. | Choose the product type. |
+
+> Ya eran concretos y no cambian: `login.username_required`, `login.password_required`, `product.sku_pattern`, `product.price_format`, `product.min_stock_format`, `product.warranty_format`, `variant.options_required`, `variants.required`.
+> `products.currency_required` y `products.amount_required` cubren en el cliente la regla de `product.price_currency_mismatch` (precio sin moneda o moneda sin precio), cada uno en su campo.
+> **Cambiar contraseña** y cualquier otro campo obligatorio que hoy muestre `validation.required`: Forja-Front propone el mensaje con el mismo criterio («Escribe tu contraseña actual.» / "Enter your current password.") y Lienzo lo revisa en el PR.
+
+### 12.2 (A) Filtros activos y filtros en móvil
+
+| Clave | es | en | Dónde |
+|---|---|---|---|
+| `filters.active` | Filtros activos: | Active filters: | Delante de los chips |
+| `filters.remove` | Quitar filtro {{label}} | Remove filter {{label}} | `aria-label` del chip; `{{label}}` es el texto del chip |
+| `filters.chip_search` | Búsqueda: «{{q}}» | Search: "{{q}}" | Chip |
+| `filters.chip_type` | Tipo: {{type}} | Type: {{type}} | Chip |
+| `filters.chip_category` | Categoría: {{name}} | Category: {{name}} | Chip (`{{name}}` = la ruta, como en la tabla) |
+| `filters.chip_status` | Estado: {{status}} | Status: {{status}} | Chip (`{{status}}` = `products.status_inactive` / `status_all`) |
+| `common.clear_filters` *(ya existe, §1)* | Limpiar filtros | Clear filters | Al final de los chips |
+| `filters.button` | Filtros | Filters | Botón de móvil |
+| `filters.button_aria_one` / `_other` | Filtros, 1 activo / Filtros, {{count}} activos | Filters, 1 active / Filters, {{count}} active | `aria-label` del botón cuando hay filtros |
+
+### 12.3 (A) Paginación
+
+| Clave | es | en | Dónde |
+|---|---|---|---|
+| `common.pagination_label` | Paginación | Pagination | `aria-label` del `<nav>` |
+| `common.page_n` | Página {{page}} | Page {{page}} | `aria-label` de cada número |
+| `common.previous_page` | Página anterior | Previous page | `aria-label` del botón ‹ en móvil |
+| `common.next_page` | Página siguiente | Next page | `aria-label` del botón › en móvil |
+
+> Ya existen y se reutilizan: `common.previous` / `common.next` (botones de escritorio), `common.page_of` («Página 1 de 3», móvil) y `common.pagination` («Mostrando 1–20 de 134»).
+
+### 12.4 (B) Para más adelante (no añadir aún a los archivos de traducción)
+
+| Clave | es | en | Historia |
+|---|---|---|---|
+| `products.stock_filter` / `products.stock_low_or_out` | Stock / Bajo o sin stock | Stock / Low or out of stock | HU-04 |
+| `filters.chip_stock` | Stock: bajo o sin stock | Stock: low or out of stock | HU-04 |
+| `bulk.selected_one` / `_other` | 1 seleccionado / {{count}} seleccionados | 1 selected / {{count}} selected | Pedidos |
+| `bulk.select_all_matching` | Seleccionar los {{count}} | Select all {{count}} | Pedidos |
+| `bulk.clear` | Quitar la selección | Clear selection | Pedidos |
+| `bulk.row_actions_disabled` | Quita la selección para usar las acciones de fila | Clear the selection to use row actions | Pedidos |
+| `bulk.select_mode` | Seleccionar | Select | Pedidos (móvil) |
+| `bulk.change_category` / `_title` | Cambiar categoría / Cambiar la categoría de {{count}} productos | Change category / Change the category of {{count}} products | Si se necesita en productos |
+| `bulk.deactivate_title` | ¿Desactivar {{count}} productos? | Deactivate {{count}} products? | Si se necesita en productos |
+| `bulk.deactivated` | {{count}} productos desactivados. | {{count}} products deactivated. | Si se necesita en productos |
+| `panel.edit_title` / `panel.close` / `panel.open_full` | Editar «{{name}}» / Cerrar el panel / Abrir ficha completa | Edit "{{name}}" / Close panel / Open full record | HU-04 |
+| `cmdk.trigger` / `cmdk.placeholder` | Buscar o ir a… / Pantallas, acciones o productos… | Search or go to… / Screens, actions or products… | ≥ 5 módulos |
+| `cmdk.group_go` / `_actions` / `_products` | Ir a / Acciones / Productos | Go to / Actions / Products | ≥ 5 módulos |
+| `cmdk.no_results` | Sin resultados para «{{q}}». | No results for "{{q}}". | ≥ 5 módulos |
+| `dashboard.orders_to_handle` | Pedidos por atender | Orders to handle | HU-10 |
+| `dashboard.receivable` | Por cobrar | Receivable | HU-10 |
+| `dashboard.low_stock` | Stock bajo | Low stock | HU-10 |
+| `dashboard.sales_7d` | Ventas 7 días | Sales, last 7 days | HU-10 |
+| `dashboard.usd_eq` | USD eq. | USD eq. | HU-10 |
+| `dashboard.rate_today` | Tasa del día: 1 USD = {{rate}} CUP ({{time}}) | Today's rate: 1 USD = {{rate}} CUP ({{time}}) | HU-10 |
+| `dashboard.older_than` | {{count}} llevan más de 2 días | {{count}} older than 2 days | HU-10 |
+| `dashboard.empty_title` / `_body` | Aquí verás cómo va el negocio / Cuando registres productos, compras y pedidos, este resumen te dirá qué pedidos atender, cuánto te deben y qué se está agotando. | This is where you'll see how the business is doing / Once you record products, purchases and orders, this summary will show which orders to handle, what you're owed and what's running out. | HU-10 (sustituirá a `home.empty`) |
+| `dashboard.module_error` | No se pudieron cargar los pedidos. El resto del resumen está al día. | We couldn't load the orders. The rest of the summary is up to date. | HU-10 (una por módulo) |
+
+> Los textos de (B) quedan aprobados como redacción, pero la historia puede ajustarlos (p. ej. lo que Faro decida sobre «por atender» y «USD eq.»). Si cambian, se revisan en su historia.

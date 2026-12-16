@@ -1,11 +1,12 @@
-# Design system de Cuartico (v0.2.2)
+# Design system de Cuartico (v0.3)
 
 > Responsable: Lienzo · Sprint 3 (TT-19) · **Estado: la base v0.2 la aprobó la supervisión el 2026-11-26.** Las revisiones posteriores no son aprobaciones nuevas:
 > v0.2.1 (2026-12-08) alinea §7.9, §7.11 y §7.13 con el código mergeado (PR #20). v0.2.2 (2026-12-08) alinea el documento con las fases 3 y 4 (PR #22 y develop `ea3a8ec`), documenta el botón de contraseña con icono (aprobado por la supervisión para la fase 6) y recoge **tres cambios aprobados por la supervisión el 2026-12-08** para la fase 6 ([§14](#14-aprobación-de-la-supervisión-v022)). Ver Historial.
+> **v0.3 (2026-12-16)** recoge el [mockup 2026](mockup-2026.md), **aprobado por la supervisión el 2026-12-16** (decisiones D1–D8), y cierra las dudas de la fase 6 (PR #26). Cada cambio va marcado **(A)** = se implementa ya en un PR de seguimiento, o **(B)** = espera a su historia. Resumen y lista para Forja-Front en [§15](#15-v03-mockup-2026-aprobado-2026-12-16).
 > Base aprobada: propuesta B, tema claro y oscuro, botón sol/luna, densidad, badge «Activo» y filtro segmentado
 > ([redesign-proposals.md §6](redesign-proposals.md#6-decisiones-de-la-supervisión-2026-11-13), 2026-11-13).
 > Técnica: [ADR-004](../analysis/adr/ADR-004-tailwind-shadcn.md) (Tailwind v4 + shadcn/ui sobre Base UI, CSP intacta, sin Sonner); si algo de aquí lo contradice, manda el ADR.
-> Tokens: [`tokens.css`](tokens.css) v0.2 · Prototipo de referencia: [`prototypes/redesign-proposals.html`](prototypes/redesign-proposals.html) (propuesta B).
+> Tokens: [`tokens.css`](tokens.css) v0.3 · Prototipos de referencia: [`prototypes/redesign-proposals.html`](prototypes/redesign-proposals.html) (propuesta B) y [`prototypes/mockup-2026.html`](prototypes/mockup-2026.html) (v0.3).
 > v0.1 (aprobada 2026-11-05) queda sustituida por este documento. Cada sección indica **[Sustituye a v0.1]**, **[Nuevo]** o **[Sin cambios]**.
 
 Este documento define la base visual del panel interno **`cuartico-web`**. La tienda **Combazo** (fase 2) reutilizará
@@ -49,7 +50,7 @@ la misma estructura de tokens con otra identidad (ver [§12](#12-preparado-para-
 |---|---|---|---|
 | **Valores** | `tokens.css` §1–3 (`:root` y bloques oscuros) | `--primary: #0f766e` | Los bloques de tema. Mismo nombre en claro y oscuro. |
 | **Puente Tailwind** | `tokens.css` §5 (`@theme inline`, `@custom-variant dark`) | `--color-primary: var(--primary)` | Genera utilidades: `bg-primary`, `text-muted-foreground`, `rounded-xl`, `h-control`. |
-| **Alias v0.1** | `tokens.css` §6 | `--color-text: var(--foreground)` | Solo el CSS antiguo (`@layer legacy`) mientras dura la migración. **Se borran en la fase 6.** |
+| ~~Alias v0.1~~ | **Retirados en v0.3** | `--color-text: var(--foreground)` | La fase 6 (PR #26) dejó la app sin código que los use. El bloque se movió a [`prototypes/legacy-aliases.css`](prototypes/legacy-aliases.css), que solo cargan los prototipos de los Sprints 1 y 2 para seguir viéndose como se aprobaron. **No se copia a `cuartico-web`.** |
 
 **Temas** (detalle de conmutación en §7.12):
 - Claro por defecto. Sin elección guardada, sigue `prefers-color-scheme` (bloque `@media` de `tokens.css`).
@@ -58,13 +59,17 @@ la misma estructura de tokens con otra identidad (ver [§12](#12-preparado-para-
 
 **Uso en React (Forja-Front)**
 ```css
-/* src/styles/index.css — único CSS importado en main.tsx (fase 0, PR #18) */
-@layer theme, base, legacy, components, utilities;
+/* src/styles/index.css — único CSS importado en main.tsx (desde la fase 6: con Preflight, sin global.css) */
+@layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
 @import "./tokens.css";                  /* copia de docs/design/tokens.css; SIN capa: @custom-variant no admite estar dentro de @layer */
-@import "./global.css" layer(legacy);   /* CSS v0.1 hasta la fase 6 */
 @import "tailwindcss/utilities.css" layer(utilities);
-/* Sin Preflight ni tw-animate-css hasta la fase 6 de ADR-004: las pantallas sin migrar no cambian. */
+
+@layer base {
+  /* v0.3 (A): nada enfocado queda bajo una barra fija (§5.1) */
+  html { scroll-padding-top: var(--scroll-padding-top); scroll-padding-bottom: var(--scroll-padding-bottom); }
+}
 ```
 ```tsx
 <button className="h-control rounded-md bg-primary px-4 text-control font-medium text-primary-foreground hover:bg-primary-hover">
@@ -130,6 +135,19 @@ Cada estado tiene `-bg` (fondo suave) y `-fg` (texto sobre ese fondo y sobre `ca
 | `transit` | `#ede9fe` + `#5b21b6` **7.57** | `#2e1065` + `#c4b5fd` **8.26** | En camino. Renombrado: `accent` en shadcn es el color de hover. |
 | `neutral` | `#efe9e1` + `#44403c` **8.52** | `#2e2925` + `#e7e0d6` **11.0** | Inactivo, Cancelado, borrador |
 
+### 3.5 Combinaciones nuevas de v0.3 **[Nuevo]**
+
+Sin colores nuevos: solo combinaciones de tokens que el mockup 2026 usa por primera vez ([mockup-2026.md §4](mockup-2026.md#4-contrastes-nuevos-wcag-2x)).
+
+| Combinación | Claro | Oscuro | Uso | Cuándo |
+|---|---|---|---|---|
+| `destructive` sobre `card` (borde de 2 px y enlaces) | 6.47 | 5.98 | Resumen de errores (§7.16) | (A) |
+| `foreground` sobre `muted` | 15.3 | 12.7 | Chips de filtros activos (§7.17) | (A) |
+| `foreground` / `muted-foreground` sobre `brand-subtle` | ≥ 15 / 6.77 | ≥ 13 / ≈ 6.7 | Fila o tarjeta seleccionada (también lleva la casilla marcada) | (B) |
+| `sidebar-foreground` sobre `sidebar` | 9.09 | 15.2 | Barra de acciones masivas (§7.18) | (B) |
+| `primary` sobre `card` (objeto gráfico) | 5.47 | ≥ 9 | Barras del gráfico del dashboard (§7.21) | (B) |
+| `warning-fg` / `danger-fg` sobre `card` (iconos) | 6.37 / ≈ 7.6 | 10.4 / 8.5 | Iconos de stock y «hace 3 días» | (B) |
+
 ---
 
 ## 4. Tipografía **[Sustituye a v0.1: tamaños por densidad y peso de títulos]**
@@ -149,6 +167,9 @@ Cada estado tiene `-bg` (fondo suave) y `-fg` (texto sobre ese fondo y sobre `ca
 | Metadatos no esenciales (auditoría) | 12 px | 12 px | 400 | `text-xs`. Nunca errores. |
 
 Títulos en 700 (`--heading-weight`): en B dan presencia sin fuente propia. Interlineado 1.5 texto / 1.25 títulos.
+
+**Letra de botones, inputs y selects** (v0.3, visto bueno a la fase 6, PR #26): **16 px en móvil y 14 px en escritorio** (`text-control`), como dice la tabla. Hasta la fase 5 salían a 13,3 px: sin Preflight, el navegador aplica a los controles de formulario su propia fuente (`font: 13.333px …`) y no heredan la del documento. Con Preflight heredan, y `text-control` fija el tamaño. Esto es lo que siempre pidió el design system, así que no es un cambio de diseño, sino la corrección de un bug.
+Por qué importa: a 13,3 px iOS hace zoom al enfocar un input en móvil, y en escritorio el texto del botón quedaba más pequeño que el de la tabla.
 El nivel del encabezado (`h1`, `h2`…) lo marca la estructura de la página, y el tamaño, el papel visual: por eso un `h1` puede medir 16 px en una página de estado.
 
 ---
@@ -186,6 +207,20 @@ Por qué: más redondo que v0.1 = más cálido; los badges en píldora se distin
 El toast queda **por encima de todo**, también de la barra inferior y de un diálogo abierto (v0.2.2, decidido tras la fase 4): así se ve el error de una acción confirmada en un diálogo, y como en móvil el toast se coloca por encima de la barra y del botón flotante (§7.9), no los tapa. **Movimiento** (sin cambios): 120–200 ms, 0 con `prefers-reduced-motion`.
 **Breakpoints** (sin cambios, = Tailwind): móvil < 768 (`md`) · tablet 768–1023 · escritorio ≥ 1024 (`lg`).
 
+### 5.1 Scroll-padding bajo las barras fijas **[Nuevo v0.3] (A)**
+
+Al tabular, al pulsar un enlace del resumen de errores o al volver de un diálogo, el navegador desplaza la página para enseñar lo enfocado. Sin `scroll-padding`, ese elemento puede quedar **debajo** de la barra superior, de la barra inferior, del botón flotante «Nuevo» o de la cabecera fija de la tabla. WCAG 2.2 lo pide (2.4.11 *Focus Not Obscured*, AA).
+
+| Token (`tokens.css` §1) | < 768 px | ≥ 768 px | Qué cubre |
+|---|---|---|---|
+| `--scroll-padding-top` | `calc(var(--layout-topbar-height) + 1rem)` = 72 px | 3.75rem = 60 px | Móvil: barra superior de 56 px. Escritorio: cabecera fija de la tabla de 44 px (§7.5). Más 16 px de aire. |
+| `--scroll-padding-bottom` | `calc(var(--layout-bottomnav-height) + 5.5rem + env(safe-area-inset-bottom))` = 152 px + área segura | 1rem = 16 px | Móvil: barra inferior de 64 px + botón flotante «Nuevo» (56 px + 16 px de separación) + 16 px. |
+
+- Regla, una sola vez, en `@layer base` de `index.css`: `html { scroll-padding-top: var(--scroll-padding-top); scroll-padding-bottom: var(--scroll-padding-bottom); }`. Lo que hace scroll es el documento (la barra superior es `sticky`), no un `<main>` con scroll propio. Si eso cambiara, la regla pasa a ese contenedor.
+- Los valores son fijos por ancho, no por pantalla. En las páginas sin botón flotante o sin tabla sobran unos píxeles de margen, y no pasa nada: solo cambia dónde se detiene el desplazamiento. Por qué así: sin JavaScript ni `:has()`, que falla en los Android viejos.
+- Si un día hay más barras fijas (la barra de acciones masivas de §7.18), se suma su altura aquí.
+- Cómo se prueba: a 360 px, en el formulario de producto, tabular hasta el último campo y pulsar cada enlace del resumen de errores. En escritorio, tabular por los enlaces de la tabla con la cabecera fija. Nada enfocado queda tapado.
+
 ---
 
 ## 6. Estados de interacción **[Sustituye a v0.1: foco y deshabilitado]**
@@ -199,7 +234,7 @@ El toast queda **por encima de todo**, también de la barra inferior y de un di�
 | **Seleccionado** | Segmentado: fondo `card` + `shadow-xs` sobre la pista `muted`, texto `foreground` (no seleccionado: `muted-foreground`). | Se lee como «pestaña elegida» sin color de marca. |
 | **Deshabilitado** | Botones `opacity-55`, `cursor-not-allowed`, sin sombra. Inputs: fondo `muted`, borde `border`. `disabled` o `aria-disabled="true"` si debe explicarse. | Exento de contraste, pero legible. |
 | **Cargando** | El botón conserva el ancho, spinner + texto («Guardando…»), `aria-busy="true"`, deshabilitado. | Evita doble envío con red lenta. |
-| **Error** | Borde `destructive` + anillo 1 px, mensaje `text-destructive` 14 px con icono, `aria-invalid` + `aria-describedby`. | Se ve, se lee y se anuncia. |
+| **Error** | Borde `destructive` + anillo 1 px, mensaje `text-destructive` 14 px 500 con icono, `aria-invalid` + `aria-describedby`. **v0.3 (A)**: el mensaje va **encima** del input (entre la ayuda y el campo), no debajo, y solo aparece al enviar (§7.2). | Se ve, se lee y se anuncia. Encima, porque en móvil el teclado tapa lo que hay debajo del campo enfocado (patrón GOV.UK). |
 
 ---
 
@@ -227,11 +262,18 @@ Componentes de shadcn/ui (base **Base UI**) copiados al repo. Al copiarlos: sust
 
 ### 7.2 Input, Label y Field **[Sustituye a v0.1: medidas y foco]**
 
-- Etiqueta visible arriba (`Label`, 14 px, 500) → input → ayuda (`muted-foreground`, 14 px) o error. Nunca placeholder como etiqueta.
+- Orden **(v0.3, A)**: etiqueta visible (`Label`, 14 px, 500) → ayuda (`muted-foreground`, 14 px) → error (si lo hay) → input. Nunca placeholder como etiqueta.
+  Antes la ayuda y el error iban debajo del input. Por qué el cambio: en móvil el teclado y el autocompletado tapan lo que queda bajo el campo enfocado, y así se lee qué pide el campo antes de escribir. `aria-describedby` apunta a la ayuda y al error.
 - `h-control`, `text-control`, `rounded-md`, borde `input`, fondo `card`, `shadow-xs`. Foco y error según §6.
 - «(obligatorio)» / «(opcional)» en texto tras la etiqueta, en `muted-foreground` 400.
 - Importes `inputmode="decimal"` con sufijo de moneda; cantidades `inputmode="numeric"`; sufijo de unidad (`kg`) visible.
-- Validación con React Hook Form + Zod (sin cambios): al salir del campo y al enviar; al enviar, foco al primer error.
+- **Validación (v0.3, decisión D1, A): solo al enviar.** Sustituye a «al salir del campo y al enviar».
+  - React Hook Form con `mode: "onSubmit"` y `reValidateMode: "onSubmit"`. Los errores no se borran mientras se escribe: se recalculan en el siguiente envío.
+    Por qué: el error no salta mientras la persona todavía está escribiendo, y no aparece y desaparece con cada tecla en un móvil lento.
+  - Al enviar con errores: **resumen de errores** arriba del formulario, que recibe el foco (§7.16), y el título del documento empieza por «Error: ». Si el formulario tiene **un solo campo que pueda fallar** (renombrar una categoría, una fila de variante), no hay resumen: el foco va directamente a ese campo y su mensaje se anuncia.
+  - **Mensajes concretos**, que dicen cómo arreglarlo: «Escribe el nombre del producto.», «Elige una categoría.». El genérico `validation.required` («Este campo es obligatorio.») queda solo como último recurso. Por qué: en el resumen se leen los mensajes sin el campo al lado, y tres «Este campo es obligatorio.» seguidos no dicen nada. Textos en [copy.md §12](copy.md#12-mockup-2026-v03--aprobado-2026-12-16).
+  - Los errores de la API (400/409) siguen como en §7.14: al campo si se puede (y entonces también entran en el resumen); si no, `Alert` `danger` arriba.
+  - **Login**: ya validaba solo al enviar. Con D1 deja de haber diferencia entre el código y esta sección (duda d de la fase 6). Tiene dos campos, así que lleva el resumen como el resto.
 
 ### 7.3 Select **[Sin cambios en el criterio]**
 
@@ -250,7 +292,12 @@ contenido y pie. Padding 16 px en móvil, 20 × 24 px en escritorio. Los formula
 ### 7.5 Tabla / listado **[Sustituye a v0.1]**
 
 - **Escritorio (≥ 768 px)**: `<table>` semántica **dentro de una `Card`**. Cabecera 44 px, 14 px 500 `muted-foreground`, divisor `border`.
-  Celdas 14 px, padding 12 × 16 px; hover `muted/50`. Números a la derecha con `tabular-nums`. Primera columna: nombre (enlace, 500) + subtítulo 13 px (SKU o badge «N variantes»).
+  Celdas 14 px; hover `muted/50`. Números a la derecha con `tabular-nums`. Primera columna: nombre (enlace, 500) + subtítulo 13 px (SKU o badge «N variantes»).
+  - **Fila de 48 px (v0.3, decisión D3, A)**: `td` con `height: 3rem` y padding **4 × 16 px** (antes 12 × 16, que daba unos 56 px). Caben las dos líneas (nombre a 14 px / 1.5 + subtítulo a 13 px / 1.35 ≈ 38 px) y el botón de fila de 32 px. Es una altura mínima, no un recorte: si el subtítulo se parte (ruta de categoría larga entre 768 y 1023 px, o en inglés), la fila crece. **Sin selector de densidad**: se añadiría solo si alguien lo pide.
+    Por qué: unas 3 filas más por pantalla en un portátil, sin bajar del objetivo de 32 px de la acción de fila (Carbon usa 48 px para filas de dos líneas).
+  - **Cabecera fija (v0.3, A)**: `th` con `position: sticky; top: 0; z-index: var(--z-sticky)` (10) y fondo `card` (si no, las filas se ven a través). La `Card` que envuelve la tabla pasa de `overflow: hidden` a **`overflow: clip`**: `hidden` crea un contenedor de scroll y `sticky` deja de funcionar. Si la tabla necesita scroll horizontal (tablet estrecha), el contenedor de scroll es otro `div` interno y la cabecera fija se pierde solo en ese caso.
+    `top: 0` porque en ≥ 768 px no hay barra superior. El `--scroll-padding-top` de 60 px (§5.1) evita que una fila enfocada quede bajo esta cabecera.
+    Por qué: en un listado de 20 filas se pierde de vista qué columna es «Disponible» y cuál «Precio».
   Categoría: columna propia desde 1024 px; entre 768 y 1023 px va en el subtítulo, detrás del SKU (`SKU ARR-001 · Alimentos › Granos`).
   Última columna: menú «⋯» (§7.8), o el botón «Editar» directo si el menú solo tendría «Editar» (OPERATOR; ver §7.8, aprobado el 2026-12-08 para la fase 6). Pie de tabla: «Mostrando 1–20 de 134» + paginación.
 - **Móvil (< 768 px)**: **lista de tarjetas** (`<ul>` + `<li class="card">`), no la tabla con `display: block`.
@@ -260,8 +307,14 @@ contenido y pie. Padding 16 px en móvil, 20 × 24 px en escritorio. Los formula
 - **Contador junto al título** (v0.2.2, se queda así tras la fase 4): píldora `bg-muted text-muted-foreground` de 14 px / 500, `rounded-full`, padding horizontal 10 px, con el total («134 productos», `products.results_*`), a la derecha del `h1` (pasa a la línea siguiente si no cabe).
   No es un badge de estado: no lleva punto ni color de estado. Es `aria-hidden` porque la región `role="status"` del listado ya anuncia el total, y se oculta mientras carga o si hay error.
   Por qué: dice de un vistazo cuánto hay sin bajar al pie, y confirma al instante que un filtro ha hecho efecto. Contraste 6.66:1 sobre `muted`.
-- Barra de filtros: búsqueda con icono (ancho completo en móvil), selects nativos (Tipo, Categoría) y filtro de estado segmentado (§7.7).
-- Estados: skeleton de 5 filas/tarjetas (`bg-muted`), vacío (§7.13), error (§7.14), sin resultados («Limpiar filtros»).
+- Barra de filtros: búsqueda con icono (ancho completo en móvil), selects nativos (Tipo, Categoría) y filtro de estado segmentado (§7.7). **v0.3 (A)**: debajo, los chips de filtros activos, y en móvil los filtros plegados tras «Filtros (n)» (§7.17).
+- **Paginación (v0.3, A)**: en servidor, 20 por página (sin cambios), **sin scroll infinito** (con datos caros carga más de lo que se mira y no deja volver a «la página 3»).
+  - **Escritorio**, en el pie de la tarjeta (`border-t`, padding 12 × 16 px, 14 px `muted-foreground`): a la izquierda «Mostrando 1–20 de 134» (`common.pagination`); a la derecha `<nav aria-label="Paginación">` con [‹ Anterior] 1 2 3 … 7 [Siguiente ›]. Botones `ghost` `sm` (32 px), números con `tabular-nums`; la página actual con `aria-current="page"`, fondo `muted`, texto `foreground` 700. Se ven la primera, la última, la actual y sus vecinas; el resto se resume con «…» (no enfocable, `aria-hidden`). Cada número lleva `aria-label` «Página 3». «Anterior» y «Siguiente» se desactivan en los extremos.
+  - **Móvil**, bajo la lista: `[‹]  Página 1 de 3  [›]`, botones `outline` `icon` de 44 px con `aria-label` «Página anterior» / «Página siguiente» y el texto centrado en 14 px `muted-foreground`.
+  - Con 1 sola página no se muestra la navegación (sí «Mostrando 1–8 de 8» en escritorio).
+  - Al cambiar de página: se sube al principio del listado y el foco va al `h1` de la página (`tabindex="-1"`), y la región `role="status"` anuncia «Mostrando 21–40 de 134». Al cambiar un filtro se vuelve a la página 1.
+    Por qué el foco al `h1`: si el foco se queda en «Siguiente», al bajar por la página nueva la persona con lector de pantalla empieza por el final.
+- Estados: skeleton de 5 filas/tarjetas (`bg-muted`), vacío, error y sin resultados («Limpiar filtros»), en §7.14. Sin cambios en v0.3 (ver §7.14).
 
 ### 7.6 Badge **[Sustituye a v0.1]**
 
@@ -317,6 +370,8 @@ El texto siempre está: el color es refuerzo.
 - **Excepción: acciones visibles en las filas de variantes** (v0.2.2, se queda así tras la fase 4). La lista «Tallas y colores» del formulario muestra dos botones `ghost` `sm` por fila («Editar» y, solo ADMIN, «Desactivar»/«Activar», con icono y el nombre de la variante oculto para lectores), no un «⋯».
   Por qué: es una lista corta de trabajo dentro de una pantalla de edición, donde se edita variante tras variante; con los botones a la vista cada acción cuesta un toque. Desactivar una variante no pide confirmación porque se deshace desde el toast («Deshacer»).
   En móvil los botones se colocan a la derecha de la mini-tarjeta y bajan de línea si no caben («Deactivate» en inglés). La regla del menú sigue valiendo para los **listados** (productos, categorías y los que vengan).
+  - **En móvil (< 768 px), siempre apilados** (v0.3, visto bueno a lo que Forja-Front implementó en la fase 6, PR #26, revisado a 360 px). Esto sustituye a «bajan de línea si no caben» de la frase anterior, para que todas las filas se vean iguales. Con ADMIN, «Editar» y «Desactivar»/«Activar» van uno **encima** del otro en la columna derecha de la mini-tarjeta, cada uno de 44 px de alto, con 4 px de separación, alineados al final y **del mismo ancho** (el del más largo), para que formen una columna limpia. «Editar» arriba. Con OPERATOR solo está «Editar», que no cambia.
+    Por qué: a 360 px, en fila, empujaban el nombre de la variante a dos o tres líneas, y con «Deactivate» en inglés no cabían. Apilados, el texto de la variante conserva el ancho y cada botón sigue siendo de 44 px. La mini-tarjeta crece unos 48 px, que es aceptable en una lista corta de trabajo.
 
 ### 7.9 Toast (componente propio, **sin Sonner**) **[Sustituye a v0.1]**
 
@@ -418,6 +473,12 @@ Escritorio ≥1024px                       Móvil <768px (360 px)
 - **Carga**: skeleton `bg-muted` con la forma de filas/tarjetas (pulso de opacidad, 0 con *reduced motion*). A los 10 s: «Está tardando más de lo normal. Revisa tu conexión.» En acciones: spinner en el botón.
 - **Error al cargar**: icono + título + `detail` de la API + [Reintentar]. **Sin conexión / servidor despertando**: `Alert` (`warning-bg` / `info-bg`, `rounded-lg`, icono + título + texto), persistente arriba del contenido.
 - **Errores de formulario de la API (400/409)**: al campo si se puede; si no, `Alert` `danger` arriba del formulario.
+- **v0.3: lo que cambia y lo que no** (mockup 2026, filas 11 y 12):
+  - **(A) Nada cambia en el aspecto ni en los textos** de estos estados. El mockup confirma lo que ya hay: tres vacíos distintos (primer uso con la acción para empezar, sin resultados con «Limpiar filtros» y error con «Código para soporte» y «Reintentar»), el estado **sustituye** a la tabla o la lista, nunca se muestra «Sin resultados» mientras carga, y el aviso de los 10 s. Solo hay que comprobar tres cosas al hacer el PR de seguimiento:
+    1. En «sin resultados» se siguen viendo la barra de filtros y los chips (§7.17), para poder quitar uno solo en lugar de todos.
+    2. En «primer uso» no se muestran ni los filtros, ni los chips, ni la paginación (ya pasa hoy con los filtros).
+    3. Durante la carga y en el error no se muestran la paginación ni el contador junto al título.
+  - **(B) Error y reintento por módulo** (dashboard, HU-10): si falla un módulo, solo ese módulo muestra su error y «Reintentar», y el resto de la página sigue visible. Al reintentar, **spinner en el botón** del módulo, no un skeleton de toda la página. Ver §7.21.
 
 ### 7.15 Campo de contraseña con botón mostrar / ocultar **[Nuevo v0.2.2; aprobado por la supervisión para la fase 6]**
 
@@ -437,6 +498,82 @@ Sustituye al botón de texto «Mostrar»/«Ocultar» del login (fases 1–5). Se
 - Al pulsar, el foco se queda en el botón, el cursor no salta y lo escrito no se borra. Al enviar con error de credenciales se vacía la contraseña (como hoy) y **vuelve a ocultarse** (cambio nuevo de la fase 6; hoy se queda visible si lo estaba), para que la siguiente no quede a la vista por descuido.
 - Por qué icono y no texto: es el patrón que todo el mundo conoce de su móvil, ocupa un ancho fijo (el inglés no lo descoloca) y deja más sitio para escribir. Lo que el texto aportaba lo cubren el `aria-label` y el tooltip.
 
+### 7.16 Resumen de errores (`ErrorSummary`) **[Nuevo v0.3, decisión D1] (A)**
+
+Aparece al enviar un formulario con errores (§7.2). Patrón GOV.UK *Error summary*. Referencia: pantalla «Formulario» de [`mockup-2026.html`](prototypes/mockup-2026.html).
+
+- **Dónde**: arriba del formulario, debajo del `h1` y de las migas, antes de la primera tarjeta. En móvil, igual (ancho completo).
+- **Aspecto**: `bg-card`, **borde de 2 px `destructive`**, `rounded-lg`, padding 16 × 20 px, separación interna 8 px. Título `h2` 17 px 700 con icono `CircleAlert` 20 px en `destructive`: «Hay 3 problemas que corregir». Debajo, lista (`<ul>`, viñetas) con un enlace por error: el **mismo texto** que el mensaje del campo, en `destructive` 500, subrayado.
+  Por qué borde y no fondo rojo: un bloque `danger-bg` lleno grita y compite con el formulario; el borde de 2 px (6.47:1) se ve igual de bien y deja leer los enlaces.
+- **Foco y anuncio**: contenedor con `tabindex="-1"`, `role="alert"` y `aria-labelledby` al título. Al enviar, se desplaza hasta él y recibe el foco; el foco visible es `outline-ring` de 3 px con 2 px de separación. Además, `document.title` pasa a «Error: Nuevo producto · Cuartico» (`form.error_title_prefix`), y se quita al corregir y enviar bien.
+- **Enlaces**: `href="#<id del campo>"`. Al pulsarlo: el campo se desplaza a la vista (el `scroll-padding` de §5.1 evita que quede bajo la barra) y recibe el foco. Si el error es de un grupo (radios, segmentado), el foco va a la primera opción.
+- **Orden**: el de los campos en la página, no el de gravedad.
+- **Cuándo desaparece**: al enviar de nuevo sin errores. No se actualiza mientras se escribe (coherente con D1).
+- **Con un solo campo que pueda fallar**, no se usa (ver §7.2).
+- **Errores de la API**: un 400/409 que se asigna a un campo entra en el resumen como uno más. Uno que no se asigna a ningún campo (409 de versión, error de red) sigue siendo un `Alert` aparte (§7.14), sin resumen.
+- Por qué: con datos lentos y formularios largos en móvil, la persona ve de una vez cuántas cosas faltan y salta a cada una con un toque, en lugar de buscar en rojo bajando la página.
+
+### 7.17 Filtros activos (`FilterChips`) y filtros plegados en móvil **[Nuevo v0.3, decisión D8] (A)**
+
+Referencia: pantalla «Productos» de [`mockup-2026.html`](prototypes/mockup-2026.html) (en móvil, pulsa «Filtros»).
+
+**Chips de filtros activos** (todos los anchos)
+- **Dónde**: una fila debajo de la barra de filtros y encima de la tabla o lista. Solo se muestra si hay al menos un filtro distinto del valor por defecto.
+- **Qué cuenta como filtro activo**: la búsqueda con texto, el Tipo distinto de «Todos», la Categoría distinta de «Todas» y el Estado distinto de **«Activos»** (el valor por defecto no genera chip). El filtro «Stock» llegará con HU-04.
+- **Contenido**: el texto «Filtros activos:» (14 px `muted-foreground`), un chip por filtro y, al final, el botón **«Limpiar filtros»** (`link`, reutiliza `common.clear_filters`).
+- **Chip**: `<button type="button">` con el texto `Campo: valor` («Categoría: Granos», «Búsqueda: «arroz»», «Estado: Inactivos») + icono `X` 16 px. `bg-muted`, borde `border`, `rounded-full`, 14 px 500 `foreground` (15.3:1), padding 0 × 8 px (12 px a la izquierda). Alto **44 px en móvil y 32 px en ≥ 768 px**. Hover: borde `input`. Foco `outline-ring`. `aria-label` = «Quitar filtro Categoría: Granos».
+  El texto es largo a propósito: en inglés y con rutas de categoría largas el chip crece y la fila pasa a la siguiente línea (`flex-wrap`), nunca se corta.
+- **Al quitar un chip**: se quita ese filtro, se vuelve a la página 1, el control correspondiente se actualiza, el foco pasa al **siguiente chip** (o, si era el último, al buscador) y `role="status"` anuncia el nuevo total. «Limpiar filtros» hace lo mismo con todos y deja el foco en el buscador.
+- Por qué: con los filtros plegados en móvil, y en escritorio cuando el select ya no está a la vista, la persona tiene que saber **por qué** ve solo 3 productos. Y quitar un filtro concreto cuesta un toque.
+
+**Filtros plegados en móvil (< 768 px)**
+- **A la vista siempre**: una fila con el buscador (ocupa el resto del ancho) y el botón **«Filtros»** (`outline`, 44 px, icono `SlidersHorizontal`). Si hay filtros activos (sin contar la búsqueda, que ya está a la vista), el botón muestra el número en una píldora `bg-primary text-primary-foreground` 12 px 700 de 20 px: «Filtros (2)». `aria-label` «Filtros, 2 activos».
+- **Plegado**: el botón es un disclosure (`aria-expanded` + `aria-controls`) que abre **en línea, debajo**, el bloque con Tipo, Categoría y Estado, en columna, a ancho completo. **No es una hoja ni un diálogo**: no tapa el listado, no atrapa el foco y no carga otro componente.
+  Los filtros se aplican al momento, como en escritorio (no hay botón «Aplicar»). Cerrado por defecto; recuerda si estaba abierto mientras no se salga de la pantalla.
+- Los chips siguen visibles debajo, plegado o no.
+- **≥ 768 px**: sin cambios, todos los filtros a la vista en una fila. El botón «Filtros» no existe.
+- Por qué: a 360 px los tres filtros ocupaban casi una pantalla antes del primer producto. Plegados, el listado se ve al entrar, y los chips cuentan qué hay aplicado.
+
+### 7.18 Acciones masivas (barra contextual) **[Nuevo v0.3, decisión D2] (B: primero en pedidos)**
+
+El aspecto queda **aprobado** para que todos los listados lo hereden; se programa con la primera necesidad real, que será «Marcar como entregados» en **pedidos**. En productos, no por ahora. Referencia: «Productos» de [`mockup-2026.html`](prototypes/mockup-2026.html) (marca casillas).
+
+- **Selección**: casilla de 18 px por fila (área táctil de 44 px alrededor) en la primera columna; la de la cabecera selecciona la página y tiene estado indeterminado. Fila seleccionada con fondo `brand-subtle` (además de la casilla marcada: no depende solo del color).
+- **Barra**: sustituye en el mismo sitio y con la misma altura (52 px) a la barra de la tabla. Fondo `sidebar` y texto `sidebar-foreground` (9.09 / 15.2): el teal oscuro se lee como «modo selección». Contenido: «3 seleccionados» (600, `aria-live`), «Seleccionar los 134», las acciones (`ghost` sobre teal) y «Quitar la selección». `role="region"` con nombre.
+- Mientras hay selección, el menú «⋯» y el «Editar» de cada fila se desactivan (`aria-disabled` + tooltip `bulk.row_actions_disabled`).
+- Cada acción tiene «Deshacer» en el toast. Las destructivas o que bloquean uso piden confirmación con el número («¿Desactivar 3 productos?»).
+- **Móvil**: un botón «Seleccionar» muestra las casillas en las tarjetas; nunca pulsación larga (no se descubre y choca con el menú del sistema).
+- Necesita backend: endpoints por lotes con un resultado por ítem. Al implementarla, `--scroll-padding-top` suma la altura de la barra (§5.1).
+
+### 7.19 Panel lateral de edición (`SidePanel`) **[Nuevo v0.3, decisión D4] (B: primero en HU-04 compras)**
+
+Se prueba primero en **HU-04** (consultar un producto sin perder la compra que se está registrando). En productos se mantiene la página de edición, que ya funciona.
+
+- Solo en **≥ 1024 px**; por debajo, se navega a la página. Columna derecha de 368 px (23 rem) junto a la tabla, `sticky` arriba, con su propio scroll.
+- **No modal**: `role="dialog"` **sin** `aria-modal`, sin fondo oscuro ni foco atrapado: la tabla sigue usable. No es el `Drawer` (§7.11), que sí atrapa el foco.
+- Cabecera (título 17 px 700 «Editar «Arroz blanco»» + cerrar), formulario corto, pie con [Guardar] y el enlace «Abrir ficha completa».
+- Al abrir, el foco va al título; Esc cierra y devuelve el foco al disparador; con cambios sin guardar, se pide confirmación (`products.discard_*`).
+- Mientras está abierto, la fila que se edita lleva una marca `ring` de 3 px a la izquierda y la columna Categoría pasa a la línea del SKU para que la tabla quepa.
+
+### 7.20 Paleta de comandos (Ctrl K / ⌘K) **[Nuevo v0.3, decisión D7] (B: cuando haya 5 o más módulos)**
+
+Se programa cuando el panel tenga **5 o más módulos** (no antes de pedidos). Es un atajo, no la vía principal.
+
+- Solo en escritorio (≥ 1024 px); en móvil ni se muestra el disparador ni responde al atajo.
+- Disparador en la cabecera de la página: campo falso «Buscar o ir a…» con la tecla (`⌘K` en Mac, `Ctrl K` en el resto).
+- Diálogo modal (`Dialog` de Base UI) con un combobox (`role="combobox"` + `aria-activedescendant`) y grupos: **Ir a** (pantallas), **Acciones** (Nuevo producto, Registrar compra, cambiar tema) y **Productos** (búsqueda en el servidor).
+- Peso: cmdk son unos 5 KB gzip; si se puede, combobox propio con Base UI y 0 KB extra. Se mide en el PR.
+
+### 7.21 Dashboard: KPIs y gráfico **[Nuevo v0.3, decisiones D5 y D6] (B: HU-10)**
+
+Referencia: pantalla «Inicio» de [`mockup-2026.html`](prototypes/mockup-2026.html). Pendiente de Faro: qué cuenta como «por atender» y a qué tasa se calcula «USD eq.» ([mockup-2026.md §7a](mockup-2026.md#7-notas-de-ux-por-pantalla)).
+
+- **Orden de los KPIs (D6), lo urgente primero**: Pedidos por atender → Por cobrar → Stock bajo → Ventas de 7 días. El primero lleva un borde superior `primary` de 3 px. Cada tarjeta es un enlace a su listado, ya filtrado (Stock bajo → Productos con el chip «Stock: bajo o sin stock»).
+  Por qué: el panel sirve para actuar a primera hora; las ventas son contexto.
+- **Multimoneda**: total en «USD eq.» y, debajo, el desglose real («412 USD + 384 560 CUP»); la tasa del día visible en la cabecera.
+- **Gráfico propio, sin Recharts (D5)**: barras de una serie hechas con CSS (o SVG propio si hace falta interacción), en `primary` (≥ 3:1 como objeto gráfico), con `role="img"` y un resumen en texto. Recharts añadiría unos 100 KB gzip; se reconsidera solo si HU-10 pide gráficos interactivos o de varias series.
+- **Error por módulo**: ver §7.14.
+
 ---
 
 ## 8. Accesibilidad (checklist) **[Sustituye a v0.1]**
@@ -451,6 +588,9 @@ Sustituye al botón de texto «Mostrar»/«Ocultar» del login (fases 1–5). Se
 - [ ] Objetivos táctiles ≥ 44 px en < 768 px (incluidos ítems de menú y cerrar toast).
 - [ ] `lang` del `<html>` según idioma; `prefers-reduced-motion` respetado; tema inicial = `prefers-color-scheme`.
 - [ ] Zoom al 200 % sin pérdida; sin `user-scalable=no`.
+- [ ] (v0.3) Nada enfocado queda tapado por una barra fija ni por la cabecera de la tabla (`scroll-padding`, §5.1; WCAG 2.4.11).
+- [ ] (v0.3) Formularios: errores solo al enviar, resumen enfocado con enlaces a cada campo y «Error:» en el título (§7.16).
+- [ ] (v0.3) Cambios de filtro y de página anunciados por `role="status"`; chips con `aria-label` «Quitar filtro…».
 - [ ] Cero `<style>` inyectados (test guardarraíl de ADR-004) y cero violaciones CSP en staging.
 
 ---
@@ -459,6 +599,8 @@ Sustituye al botón de texto «Mostrar»/«Ocultar» del login (fases 1–5). Se
 
 La tabla de claves comunes de v0.1 sigue vigente (`common.*`, `nav.*`, `confirm.*`, `validation.*`); los textos por pantalla
 están en [`copy.md`](copy.md). Nuevas de v0.2: botón de tema en [copy.md §11](copy.md#11-tema-claro--oscuro-tt-19--aprobado-2026-11-26) (aprobadas el 2026-11-26).
+Nuevas de v0.3 (resumen de errores, filtros, paginación y, para más adelante, dashboard, acciones masivas, panel y ⌘K): [copy.md §12](copy.md#12-mockup-2026-v03--aprobado-2026-12-16), separadas en (A) y (B).
+`validation.required` sigue existiendo, pero desde v0.3 es el último recurso: cada campo obligatorio usa un mensaje concreto (§7.2).
 
 | Clave | es | en |
 |---|---|---|
@@ -492,9 +634,11 @@ Tono: tuteo, frases cortas, verbos concretos.
 - Fase 1 (ADR-004): copiar `tokens.css` v0.2; el CSS antiguo pasa a `@layer legacy` y sigue funcionando gracias a los alias (§6 de `tokens.css`).
   Efecto visible desde el primer día: **las pantallas sin migrar ya toman la paleta B** (arena, teal, foco ámbar) y la densidad de escritorio, sin tocar su CSS.
 - Cada pantalla migrada: sin clases `c-*`, sin `var(--color-*)` antiguos, revisión a 360 px y escritorio en claro y oscuro, visto bueno de Lienzo.
-- Fase 6: borrar el bloque §6 de `tokens.css` y `global.css`.
+- Fase 6: borrar el bloque §6 de `tokens.css` y `global.css`. **Hecho** (PR #26 y v0.3 de este documento): `docs/design/tokens.css` ya no lleva alias; Forja-Front vuelve a copiarlo a `cuartico-web/src/styles/tokens.css`. El bloque vive solo en `prototypes/legacy-aliases.css` para los prototipos antiguos.
 
-## 11. Revisión de los alias v0.1 **[Nuevo]**
+## 11. Revisión de los alias v0.1 **[Histórico desde v0.3]**
+
+Se conserva como registro de por qué las pantallas sin migrar cambiaron de aspecto durante las fases 1–5. Los alias ya no existen en `tokens.css`.
 
 Pares de v0.1 que cambian de valor al apuntar a B (todos siguen en AA):
 
@@ -541,6 +685,56 @@ Los tres puntos fueron **aprobados el 2026-12-08**. Se implementan en la fase 6 
 
 Lo demás de v0.2.2 documenta el código tal como está o lo ya aprobado; no necesita aprobación nueva.
 
+## 15. v0.3: mockup 2026 (aprobado 2026-12-16)
+
+La supervisión aprobó el [mockup 2026](mockup-2026.md) y sus decisiones D1–D8 tal como las recomendó Lienzo («procede con la implementación», 2026-12-16).
+
+| # | Decisión aprobada | Dónde | Cuándo |
+|---|---|---|---|
+| D1 | Validar **solo al enviar**, con resumen de errores, en todos los formularios | §7.2, §7.16 | **(A)** |
+| D2 | Aspecto de las **acciones masivas** aprobado; se programan primero en pedidos | §7.18 | (B) pedidos |
+| D3 | **Una sola altura de fila: 48 px**, sin selector de densidad | §7.5 | **(A)** |
+| D4 | **Panel lateral** no modal; se prueba primero en HU-04 | §7.19 | (B) HU-04 |
+| D5 | **Gráfico propio** (CSS/SVG), sin Recharts | §7.21 | (B) HU-10 |
+| D6 | **KPIs con lo urgente primero** | §7.21 | (B) HU-10 |
+| D7 | **Ctrl K / ⌘K** cuando haya 5 o más módulos | §7.20 | (B) ≥ 5 módulos |
+| D8 | **Filtros plegados en móvil** tras «Filtros (n)» | §7.17 | **(A)** |
+
+### (A) PR de seguimiento en `cuartico-web` (lista cerrada para Forja-Front)
+
+| # | Qué | Dónde | Textos |
+|---|---|---|---|
+| A1 | **Validación solo al enviar** (`mode` y `reValidateMode` = `onSubmit`) en todos los formularios: login, producto, categoría, variantes y cambiar contraseña. Mensaje de error **encima** del input (orden etiqueta → ayuda → error → input). Mensajes concretos en lugar de `validation.required`. | §6, §7.2 | copy §12.1 |
+| A2 | **Componente `ErrorSummary`** (foco, `role="alert"`, enlaces a cada campo, «Error:» en el título del documento). Sin resumen si el formulario tiene un solo campo que pueda fallar. | §7.16 | copy §12.1 |
+| A3 | **`scroll-padding`**: copiar `tokens.css` v0.3 (trae `--scroll-padding-*` y ya no trae alias) y añadir la regla de `html` en `@layer base` de `index.css`. | §5.1 | — |
+| A4 | **Chips de filtros activos** con «Limpiar filtros» (productos; categorías no tiene filtros). | §7.17 | copy §12.2 |
+| A5 | **Filtros plegados en móvil** (D8): buscador + «Filtros (n)» como disclosure en línea. | §7.17 | copy §12.2 |
+| A6 | **Tabla**: fila de 48 px (padding 4 × 16), cabecera fija (`sticky`, `overflow: clip` en la tarjeta) y **paginación numerada** en escritorio / «‹ Página 1 de 3 ›» en móvil, con foco al `h1` al cambiar de página. | §7.5 | copy §12.3 |
+| A7 | **Estados vacío, carga y error**: no cambian. Solo las 3 comprobaciones de §7.14 (chips visibles en «sin resultados»; nada de filtros, chips ni paginación en «primer uso»; ni paginación ni contador durante la carga y el error). | §7.14 | — |
+
+Fuera de (A), aunque estén en la tabla «Cambios que se pueden hacer ya» del mockup:
+- **Migas de dos niveles** (fila 7 del mockup): no entran en este PR. Hoy el formulario ya tiene «Volver a productos», que cumple. Se retoman cuando haya una pantalla de tercer nivel o con HU-04, lo que llegue antes.
+- **Badge de stock con icono** (fila 8): con HU-04, como estaba decidido el 2026-11-05.
+- **Barra inferior de 4 pestañas** (fila 20): con pedidos.
+
+### (B) Espera a su historia
+
+| Qué | Historia | Dónde |
+|---|---|---|
+| Dashboard: KPIs por urgencia, multimoneda, gráfico propio, error por módulo | HU-10 | §7.21, §7.14 |
+| Acciones masivas | Pedidos (la primera necesidad real) | §7.18 |
+| Panel lateral de edición | HU-04 compras | §7.19 |
+| Paleta Ctrl K / ⌘K | Cuando haya 5 o más módulos | §7.20 |
+
+### Dudas de la fase 6 (PR #26), resueltas
+
+| Duda | Respuesta | Dónde |
+|---|---|---|
+| a. Alias v0.1 sin uso | Quitados de `tokens.css`. Se movieron a `prototypes/legacy-aliases.css` solo para que los prototipos de los Sprints 1 y 2 sigan viéndose bien. | §2, §10 |
+| b. Letra de botones e inputs | **Visto bueno**: 16 px en móvil y 14 px en escritorio es lo que siempre pidió §4; los 13,3 px eran un bug sin Preflight. | §4 |
+| c. Variantes a 360 px | **Visto bueno**: «Editar» y «Desactivar» apilados en móvil, del mismo ancho, 44 px cada uno, «Editar» arriba. | §7.8 |
+| d. Login valida al enviar y §7.2 decía «al salir del campo» | **Resuelto por D1**: ahora §7.2 dice «solo al enviar», que es lo que ya hace el login. Lo que le falta es el resumen de errores (A2). | §7.2 |
+
 ## Historial
 | Versión | Fecha | Cambio |
 |---|---|---|
@@ -550,3 +744,4 @@ Lo demás de v0.2.2 documenta el código tal como está o lo ya aprobado; no nec
 | 0.2 | 2026-11-25 | TT-19: propuesta B con nombres de shadcn/ui, claro y oscuro, densidad por ancho, badges, segmentado, menú «⋯», toasts propios, Drawer, botón sol/luna, alias v0.1 para la migración |
 | 0.2.1 | 2026-12-08 | Alineado con el código de TT-19 fase 2 (PR #20): en tablet el avatar de la barra contraída abre la hoja «Cuenta» (§7.11, §7.13); en móvil los toasts van 5,5 rem por encima de la barra inferior para no tapar «Nuevo» (§7.9) |
 | 0.2.2 | 2026-12-08 | Alineado con TT-19 fases 3 y 4 (develop `ea3a8ec`). Se documenta el código como está: `h1` de 16 px en 403/404 como excepción (§4, §7.14), `h3` de subsección y «Stock y costo» dentro de «Inventario» (§4, §7.4), categoría en la línea del SKU y contador junto al título (§7.5), botones visibles en las filas de variantes (§7.8), botón `outline` en el estado vacío (§7.14), toast por encima de la barra inferior (§5) y la pestaña «Cuenta»/«Más» también abre la hoja (§7.11). Nuevo: botón de contraseña con icono (§7.15, aprobado para la fase 6). Aprobado por la supervisión el 2026-12-08 para la fase 6 (§14): sin «⋯» de un solo ítem, el filtro segmentado como grupo de radios y el botón de contraseña con etiqueta que cambia y sin `aria-pressed` |
+| 0.3 | 2026-12-16 | Mockup 2026 aprobado por la supervisión (D1–D8, §15). **(A), PR de seguimiento**: validación solo al enviar con resumen de errores y error encima del input (§7.2, §7.16), `scroll-padding` (§5.1, tokens nuevos), chips de filtros activos y filtros plegados en móvil (§7.17), fila de 48 px, cabecera fija y paginación numerada (§7.5); estados sin cambios (§7.14). **(B), con su historia**: acciones masivas (§7.18), panel lateral (§7.19), Ctrl K (§7.20), dashboard (§7.21). Dudas de la fase 6: alias v0.1 fuera de `tokens.css` (§2, §10), letra de controles 16/14 px (§4), variantes apiladas en móvil (§7.8). Contrastes de las combinaciones nuevas (§3.5) |
