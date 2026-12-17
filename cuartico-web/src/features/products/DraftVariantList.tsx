@@ -102,6 +102,7 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
                 <Label className="md:sr-only" id={`${id}-sku-l`} htmlFor={`${id}-sku`}>
                   {t('products.sku')}
                 </Label>
+                <FieldErrorText id={`${id}-sku-error`} text={skuError} />
                 <Input
                   className="font-mono"
                   id={`${id}-sku`}
@@ -114,12 +115,12 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
                   aria-describedby={skuError ? `${id}-sku-error` : undefined}
                   {...registerField(i, 'sku')}
                 />
-                <FieldErrorText id={`${id}-sku-error`} text={skuError} />
               </Field>
               <Field className="col-span-2 col-start-2 row-start-2 md:col-span-1 md:col-start-3 md:row-start-1">
                 <Label className="md:sr-only" id={`${id}-min-l`} htmlFor={`${id}-min`}>
                   {t('products.min_stock')}
                 </Label>
+                <FieldErrorText id={`${id}-min-error`} text={minError} />
                 <SuffixInput
                   suffix={unitShort}
                   id={`${id}-min`}
@@ -130,7 +131,6 @@ export function DraftVariantList({ idPrefix, rows, label, unitShort, registerFie
                   aria-describedby={minError ? `${id}-min-error` : undefined}
                   {...registerField(i, 'minStock')}
                 />
-                <FieldErrorText id={`${id}-min-error`} text={minError} />
               </Field>
               <Button
                 variant="ghost"

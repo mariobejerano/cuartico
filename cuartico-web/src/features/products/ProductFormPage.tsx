@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ErrorSummary } from '@/components/ErrorSummary'
+import { ErrorSummary, type ErrorSummaryItem } from '@/components/ErrorSummary'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, CircleAlert, Info, PackageOpen, Power } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FocusEvent, type ReactNode } from 'react'
@@ -55,6 +55,7 @@ import { useProductFormat } from './useProductFormat'
 import { useToggleActive } from './useToggleActive'
 import { VariantGenerator } from './VariantGenerator'
 import { VariantsCard } from './VariantsCard'
+import { draftSummaryItems } from './draftSummary'
 import { generatorSizeId, firstAdded, mergeDrafts, mergeVariantData, rowErrorsFrom, type DraftVariant } from './variants'
 
 /** Id del generador del alta (su campo «Tallas» es `gen-new-size`). */
@@ -391,11 +392,21 @@ function ProductForm({ product, listPath }: ProductFormProps) {
     'aria-describedby': [...describedBy, errors[name] ? `f-${name}-error` : ''].filter(Boolean).join(' ') || undefined,
   })
   // Resumen de errores (§7.16): en el orden de la página; cada enlace lleva al campo.
-  const summaryItems = (['name', 'categoryId', 'brand', 'unit', 'model', 'warrantyMonths', 'salePrice', 'salePriceCurrency', 'sku', 'minStock'] as const)
-    .flatMap((n) => {
+  const fieldItems = (names: readonly ProductFormField[]): ErrorSummaryItem[] =>
+    names.flatMap((n) => {
       const message = errors[n] ? errorText(errors[n]) : null
       return message ? [{ id: `f-${n}`, message }] : []
     })
+  const draftErrorOf = (i: number, field: 'options' | 'sku' | 'minStock') =>
+    errorText(errors.variants?.[i]?.[field === 'options' ? 'size' : field])
+  const variantsListError = errorText(listError(errors.variants))
+  const summaryItems: ErrorSummaryItem[] = [
+    ...fieldItems(['name', 'categoryId', 'brand', 'unit', 'model', 'warrantyMonths', 'salePrice', 'salePriceCurrency']),
+    // Variantes (HU-16): sin filas → a «Tallas» del generador; con filas → cada fila
+    ...(variantsListError ? [{ id: generatorSizeId(GEN_ID), message: variantsListError }] : []),
+    ...draftSummaryItems('draft', draftFields.map((f, i) => draftRows?.[i] ?? f), draftErrorOf),
+    ...fieldItems(['sku', 'minStock']),
+  ]
   const fieldError = (name: ProductFormField) => <FieldErrorText id={`f-${name}-error`} text={errorText(errors[name])} />
   const hint = (required: boolean) => <OptionalHint required={required} />
 

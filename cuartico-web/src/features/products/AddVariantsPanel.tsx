@@ -11,7 +11,9 @@ import { keepFocusOnPress } from '../../components/keepFocus'
 import { SubmitButton } from '../../components/SubmitButton'
 import { useFocusAfterRender } from '../../components/useFocusAfterRender'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
+import { ErrorSummary, type ErrorSummaryItem } from '../../components/ErrorSummary'
 import { listError, useFieldErrorText } from '../../components/fieldMessage'
+import { draftSummaryItems } from './draftSummary'
 import { DraftVariantList } from './DraftVariantList'
 import { FormActions } from './formParts'
 import { buildAddVariantsSchema, type AddVariantsFormValues } from './productSchema'
@@ -51,6 +53,7 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
     defaultValues: { variants: [] },
     mode: 'onSubmit',
     reValidateMode: 'onSubmit',
+    shouldFocusError: false, // el foco va al resumen de errores (§7.16)
   })
   // CAMPOS DINÁMICOS: `useFieldArray` gestiona una lista de filas dentro del formulario (añadir, quitar, reemplazar).
   const { fields, replace, remove } = useFieldArray({ control, name: 'variants' })
@@ -71,11 +74,10 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
     if (isApiError(e) && e.kind === 'http') {
       if (e.code && RACE_CODES.includes(e.code)) return onStale(e)
       const mapped = rowErrorsFrom(e, values.variants)
-      mapped.forEach((r, i) =>
+      mapped.forEach((r) =>
         setError(
           `variants.${r.index}.${r.field === 'options' ? 'size' : r.field}`,
           { type: 'server', message: r.message || t('net.unexpected_generic') },
-          { shouldFocus: i === 0 && r.field !== 'options' },
         ),
       )
       if (mapped.length > 0) return
@@ -97,9 +99,16 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
   const rootError = errorText(listError(rowErrors))
   const count = fields.length
   const busy = add.isPending
+  const errorOf = (i: number, field: 'options' | 'sku' | 'minStock') =>
+    errorText(rowErrors?.[i]?.[field === 'options' ? 'size' : field])
+  const summaryItems: ErrorSummaryItem[] = [
+    ...(rootError ? [{ id: generatorSizeId(GEN_ID), message: rootError }] : []),
+    ...draftSummaryItems('staged', fields.map((f, i) => rows?.[i] ?? f), errorOf),
+  ]
 
   return (
     <form className="grid gap-4" id="add-variants-panel" noValidate onSubmit={save}>
+      <ErrorSummary items={summaryItems} submitCount={formState.submitCount} />
       <VariantGenerator
         idPrefix={GEN_ID}
         existing={[...existing, ...(rows ?? [])]}
@@ -126,7 +135,7 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
                     : undefined,
               })
             }
-            errorOf={(i, field) => errorText(rowErrors?.[i]?.[field === 'options' ? 'size' : field])}
+            errorOf={errorOf}
             onRemove={remove}
             focusWhenEmpty={focusSizes}
           />

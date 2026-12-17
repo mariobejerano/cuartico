@@ -71,10 +71,13 @@ describe('Alta con variantes (HU-16 CA-21, D-2)', () => {
     await u.selectOptions(screen.getByLabelText(/^Unidad de medida/), 'UNIT')
     await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
 
-    expect(
-      await screen.findByText('Añade al menos una variante: elige tallas o colores y pulsa «Añadir variantes».'),
-    ).toBeInTheDocument()
-    await waitFor(() => expect(screen.getByLabelText('Tallas')).toHaveFocus())
+    // Resumen (§7.16) con foco; su enlace lleva a «Tallas» del generador
+    const summary = await screen.findByRole('alert', { name: 'Hay 1 problema que corregir' })
+    await waitFor(() => expect(summary).toHaveFocus())
+    await u.click(
+      within(summary).getByRole('link', { name: 'Añade al menos una variante: elige tallas o colores y pulsa «Añadir variantes».' }),
+    )
+    expect(screen.getByLabelText('Tallas')).toHaveFocus()
     expect(api.calls('POST /api/v1/products')).toHaveLength(0)
 
     await u.type(screen.getByLabelText('Tallas'), '38, 40, 42{Enter}')
@@ -108,12 +111,15 @@ describe('Alta con variantes (HU-16 CA-21, D-2)', () => {
     await u.click(screen.getByRole('button', { name: 'Añadir 2 variantes' }))
     await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
 
-    expect(await screen.findByText('El SKU CAM-M ya lo usa otro producto o variante.')).toBeInTheDocument()
+    const summary = await screen.findByRole('alert', { name: 'Hay 1 problema que corregir' })
+    await u.click(within(summary).getByRole('link', { name: 'El SKU CAM-M ya lo usa otro producto o variante.' }))
+    expect(screen.getByLabelText('M SKU')).toHaveFocus()
     expect(screen.getByLabelText('M SKU')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByLabelText('S SKU')).not.toHaveAttribute('aria-invalid')
 
     await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
-    expect(await screen.findByText('valor no válido')).toBeInTheDocument()
+    const again = await screen.findByRole('alert', { name: 'Hay 1 problema que corregir' })
+    await waitFor(() => expect(within(again).getByRole('link', { name: 'valor no válido' })).toBeInTheDocument())
     expect(screen.getByLabelText('S Stock mínimo')).toHaveAttribute('aria-invalid', 'true')
   })
 })
@@ -259,7 +265,10 @@ describe('Edición de un producto con variantes (CA-22)', () => {
     expect(screen.getByLabelText('L · blanco SKU')).toHaveValue('CAM-L-BLA')
 
     await u.click(screen.getByRole('button', { name: 'Guardar 1 variante nueva' }))
-    expect(await screen.findByText('El SKU CAM-L-BLA ya lo usa otro producto o variante.')).toBeInTheDocument()
+    // «Añadir variantes» también lleva resumen (§7.16): el 409 de la fila entra como uno más
+    const summary = await screen.findByRole('alert', { name: 'Hay 1 problema que corregir' })
+    expect(within(summary).getByRole('link', { name: 'El SKU CAM-L-BLA ya lo usa otro producto o variante.' })).toBeInTheDocument()
+    await waitFor(() => expect(summary).toHaveFocus())
     expect(screen.getByLabelText('L · blanco SKU')).toHaveAttribute('aria-invalid', 'true')
 
     await u.click(screen.getByRole('button', { name: 'Guardar 1 variante nueva' }))

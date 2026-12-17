@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next'
 export type ErrorSummaryItem = {
   /** `id` del campo (o del primer control del grupo): el enlace lleva el foco ahí. */
   id: string
-  /** Mensaje ya traducido: el mismo texto que se ve bajo el campo. */
+  /** Mensaje ya traducido: el mismo texto que se ve junto al campo. */
   message: string
+  /** Clave única si dos errores llevan al mismo campo (por defecto, `id`). */
+  key?: string
 }
 
 /**
@@ -66,7 +68,7 @@ export function ErrorSummary({ items, submitCount }: { items: ErrorSummaryItem[]
       <p className="text-sm text-muted-foreground">{t('form.error_summary_help')}</p>
       <ul className="list-disc ps-5">
         {items.map((item) => (
-          <li key={item.id}>
+          <li key={item.key ?? item.id}>
             <a
               href={`#${item.id}`}
               onClick={goTo(item.id)}
