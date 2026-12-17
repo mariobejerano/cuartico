@@ -25,7 +25,7 @@ describe('Layout del panel (HU-01 CA-24)', () => {
   it('muestra Inicio y Productos (sin «Usuarios») y la zona de cuenta con nombre y rol', async () => {
     loggedIn('OPERATOR')
     renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
 
     const navs = screen.getAllByRole('navigation', { name: 'Navegación principal' })
     for (const nav of navs) {
@@ -34,13 +34,13 @@ describe('Layout del panel (HU-01 CA-24)', () => {
       expect(within(nav).queryByRole('link', { name: /usuarios/i })).not.toBeInTheDocument()
     }
     expect(screen.getAllByText('Operador').length).toBeGreaterThan(0)
-    expect(screen.getAllByRole('button', { name: 'Cuenta de Mario Bejerano' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: 'Cuenta de Daniel Rodríguez' }).length).toBeGreaterThan(0)
   })
 
   it('navega a Productos (catálogo vacío) y marca el enlace activo', async () => {
     loggedIn()
     const { router } = renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
 
     const nav = screen.getAllByRole('navigation', { name: 'Navegación principal' })[0]
     await userEvent.setup().click(within(nav).getByRole('link', { name: 'Productos' }))
@@ -62,14 +62,14 @@ describe('Layout del panel (HU-01 CA-24)', () => {
   it('ADMIN: «Más» abre la hoja con nombre, rol, «Gestión › Categorías», idioma y cerrar sesión (HU-15 D-4)', async () => {
     loggedIn()
     renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Más' }))
 
     const sheet = await screen.findByRole('dialog')
     expect(within(sheet).getByText('Gestión')).toBeInTheDocument()
     expect(within(sheet).getByRole('link', { name: 'Categorías' })).toHaveAttribute('href', '/categories')
-    expect(within(sheet).getByRole('heading', { name: 'Mario Bejerano' })).toBeInTheDocument()
+    expect(within(sheet).getByRole('heading', { name: 'Daniel Rodríguez' })).toBeInTheDocument()
     expect(within(sheet).getByText('Administrador')).toBeInTheDocument()
     expect(within(sheet).getByLabelText('Idioma')).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument()
@@ -78,7 +78,7 @@ describe('Layout del panel (HU-01 CA-24)', () => {
   it('cambiar el idioma desde la cuenta traduce el panel (CA-22)', async () => {
     loggedIn()
     renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     const u = userEvent.setup()
     await u.click(screen.getByRole('button', { name: 'Más' }))
     const sheet = await screen.findByRole('dialog')
@@ -86,13 +86,13 @@ describe('Layout del panel (HU-01 CA-24)', () => {
     expect(within(sheet).getByLabelText('Language')).toBeInTheDocument() // la hoja ya está en inglés
     // La hoja es modal: lo de detrás queda oculto a los lectores de pantalla hasta cerrarla.
     await u.click(within(sheet).getByRole('button', { name: 'Close' }))
-    expect(await screen.findByRole('heading', { name: 'Hi, Mario Bejerano' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Hi, Daniel Rodríguez' })).toBeInTheDocument()
   })
 
   it('la hoja «Más» se cierra con Escape y devuelve el foco al botón que la abrió (design system §7.11)', async () => {
     loggedIn()
     renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     const u = userEvent.setup()
     const more = screen.getByRole('button', { name: 'Más' })
     await u.click(more)
@@ -106,7 +106,7 @@ describe('Layout del panel (HU-01 CA-24)', () => {
   it('«Saltar al contenido» es lo primero que se enfoca y lleva a #main (WCAG 2.4.1)', async () => {
     loggedIn()
     renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     await userEvent.setup().tab()
 
     const skip = screen.getByRole('link', { name: 'Saltar al contenido' })
@@ -120,7 +120,7 @@ describe('Layout del panel (HU-01 CA-24)', () => {
     const viewport = stubViewport(800)
     loggedIn()
     renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     const u = userEvent.setup()
     const sidebarNav = screen.getAllByRole('navigation', { name: 'Navegación principal' })[0]
     const products = within(sidebarNav).getByRole('link', { name: 'Productos' })
@@ -165,7 +165,7 @@ describe('Layout del panel (HU-01 CA-24)', () => {
   it('logout en otra pestaña: esta vuelve al login sin interacción (CA-20)', async () => {
     loggedIn()
     renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
 
     localStorage.removeItem('cuartico.refreshToken')
     window.dispatchEvent(new StorageEvent('storage', { key: 'cuartico.refreshToken', newValue: null }))
@@ -185,7 +185,7 @@ describe('Navegación de Categorías (HU-15 CA-24, CA-25)', () => {
   it('ADMIN ve «Categorías» en la barra lateral; OPERATOR no, y su pestaña sigue siendo «Cuenta» sin «Gestión»', async () => {
     loggedIn('ADMIN')
     const first = renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     const nav = screen.getAllByRole('navigation', { name: 'Navegación principal' })[0]
     expect(within(nav).getByRole('link', { name: 'Categorías' })).toHaveAttribute('href', '/categories')
     // «Gestión» da nombre a su lista (también en la barra contraída, donde el título no se ve)
@@ -196,7 +196,7 @@ describe('Navegación de Categorías (HU-15 CA-24, CA-25)', () => {
     resetSessionForTests()
     loggedIn('OPERATOR')
     renderApp('/')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     for (const n of screen.getAllByRole('navigation', { name: 'Navegación principal' })) {
       expect(within(n).queryByRole('link', { name: 'Categorías' })).not.toBeInTheDocument()
     }
@@ -229,7 +229,7 @@ describe('Roles (HU-01 CA-25)', () => {
     expect(screen.queryByText('solo admin')).not.toBeInTheDocument()
 
     installFakeApi().on('POST /api/v1/auth/login', () => json(200, tokenPair(1, 'ADMIN')))
-    await session.login('mario', 'x')
+    await session.login('daniel', 'x')
     rerender(<RequireRole roles={['ADMIN']}>solo admin</RequireRole>)
     expect(await screen.findByText('solo admin')).toBeInTheDocument()
   })

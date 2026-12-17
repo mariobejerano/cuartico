@@ -33,8 +33,8 @@ export const never = (_req: SeenRequest, signal?: AbortSignal | null): Reply =>
 
 export const user = (role: 'ADMIN' | 'OPERATOR' = 'ADMIN') => ({
   id: 1,
-  username: 'mario',
-  fullName: 'Mario Bejerano',
+  username: 'daniel',
+  fullName: 'Daniel Rodríguez',
   role,
   active: true,
   createdAt: '2026-11-01T10:00:00Z',

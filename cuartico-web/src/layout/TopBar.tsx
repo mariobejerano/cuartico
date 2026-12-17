@@ -14,7 +14,7 @@ const PRODUCT_FORM_RE = /^\/products\/(new|[^/]+\/edit)\/?$/
 
 /**
  * Barra superior del móvil (< 768 px), teal como la barra lateral (design system v0.2 §7.13):
- * `[▣ Cuartico ……… ☾ (MB)]`. En el formulario de producto, la marca deja sitio a «atrás» + el título de la pantalla.
+ * `[▣ Cuartico ……… ☾ (DR)]`. En el formulario de producto, la marca deja sitio a «atrás» + el título de la pantalla.
  * La barra del navegador del móvil se tiñe del mismo color (`<meta name="theme-color">`, ver theme.ts).
  */
 export function TopBar({ user, onOpenAccount }: { user: UserResponse; onOpenAccount: () => void }) {

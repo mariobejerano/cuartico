@@ -103,10 +103,10 @@ describe('Botón sol/luna (design system §7.12, copy.md §11)', () => {
     expect(screen.getByRole('combobox', { name: 'Idioma' })).toBeInTheDocument()
 
     // Entrar: sigue en oscuro.
-    await ue.type(screen.getByLabelText('Usuario'), 'mario')
+    await ue.type(screen.getByLabelText('Usuario'), 'daniel')
     await ue.type(screen.getByLabelText('Contraseña'), 'secreta')
     await ue.click(screen.getByRole('button', { name: 'Entrar' }))
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
     expect(localStorage.getItem('cuartico.theme')).toBe('dark')
     expect(screen.getAllByRole('button', { name: 'Cambiar a modo claro' }).length).toBeGreaterThan(0)

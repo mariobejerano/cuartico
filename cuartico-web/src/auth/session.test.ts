@@ -50,7 +50,7 @@ describe('session: arranque (CA-11)', () => {
 
     await session.bootstrap()
 
-    expect(session.getState()).toMatchObject({ status: 'authenticated', user: { fullName: 'Mario Bejerano' } })
+    expect(session.getState()).toMatchObject({ status: 'authenticated', user: { fullName: 'Daniel Rodríguez' } })
     expect(tokens.getAccess()).toBe('access-2')
     expect(localStorage.getItem(REFRESH_KEY)).toBe('refresh-2')
     expect(names).toEqual([REFRESH_LOCK])
@@ -162,7 +162,7 @@ describe('session: renovación ante 401', () => {
 describe('session: login y logout', () => {
   it('login guarda el refresh en localStorage y el access en memoria', async () => {
     installFakeApi().on('POST /api/v1/auth/login', () => json(200, tokenPair(1)))
-    await session.login('mario', 'secret')
+    await session.login('daniel', 'secret')
     expect(localStorage.getItem(REFRESH_KEY)).toBe('refresh-1')
     expect(tokens.getAccess()).toBe('access-1')
     expect(session.getState().status).toBe('authenticated')
@@ -200,7 +200,7 @@ describe('session: login y logout', () => {
 
   it('el logout en otra pestaña (evento storage) deja esta anónima al instante (CA-20)', async () => {
     installFakeApi().on('POST /api/v1/auth/login', () => json(200, tokenPair(1)))
-    await session.login('mario', 'secret')
+    await session.login('daniel', 'secret')
     const stop = session.listenToOtherTabs()
 
     localStorage.removeItem(REFRESH_KEY) // lo que vería esta pestaña tras el logout de la otra
@@ -213,7 +213,7 @@ describe('session: login y logout', () => {
 
   it('una rotación en otra pestaña (evento storage con valor) no cierra la sesión', async () => {
     installFakeApi().on('POST /api/v1/auth/login', () => json(200, tokenPair(1)))
-    await session.login('mario', 'secret')
+    await session.login('daniel', 'secret')
     const stop = session.listenToOtherTabs()
 
     localStorage.setItem(REFRESH_KEY, 'refresh-9')

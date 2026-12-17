@@ -239,7 +239,7 @@ usa **como un usuario**: busca por rol y texto visible, escribe y hace clic.
 
 ```tsx
 renderApp('/login')                                            // monta la app en esa URL
-await userEvent.type(screen.getByLabelText('Usuario'), 'mario')
+await userEvent.type(screen.getByLabelText('Usuario'), 'daniel')
 await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
 expect(await screen.findByRole('alert')).toHaveTextContent('Usuario o contraseña incorrectos')
 ```

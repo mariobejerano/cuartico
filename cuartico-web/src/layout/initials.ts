@@ -1,4 +1,4 @@
-/** Iniciales para el avatar: «Mario Bejerano» → «MB». */
+/** Iniciales para el avatar: «Daniel Rodríguez» → «DR». */
 export function initials(fullName: string): string {
   return fullName
     .trim()

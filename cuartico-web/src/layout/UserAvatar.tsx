@@ -2,8 +2,8 @@ import { cn } from '@/lib/utils'
 import { initials } from './initials'
 
 /**
- * Círculo con las iniciales del usuario («MB»). Decorativo (`aria-hidden`): el nombre lo dice el botón que lo contiene
- * («Cuenta de Mario Bejerano») o el texto de al lado. Sobre la barra teal usa `sidebar-accent` (6.8:1 con blanco).
+ * Círculo con las iniciales del usuario («DR»). Decorativo (`aria-hidden`): el nombre lo dice el botón que lo contiene
+ * («Cuenta de Daniel Rodríguez») o el texto de al lado. Sobre la barra teal usa `sidebar-accent` (6.8:1 con blanco).
  */
 export function UserAvatar({ fullName, className }: { fullName: string; className?: string }) {
   return (
