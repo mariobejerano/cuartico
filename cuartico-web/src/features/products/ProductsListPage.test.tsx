@@ -110,7 +110,7 @@ describe('Listado de productos (HU-02)', () => {
     await u.selectOptions(await screen.findByLabelText('Categoría'), 'Alimentos › Granos')
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('categoryId')).toBe('5'))
 
-    await u.click(await screen.findByRole('button', { name: /Siguiente/ }))
+    await u.click(await screen.findByRole('button', { name: 'Página siguiente' })) // móvil: ‹ Página 1 de N › (§7.5)
     await waitFor(() => expect(router.state.location.search).toBe('?cat=5&status=inactive&page=2'))
     await waitFor(() => expect(api.calls(LIST).at(-1)!.query.get('page')).toBe('1'))
 
@@ -131,7 +131,11 @@ describe('Listado de productos (HU-02)', () => {
     expect(await screen.findByRole('heading', { name: 'No hay productos que coincidan con «azucar»' })).toBeInTheDocument()
     expect(screen.getByText(/La búsqueda distingue tildes/)).toBeInTheDocument()
 
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+    // A7 (§7.14): en «sin resultados» los chips siguen a la vista, con su propio «Limpiar filtros»
+    const chips = screen.getByRole('group', { name: 'Filtros activos:' })
+    expect(within(chips).getByRole('button', { name: 'Quitar filtro Búsqueda: «azucar»' })).toBeInTheDocument()
+    expect(within(chips).getByRole('button', { name: 'Quitar filtro Estado: Todos' })).toBeInTheDocument()
+    await userEvent.setup().click(within(chips).getByRole('button', { name: 'Limpiar filtros' }))
     await waitFor(() => expect(router.state.location.search).toBe(''))
     expect(screen.getByLabelText('Buscar por nombre o SKU')).toHaveValue('')
   })
@@ -364,5 +368,51 @@ describe('Listado de productos (HU-02)', () => {
     const i18n = (await import('../../i18n')).default
     await i18n.changeLanguage('en')
     expect(await within(table).findByRole('cell', { name: 'Food › Grains' })).toBeInTheDocument()
+  })
+})
+
+describe('Listado de productos: design system v0.3 (A)', () => {
+  it('A4: chips de filtros activos; cada «×» quita su filtro (§7.17)', async () => {
+    loggedInWithProducts().on(LIST, () => json(200, page([product()])))
+    const { router } = renderApp('/products?type=FOOD&cat=5&status=inactive')
+    const chips = await screen.findByRole('group', { name: 'Filtros activos:' })
+    expect(within(chips).getByRole('button', { name: 'Quitar filtro Tipo: Alimentos' })).toBeInTheDocument()
+    expect(await within(chips).findByRole('button', { name: 'Quitar filtro Categoría: Alimentos › Granos' })).toBeInTheDocument()
+    expect(within(chips).getByRole('button', { name: 'Quitar filtro Estado: Inactivos' })).toBeInTheDocument()
+
+    await userEvent.setup().click(within(chips).getByRole('button', { name: 'Quitar filtro Estado: Inactivos' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?type=FOOD&cat=5'))
+  })
+
+  it('A5: en móvil «Filtros (n)» pliega tipo, categoría y estado, y dice cuántos hay activos (D8)', async () => {
+    loggedInWithProducts().on(LIST, () => json(200, page([product()])))
+    renderApp('/products?type=FOOD&status=all')
+    const toggle = await screen.findByRole('button', { name: 'Filtros, 2 activos' })
+    expect(toggle).toHaveTextContent('Filtros (2)')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.setup().click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('A7: en el primer uso no hay chips (§7.14)', async () => {
+    loggedInWithProducts().on(LIST, () => json(200, page([])))
+    renderApp('/products')
+    await screen.findByRole('heading', { name: 'Todavía no hay productos' })
+    expect(screen.queryByRole('group', { name: 'Filtros activos:' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Paginación' })).not.toBeInTheDocument()
+  })
+
+  it('A6: paginación numerada en escritorio; al cambiar de página el foco va al h1 (§7.5)', async () => {
+    desktop()
+    loggedInWithProducts().on(LIST, () => json(200, page([product()], { totalElements: 45 })))
+    const { router } = renderApp('/products')
+    const nav = await screen.findByRole('navigation', { name: 'Paginación' })
+    expect(within(nav).getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('button', { name: 'Página 3' })).not.toHaveAttribute('aria-current')
+    expect(within(nav).getByRole('button', { name: /Anterior/ })).toBeDisabled()
+
+    await userEvent.setup().click(within(nav).getByRole('button', { name: 'Página 2' }))
+    await waitFor(() => expect(router.state.location.search).toBe('?page=2'))
+    expect(screen.getByRole('heading', { level: 1, name: 'Productos' })).toHaveFocus()
   })
 })

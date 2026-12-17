@@ -15,6 +15,7 @@ import { isApiError } from '../../api/errors'
 import { session } from '../../auth/session'
 import { useSession } from '../../auth/useSession'
 import { ErrorAlert } from '../../components/ErrorAlert'
+import { ErrorSummary, type ErrorSummaryItem } from '../../components/ErrorSummary'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { PasswordInput } from '../../components/PasswordInput'
@@ -47,11 +48,19 @@ export function LoginPage() {
     handleSubmit,
     setValue,
     setFocus,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, submitCount },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: { username: '', password: '' },
+    mode: 'onSubmit', // D1 (§7.2): solo al enviar
+    reValidateMode: 'onSubmit',
+    shouldFocusError: false, // el foco va al resumen de errores (§7.16)
   })
+
+  const summaryItems: ErrorSummaryItem[] = [
+    ...(errors.username ? [{ id: 'username', message: t(errors.username.message ?? '') }] : []),
+    ...(errors.password ? [{ id: 'password', message: t(errors.password.message ?? '') }] : []),
+  ]
 
   // useMutation (TanStack Query): ejecuta la llamada y nos da su estado (`isPending`…) sin escribirlo a mano.
   const login = useMutation({
@@ -119,9 +128,11 @@ export function LoginPage() {
               {login.isPending && <ServerWakingNotice />}
               {error && <ErrorAlert message={error} onRetry={() => void submit()} />}
             </div>
+            <ErrorSummary items={summaryItems} submitCount={submitCount} />
 
             <Field>
               <Label htmlFor="username">{t('login.username')}</Label>
+              <FieldError id="username-error">{errors.username?.message && t(errors.username.message)}</FieldError>
               {/* 44 px también en escritorio, como «Contraseña» (su botón ojo mide 44 px, §7.15) y «Entrar». */}
               <Input
                 id="username"
@@ -134,11 +145,11 @@ export function LoginPage() {
                 aria-describedby={errors.username ? 'username-error' : undefined}
                 {...register('username')}
               />
-              <FieldError id="username-error">{errors.username?.message && t(errors.username.message)}</FieldError>
             </Field>
 
             <Field>
               <Label htmlFor="password">{t('login.password')}</Label>
+              <FieldError id="password-error">{errors.password?.message && t(errors.password.message)}</FieldError>
               <PasswordInput
                 id="password"
                 visible={showPassword}
@@ -148,7 +159,6 @@ export function LoginPage() {
                 aria-describedby={errors.password ? 'password-error' : undefined}
                 {...register('password')}
               />
-              <FieldError id="password-error">{errors.password?.message && t(errors.password.message)}</FieldError>
             </Field>
 
             <SubmitButton busy={busy} className="h-11 w-full text-base">

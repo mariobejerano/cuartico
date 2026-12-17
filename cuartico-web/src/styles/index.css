@@ -33,6 +33,12 @@
     font-family: var(--font-family-base);
   }
 
+  /* Nada enfocado queda bajo una barra fija (design-system §5.1, WCAG 2.4.11). */
+  html {
+    scroll-padding-top: var(--scroll-padding-top);
+    scroll-padding-bottom: var(--scroll-padding-bottom);
+  }
+
   /* Foco de teclado por defecto (ámbar `ring`, §6). Los componentes que lo necesiten lo cambian con utilidades. */
   :focus-visible {
     outline: var(--focus-ring-width) solid var(--ring);

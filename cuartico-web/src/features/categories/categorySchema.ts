@@ -59,7 +59,7 @@ export function buildCategorySchema(ctx: CategoryFormContext) {
       name: z
         .string()
         .trim()
-        .min(1, msg('validation.required'))
+        .min(1, msg('categories.name_es_required'))
         .max(NAME_MAX, msg('validation.max_length', { max: NAME_MAX })),
       nameEn: z
         .string()
@@ -70,7 +70,7 @@ export function buildCategorySchema(ctx: CategoryFormContext) {
       const parentId = effectiveParentId(values, ctx)
       // Una raíz nueva necesita tipo (CA-2); una hija lo hereda y no lo lleva (CA-3).
       if (!ctx.editing && parentId === null && values.productType === '') {
-        issues.addIssue({ code: 'custom', path: ['productType'], message: msg('validation.required') })
+        issues.addIssue({ code: 'custom', path: ['productType'], message: msg('categories.type_required') })
       }
       const conflict = findNameConflict(siblingsOf(ctx.index, parentId, ctx.editing?.id), values.name)
       if (conflict) {

@@ -80,13 +80,13 @@ describe('Diálogo de categoría (CA-2, CA-3, CA-6, CA-7)', () => {
   }
 
   it('raíz: tipo obligatorio; hija: no se pide', () => {
-    expect(issues({ name: 'Juguetes' }).productType).toBe('validation.required')
+    expect(issues({ name: 'Juguetes' }).productType).toBe('categories.type_required')
     expect(issues({ name: 'Juguetes', productType: 'OTHER' })).toEqual({})
     expect(issues({ name: 'Pastas', parentId: '1' })).toEqual({})
   })
 
   it('nombre obligatorio, máx. 60, y duplicado con el texto que se mostrará', () => {
-    expect(issues({ parentId: '1', name: '  ' }).name).toBe('validation.required')
+    expect(issues({ parentId: '1', name: '  ' }).name).toBe('categories.name_es_required')
     expect(issues({ parentId: '1', name: 'x'.repeat(61) }).name).toBe('validation.max_length|{"max":60}')
     expect(issues({ parentId: '1', nameEn: 'x'.repeat(61), name: 'A' }).nameEn).toBe('validation.max_length|{"max":60}')
     expect(issues({ parentId: '1', name: 'granos' }).name).toBe(

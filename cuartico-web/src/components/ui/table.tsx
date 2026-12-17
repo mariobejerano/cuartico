@@ -33,7 +33,7 @@ function TableHead({ className, ...props }: ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'h-11 border-b border-border px-4 text-start align-middle font-medium whitespace-nowrap text-muted-foreground',
+        'sticky top-0 z-10 h-11 border-b border-border bg-card px-4 text-start align-middle font-medium whitespace-nowrap text-muted-foreground',
         className,
       )}
       {...props}
@@ -45,7 +45,7 @@ function TableCell({ className, ...props }: ComponentProps<'td'>) {
   return (
     <td
       data-slot="table-cell"
-      className={cn('border-b border-border px-4 py-3 align-middle', className)}
+      className={cn('h-12 border-b border-border px-4 py-1 align-middle', className)}
       {...props}
     />
   )

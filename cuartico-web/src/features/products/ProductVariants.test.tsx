@@ -82,8 +82,10 @@ describe('Alta con variantes (HU-16 CA-21, D-2)', () => {
     await u.click(screen.getByRole('button', { name: 'Añadir 2 variantes' }))
     await u.type(screen.getByLabelText('38 SKU'), 'v-1')
     await u.type(screen.getByLabelText('40 SKU'), 'V-1')
-    await u.tab()
-    expect(await screen.findByText('Este SKU se repite en otra variante.')).toBeInTheDocument()
+    await u.click(screen.getByRole('button', { name: 'Guardar producto' })) // D1: se valida al enviar
+    await waitFor(() =>
+      expect(screen.getByLabelText('40 SKU')).toHaveAccessibleDescription(expect.stringContaining('Este SKU se repite en otra variante.')),
+    )
 
     await u.click(screen.getByRole('button', { name: 'Quitar 40' }))
     expect(screen.queryByLabelText('40 SKU')).not.toBeInTheDocument()

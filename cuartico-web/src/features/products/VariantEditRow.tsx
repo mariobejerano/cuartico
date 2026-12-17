@@ -69,7 +69,12 @@ export function VariantEditRow({ product, variant, unitShort, onCancel, onSaved,
     setValue,
     reset,
     formState: { errors },
-  } = useForm<VariantEditValues>({ resolver, defaultValues: variantToEditValues(variant, lang) })
+  } = useForm<VariantEditValues>({
+    resolver,
+    defaultValues: variantToEditValues(variant, lang),
+    mode: 'onSubmit', // D1 (§7.2): solo al enviar; una fila es un solo bloque, sin resumen
+    reValidateMode: 'onSubmit',
+  })
 
   useEffect(() => setFocus('size'), [setFocus])
 

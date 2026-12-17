@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { ErrorSummary } from '@/components/ErrorSummary'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, CircleAlert, Info, PackageOpen, Power } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FocusEvent, type ReactNode } from 'react'
@@ -209,11 +210,13 @@ function ProductForm({ product, listPath }: ProductFormProps) {
     setFocus,
     reset,
     control,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, submitCount },
   } = useForm<ProductFormValues>({
     resolver,
     defaultValues: toFormValues(product, lang),
-    mode: 'onTouched',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+    shouldFocusError: false, // el foco va al resumen de errores (§7.16), no al primer campo
   })
   const unit = useWatch({ control, name: 'unit' })
   const currency = useWatch({ control, name: 'salePriceCurrency' })
@@ -387,6 +390,12 @@ function ProductForm({ product, listPath }: ProductFormProps) {
     'aria-invalid': errors[name] ? true : undefined,
     'aria-describedby': [...describedBy, errors[name] ? `f-${name}-error` : ''].filter(Boolean).join(' ') || undefined,
   })
+  // Resumen de errores (§7.16): en el orden de la página; cada enlace lleva al campo.
+  const summaryItems = (['name', 'categoryId', 'brand', 'unit', 'model', 'warrantyMonths', 'salePrice', 'salePriceCurrency', 'sku', 'minStock'] as const)
+    .flatMap((n) => {
+      const message = errors[n] ? errorText(errors[n]) : null
+      return message ? [{ id: `f-${n}`, message }] : []
+    })
   const fieldError = (name: ProductFormField) => <FieldErrorText id={`f-${name}-error`} text={errorText(errors[name])} />
   const hint = (required: boolean) => <OptionalHint required={required} />
 
@@ -420,6 +429,7 @@ function ProductForm({ product, listPath }: ProductFormProps) {
       </div>
 
       <form className="grid gap-4" onSubmit={submit} noValidate>
+        <ErrorSummary items={summaryItems} submitCount={submitCount} />
         <Card>
           <CardHeader>
             <CardTitle>{t('products.section_data')}</CardTitle>
@@ -429,9 +439,9 @@ function ProductForm({ product, listPath }: ProductFormProps) {
               <Label htmlFor="f-name">
                 {t('products.name')} {hint(true)}
               </Label>
-              <Input autoComplete="off" maxLength={120} {...a11y('name')} {...register('name')} />
               <FieldDescription id="f-name-help">{t('products.name_help')}</FieldDescription>
               {fieldError('name')}
+              <Input autoComplete="off" maxLength={120} {...a11y('name')} {...register('name')} />
             </Field>
 
             {/* Categoría a ancho completo: las rutas («Electrodomésticos › Cocina › Ollas») son largas */}
@@ -439,6 +449,8 @@ function ProductForm({ product, listPath }: ProductFormProps) {
               <Label htmlFor="f-categoryId">
                 {t('products.category')} {hint(true)}
               </Label>
+              <FieldDescription id="f-categoryId-help">{t('products.category_help')}</FieldDescription>
+              {fieldError('categoryId')}
               <NativeSelect
                 {...a11y('categoryId', type ? ['f-categoryId-type', 'f-categoryId-help'] : ['f-categoryId-help'])}
                 {...register('categoryId', { onChange: onCategoryChange })}
@@ -455,8 +467,6 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                   <Badge variant="brand">{t('products.type_tag', { type: typeName })}</Badge>
                 </p>
               )}
-              <FieldDescription id="f-categoryId-help">{t('products.category_help')}</FieldDescription>
-              {fieldError('categoryId')}
               {categories.isError && (
                 <ErrorAlert message={messageForError(categories.error)} onRetry={() => void categories.refetch()} />
               )}
@@ -481,14 +491,18 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                 <Label htmlFor="f-brand">
                   {t('products.brand')} {hint(false)}
                 </Label>
-                <Input autoComplete="off" maxLength={80} {...a11y('brand', [])} {...register('brand')} />
                 {fieldError('brand')}
+                <Input autoComplete="off" maxLength={80} {...a11y('brand', [])} {...register('brand')} />
               </Field>
 
               <Field>
                 <Label htmlFor="f-unit">
                   {t('products.unit')} {hint(true)}
                 </Label>
+                <FieldDescription id="f-unit-help">
+                  {unitLocked ? t('products.unit_locked_help', { type: typeName }) : t('products.unit_help')}
+                </FieldDescription>
+                {fieldError('unit')}
                 {/* Con el tipo que la fija, se ve «Unidad (u)» deshabilitada y la ayuda explica por qué (CA-17) */}
                 <NativeSelect {...a11y('unit')} {...register('unit')} disabled={unitLocked}>
                   <option value="">{t('products.unit_placeholder')}</option>
@@ -498,10 +512,6 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                     </option>
                   ))}
                 </NativeSelect>
-                <FieldDescription id="f-unit-help">
-                  {unitLocked ? t('products.unit_locked_help', { type: typeName }) : t('products.unit_help')}
-                </FieldDescription>
-                {fieldError('unit')}
               </Field>
             </div>
 
@@ -513,6 +523,8 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                   <Label htmlFor="f-model">
                     {t('products.model')} {hint(false)}
                   </Label>
+                  <FieldDescription id="f-model-help">{t('products.model_help')}</FieldDescription>
+                  {fieldError('model')}
                   <Input
                     autoComplete="off"
                     autoCapitalize="characters"
@@ -521,13 +533,13 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                     {...a11y('model')}
                     {...register('model')}
                   />
-                  <FieldDescription id="f-model-help">{t('products.model_help')}</FieldDescription>
-                  {fieldError('model')}
                 </Field>
                 <Field>
                   <Label htmlFor="f-warrantyMonths">
                     {t('products.warranty')} {hint(false)}
                   </Label>
+                  <FieldDescription id="f-warrantyMonths-help">{t('products.warranty_help')}</FieldDescription>
+                  {fieldError('warrantyMonths')}
                   <SuffixInput
                     suffix={t('products.months')}
                     inputMode="numeric"
@@ -536,8 +548,6 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                     {...a11y('warrantyMonths')}
                     {...register('warrantyMonths')}
                   />
-                  <FieldDescription id="f-warrantyMonths-help">{t('products.warranty_help')}</FieldDescription>
-                  {fieldError('warrantyMonths')}
                 </Field>
               </div>
             )}
@@ -546,6 +556,8 @@ function ProductForm({ product, listPath }: ProductFormProps) {
               <legend className="mb-1.5 text-sm leading-tight font-medium">
                 {t('products.sale_price')} {hint(false)}
               </legend>
+              <FieldDescription id="f-salePrice-help">{t('products.sale_price_help')}</FieldDescription>
+              {fieldError('salePrice')}
               <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-3">
                 <div>
                   <label className="sr-only" htmlFor="f-salePrice">
@@ -572,8 +584,6 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                   </NativeSelect>
                 </div>
               </div>
-              <FieldDescription id="f-salePrice-help">{t('products.sale_price_help')}</FieldDescription>
-              {fieldError('salePrice')}
             </fieldset>
           </CardContent>
         </Card>
@@ -625,10 +635,7 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                         onBlur:
                           field === 'sku'
                             ? (e: FocusEvent<HTMLInputElement>) =>
-                                setValue(`variants.${i}.sku`, e.target.value.trim().toUpperCase(), {
-                                  shouldValidate: true,
-                                  shouldDirty: true,
-                                })
+                                setValue(`variants.${i}.sku`, e.target.value.trim().toUpperCase(), { shouldDirty: true })
                             : undefined,
                       })
                     }
@@ -645,6 +652,8 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                     <Label htmlFor="f-sku">
                       {t('products.sku')} {hint(false)}
                     </Label>
+                    <FieldDescription id="f-sku-help">{t('products.sku_help')}</FieldDescription>
+                    {fieldError('sku')}
                     <Input
                       className="font-mono"
                       autoComplete="off"
@@ -653,19 +662,20 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                       maxLength={50}
                       {...a11y('sku')}
                       {...register('sku', {
-                        // Al salir, en mayúsculas: el usuario ve lo que guardará el backend (CA-2).
+                        // Al salir, en mayúsculas: el usuario ve lo que guardará el backend (CA-2). Sin validar (D1: solo al
+                        // enviar); validar aquí borraba el error del servidor al pasar el foco al resumen de errores.
                         onBlur: (e: FocusEvent<HTMLInputElement>) =>
-                          setValue('sku', e.target.value.trim().toUpperCase(), { shouldValidate: true, shouldDirty: true }),
+                          setValue('sku', e.target.value.trim().toUpperCase(), { shouldDirty: true }),
                       })}
                     />
-                    <FieldDescription id="f-sku-help">{t('products.sku_help')}</FieldDescription>
-                    {fieldError('sku')}
                   </Field>
 
                   <Field>
                     <Label htmlFor="f-minStock">
                       {t('products.min_stock')} {hint(true)}
                     </Label>
+                    <FieldDescription id="f-minStock-help">{t('products.min_stock_help')}</FieldDescription>
+                    {fieldError('minStock')}
                     <SuffixInput
                       suffix={shownUnit ? t(`unit_short.${shownUnit}`) : ''}
                       inputMode="decimal"
@@ -673,8 +683,6 @@ function ProductForm({ product, listPath }: ProductFormProps) {
                       {...a11y('minStock')}
                       {...register('minStock')}
                     />
-                    <FieldDescription id="f-minStock-help">{t('products.min_stock_help')}</FieldDescription>
-                    {fieldError('minStock')}
                   </Field>
                 </div>
               )}

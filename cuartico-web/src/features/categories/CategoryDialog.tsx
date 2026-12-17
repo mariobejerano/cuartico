@@ -17,6 +17,7 @@ import { PRODUCT_TYPES, type CategoryResponse } from '../../api/types'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { keepFocusOnPress } from '../../components/keepFocus'
 import { messageForError, type UiMessage } from '../../components/errorMessage'
+import { ErrorSummary, type ErrorSummaryItem } from '../../components/ErrorSummary'
 import { FieldErrorText, msg, useFieldErrorText } from '../../components/fieldMessage'
 import { ServerWakingNotice } from '../../components/ServerWakingNotice'
 import { SubmitButton } from '../../components/SubmitButton'
@@ -86,15 +87,19 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
     register,
     handleSubmit,
     setError,
+    setFocus,
     trigger,
     getValues,
     reset,
     control,
-    formState: { errors },
+    formState: { errors, submitCount },
   } = useForm<CategoryFormValues>({
     resolver,
     defaultValues: toFormValues(editing, initialParentId),
-    mode: 'onTouched',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+    // El foco lo decide `onInvalid`: al resumen si lo hay (§7.16) o al primer campo con error si no (§7.2).
+    shouldFocusError: false,
   })
 
   const create = useCreateCategory()
@@ -158,7 +163,11 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
       create.mutate(toCreateRequest(values), { onSuccess: done, onError: (e) => handleError(e, values) })
     }
   }
-  const submit = handleSubmit(onSubmit)
+  const submit = handleSubmit(onSubmit, (invalid) => {
+    if (askType) return // hay resumen: él toma el foco
+    const first = FIELDS.find((f) => invalid[f])
+    if (first) setFocus(first)
+  })
 
   /** Tras un conflicto de versión: trae el nombre actual (lo escrito se pierde, como en productos). */
   const reload = async () => {
@@ -183,6 +192,12 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
         .filter(Boolean)
         .join(' ') || undefined,
   })
+  const summaryItems: ErrorSummaryItem[] = askType
+    ? (['productType', 'name', 'nameEn'] as const).flatMap((f) => {
+        const message = errors[f] ? errorText(errors[f]) : null
+        return message ? [{ id: `cf-${f}`, message }] : []
+      })
+    : []
   const fieldError = (field: FormField) => <FieldErrorText id={`cf-${field}-error`} text={errorText(errors[field])} />
   const typeName = root ? t(`product_type.${root.productType}`) : ''
 
@@ -210,6 +225,8 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
         }}
       >
         <form onSubmit={submit} noValidate>
+          {/* §7.2: con un solo campo que pueda fallar (renombrar) no hay resumen; con tipo (alta de raíz), sí. */}
+          <ErrorSummary items={summaryItems} submitCount={submitCount} />
           <div className="grid gap-4 p-6">
             <DialogTitle className="[overflow-wrap:break-word]">
               {current ? t('categories.form_rename_title', { name: categoryName(current, lang) }) : t('categories.form_new_title')}
@@ -261,6 +278,8 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
                 <Label htmlFor="cf-productType">
                   {t('categories.type')} <OptionalHint required />
                 </Label>
+                <FieldDescription id="cf-productType-help">{t('categories.type_help')}</FieldDescription>
+                {fieldError('productType')}
                 <NativeSelect {...a11y('productType', true)} {...register('productType')}>
                   <option value="">{t('categories.type_placeholder')}</option>
                   {PRODUCT_TYPES.map((type) => (
@@ -269,8 +288,6 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
                     </option>
                   ))}
                 </NativeSelect>
-                <FieldDescription id="cf-productType-help">{t('categories.type_help')}</FieldDescription>
-                {fieldError('productType')}
               </Field>
             ) : (
               root && (
@@ -290,8 +307,8 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
               <Label htmlFor="cf-name">
                 {t('categories.name_es')} <OptionalHint required />
               </Label>
-              <Input autoComplete="off" maxLength={NAME_MAX} {...a11y('name', false)} {...register('name')} />
               {fieldError('name')}
+              <Input autoComplete="off" maxLength={NAME_MAX} {...a11y('name', false)} {...register('name')} />
               {similar && (
                 <p className="flex items-start gap-1 text-sm text-warning-fg" id="cf-name-warn">
                   <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -304,9 +321,9 @@ export function CategoryDialog({ index, editing, initialParentId, onSaved, onClo
               <Label htmlFor="cf-nameEn">
                 {t('categories.name_en')} <OptionalHint required={false} />
               </Label>
-              <Input autoComplete="off" lang="en" maxLength={NAME_MAX} {...a11y('nameEn', true)} {...register('nameEn')} />
               <FieldDescription id="cf-nameEn-help">{t('categories.name_en_help')}</FieldDescription>
               {fieldError('nameEn')}
+              <Input autoComplete="off" lang="en" maxLength={NAME_MAX} {...a11y('nameEn', true)} {...register('nameEn')} />
             </Field>
 
             {current && <p className="text-sm text-muted-foreground">{t('categories.rename_note')}</p>}

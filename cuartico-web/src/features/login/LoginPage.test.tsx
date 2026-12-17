@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { installFakeApi, json, networkError, problem, tokenPair } from '../../test/fakeApi'
@@ -26,12 +26,12 @@ describe('Login (HU-01)', () => {
     const { router } = renderApp('/login')
     await screen.findByRole('heading', { name: 'Inicia sesión' })
 
-    await fillAndSubmit('mario', 'secret')
+    await fillAndSubmit('daniel', 'secret')
 
-    expect(await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
     expect(screen.getAllByText('Administrador').length).toBeGreaterThan(0)
-    expect(api.calls('POST /api/v1/auth/login')[0].body).toEqual({ username: 'mario', password: 'secret' })
+    expect(api.calls('POST /api/v1/auth/login')[0].body).toEqual({ username: 'daniel', password: 'secret' })
   })
 
   it('credenciales inválidas: mensaje de la API, contraseña vacía y usuario conservado (CA-2)', async () => {
@@ -41,10 +41,10 @@ describe('Login (HU-01)', () => {
     renderApp('/login')
     await screen.findByRole('heading', { name: 'Inicia sesión' })
 
-    await fillAndSubmit('mario', 'wrong')
+    await fillAndSubmit('daniel', 'wrong')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Usuario o contraseña incorrectos')
-    expect(screen.getByLabelText('Usuario')).toHaveValue('mario')
+    expect(screen.getByLabelText('Usuario')).toHaveValue('daniel')
     expect(screen.getByLabelText('Contraseña')).toHaveValue('')
     expect(screen.getByLabelText('Contraseña')).toHaveFocus()
   })
@@ -56,9 +56,15 @@ describe('Login (HU-01)', () => {
 
     await fillAndSubmit('', '')
 
-    expect(await screen.findByText('Escribe tu usuario.')).toBeInTheDocument()
-    expect(screen.getByText('Escribe tu contraseña.')).toBeInTheDocument()
+    // Dos campos que pueden fallar: resumen de errores con foco (§7.2, §7.16) y cada mensaje en su campo
+    const summary = await screen.findByRole('alert', { name: 'Hay 2 problemas que corregir' })
+    expect(within(summary).getAllByRole('link').map((a) => a.textContent)).toEqual([
+      'Escribe tu usuario.',
+      'Escribe tu contraseña.',
+    ])
+    await waitFor(() => expect(summary).toHaveFocus())
     expect(screen.getByLabelText('Usuario')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Usuario')).toHaveAccessibleDescription('Escribe tu usuario.')
     expect(api.calls('POST /api/v1/auth/login')).toHaveLength(0)
   })
 
@@ -69,7 +75,7 @@ describe('Login (HU-01)', () => {
     await screen.findByRole('heading', { name: 'Inicia sesión' })
 
     const u = userEvent.setup()
-    await u.type(screen.getByLabelText('Usuario'), 'mario')
+    await u.type(screen.getByLabelText('Usuario'), 'daniel')
     await u.type(screen.getByLabelText('Contraseña'), 'secret')
     await u.dblClick(screen.getByRole('button', { name: 'Entrar' }))
 
@@ -77,14 +83,14 @@ describe('Login (HU-01)', () => {
     expect(busy).toBeDisabled()
     expect(api.calls('POST /api/v1/auth/login')).toHaveLength(1)
     release(json(200, tokenPair(1)))
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
   })
 
   it('con sesión válida, abrir /login lleva al inicio (CA-5)', async () => {
     localStorage.setItem('cuartico.refreshToken', 'refresh-1')
     installFakeApi().on('POST /api/v1/auth/refresh', () => json(200, tokenPair(2)))
     const { router } = renderApp('/login')
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     expect(router.state.location.pathname).toBe('/')
   })
 
@@ -98,7 +104,7 @@ describe('Login (HU-01)', () => {
     expect(router.state.location.pathname).toBe('/login')
     expect(router.state.location.search).toBe('?redirect=%2Fproducts%3Fq%3Darroz')
 
-    await fillAndSubmit('mario', 'secret')
+    await fillAndSubmit('daniel', 'secret')
 
     await screen.findByRole('heading', { name: 'No hay productos que coincidan con «arroz»' })
     expect(router.state.location.pathname).toBe('/products')
@@ -111,8 +117,8 @@ describe('Login (HU-01)', () => {
       installFakeApi().on('POST /api/v1/auth/login', () => json(200, tokenPair(1)))
       const { router } = renderApp(`/login?redirect=${encodeURIComponent(redirect)}`)
       await screen.findByRole('heading', { name: 'Inicia sesión' })
-      await fillAndSubmit('mario', 'secret')
-      await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+      await fillAndSubmit('daniel', 'secret')
+      await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
       expect(router.state.location.pathname).toBe('/')
     },
   )
@@ -122,13 +128,13 @@ describe('Login (HU-01)', () => {
     renderApp('/login')
     await screen.findByRole('heading', { name: 'Inicia sesión' })
 
-    const u = await fillAndSubmit('mario', 'secret')
+    const u = await fillAndSubmit('daniel', 'secret')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos conectar con el servidor')
-    expect(screen.getByLabelText('Usuario')).toHaveValue('mario')
+    expect(screen.getByLabelText('Usuario')).toHaveValue('daniel')
 
     await u.click(screen.getByRole('button', { name: 'Reintentar' }))
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
     expect(api.calls('POST /api/v1/auth/login')).toHaveLength(2)
   })
 
@@ -141,7 +147,7 @@ describe('Login (HU-01)', () => {
     renderApp('/login')
     await screen.findByRole('heading', { name: 'Inicia sesión' })
 
-    const u = await fillAndSubmit('mario', 'secret')
+    const u = await fillAndSubmit('daniel', 'secret')
     expect(await screen.findByRole('alert')).toHaveTextContent('Error interno del servidor')
 
     await u.click(screen.getByRole('button', { name: 'Reintentar' }))
@@ -160,7 +166,7 @@ describe('Login (HU-01)', () => {
     expect(await screen.findByText('Comprobando tu sesión…')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Inicia sesión' })).not.toBeInTheDocument()
     release(json(200, tokenPair(2)))
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
   })
 
   it('si el refresh guardado ya no vale, va al login con «Tu sesión ha terminado» (CA-15)', async () => {
@@ -179,7 +185,7 @@ describe('Login (HU-01)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos conectar con el servidor')
     expect(localStorage.getItem('cuartico.refreshToken')).toBe('refresh-1')
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reintentar' }))
-    await screen.findByRole('heading', { name: 'Hola, Mario Bejerano' })
+    await screen.findByRole('heading', { name: 'Hola, Daniel Rodríguez' })
   })
 
   it('cambiar el idioma traduce todo sin recargar y se recuerda (CA-22)', async () => {
@@ -250,7 +256,7 @@ describe('Login (HU-01)', () => {
     renderApp('/login')
     await screen.findByRole('heading', { name: 'Inicia sesión' })
     const u = userEvent.setup()
-    await u.type(screen.getByLabelText('Usuario'), 'mario')
+    await u.type(screen.getByLabelText('Usuario'), 'daniel')
     await u.type(screen.getByLabelText('Contraseña'), 'wrong')
     await u.click(screen.getByRole('button', { name: 'Mostrar contraseña' }))
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'text')

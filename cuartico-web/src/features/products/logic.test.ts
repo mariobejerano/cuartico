@@ -116,17 +116,17 @@ describe('Formulario de producto (HU-02 CA-2, CA-5, CA-25; HU-15 CA-13, CA-16, C
 
   it('reglas iguales a la API', () => {
     expect(errorsOf({})).toEqual({})
-    expect(errorsOf({ name: '   ' }).name).toBe('validation.required')
+    expect(errorsOf({ name: '   ' }).name).toBe('products.name_required')
     expect(errorsOf({ name: 'x'.repeat(121) }).name).toBe('validation.max_length|{"max":120}')
     expect(errorsOf({ name: `  ${'x'.repeat(120)}  ` })).toEqual({}) // se recorta antes de validar
     expect(errorsOf({ sku: 'ARR 001' }).sku).toBe('product.sku_pattern')
     expect(errorsOf({ sku: ' arr-001 ' })).toEqual({})
-    expect(errorsOf({ unit: '' }).unit).toBe('validation.required')
+    expect(errorsOf({ unit: '' }).unit).toBe('products.unit_required')
     expect(errorsOf({ minStock: '-1' }).minStock).toBe('product.min_stock_format')
     expect(errorsOf({ minStock: '1,2345' }).minStock).toBe('product.min_stock_format')
     expect(errorsOf({ salePrice: '3,555' }).salePrice).toBe('product.price_format')
     expect(errorsOf({ salePrice: '3,55' })).toEqual({})
-    expect(errorsOf({ categoryId: '' }).categoryId).toBe('validation.required')
+    expect(errorsOf({ categoryId: '' }).categoryId).toBe('products.category_required')
     expect(errorsOf({ brand: 'x'.repeat(81) }).brand).toBe('validation.max_length|{"max":80}')
   })
 
@@ -137,7 +137,7 @@ describe('Formulario de producto (HU-02 CA-2, CA-5, CA-25; HU-15 CA-13, CA-16, C
     expect(errorsOf({ categoryId: '3', unit: '', warrantyMonths: '120', model: 'RC-18' })).toEqual({})
     expect(errorsOf({ categoryId: '3', model: 'x'.repeat(81) }).model).toBe('validation.max_length|{"max":80}')
     expect(errorsOf({ categoryId: '2', unit: '' })).toEqual({})
-    expect(errorsOf({ categoryId: '1', unit: '' }).unit).toBe('validation.required')
+    expect(errorsOf({ categoryId: '1', unit: '' }).unit).toBe('products.unit_required')
   })
 
   it('al enviar, lo que no aplica al tipo va a null y la unidad queda fija (CA-18, CA-26)', () => {

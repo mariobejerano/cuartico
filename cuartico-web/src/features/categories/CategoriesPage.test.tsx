@@ -65,7 +65,10 @@ describe('Página «Categorías» (HU-15 CA-25)', () => {
 
     await u.type(within(dialog).getByLabelText(/^Nombre en español/), 'Juguetes')
     await u.click(within(dialog).getByRole('button', { name: 'Crear categoría' }))
-    expect(await within(dialog).findByText('Este campo es obligatorio.')).toBeInTheDocument() // tipo
+    // Alta de raíz: varios campos pueden fallar, así que hay resumen (§7.16) con el mensaje concreto del tipo
+    const summary = await within(dialog).findByRole('alert', { name: 'Hay 1 problema que corregir' })
+    expect(within(summary).getByRole('link', { name: 'Elige el tipo de producto.' })).toHaveAttribute('href', '#cf-productType')
+    await waitFor(() => expect(summary).toHaveFocus())
     expect(api.calls('POST /api/v1/categories')).toHaveLength(0)
 
     await u.selectOptions(within(dialog).getByLabelText(/^Tipo de producto/), 'OTHER')
@@ -98,13 +101,17 @@ describe('Página «Categorías» (HU-15 CA-25)', () => {
     const name = within(dialog).getByLabelText(/^Nombre en español/)
     expect(name).toHaveFocus()
 
-    await u.type(name, 'granos')
-    await u.tab()
-    expect(await within(dialog).findByText('Ya existe «granos» dentro de «Alimentos».')).toBeInTheDocument()
-
-    await u.clear(name)
+    // Aviso de tildes: en vivo, no es un error de validación
     await u.type(name, 'Lacteos')
     expect(await within(dialog).findByText(/Se parece a «Lácteos», que ya existe aquí/)).toBeInTheDocument()
+
+    // Duplicado: solo al enviar (D1). Un solo campo que pueda fallar: sin resumen y foco al campo (§7.2)
+    await u.clear(name)
+    await u.type(name, 'granos')
+    await u.click(within(dialog).getByRole('button', { name: 'Crear categoría' }))
+    expect(await within(dialog).findByText('Ya existe «granos» dentro de «Alimentos».')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('alert', { name: /problemas? que corregir/ })).not.toBeInTheDocument()
+    await waitFor(() => expect(name).toHaveFocus())
 
     await u.clear(name)
     await u.type(name, 'Pastas')

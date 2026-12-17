@@ -19,7 +19,7 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     expect(screen.queryByRole('heading', { name: 'Estado del producto' })).not.toBeInTheDocument()
   })
 
-  it('valida al salir del campo y al guardar, sin llamar a la API; el error se quita al corregir', async () => {
+  it('valida solo al enviar (D1): nada al salir del campo; al guardar, resumen con foco y sin llamar a la API', async () => {
     const api = loggedInWithProducts()
     renderApp('/products/new')
     const u = userEvent.setup()
@@ -27,23 +27,41 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
 
     await u.click(name)
     await u.tab()
-    expect(await screen.findByText('Este campo es obligatorio.')).toBeInTheDocument()
-    expect(name).toHaveAttribute('aria-invalid', 'true')
+    expect(name).not.toHaveAttribute('aria-invalid') // D1: no se valida al salir del campo
 
     await u.type(screen.getByLabelText(/^SKU/), 'arr 001')
     await u.tab()
-    expect(await screen.findByText(/Usa solo letras sin tilde/)).toBeInTheDocument()
-    expect(screen.getByLabelText(/^SKU/)).toHaveValue('ARR 001') // en mayúsculas al salir (CA-2)
+    expect(screen.getByLabelText(/^SKU/)).toHaveValue('ARR 001') // en mayúsculas al salir (CA-2), sin validar aún
+    expect(screen.queryByText(/Usa solo letras sin tilde/)).not.toBeInTheDocument()
 
     await u.type(screen.getByLabelText('Importe'), '3,555')
     await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
-    expect(await screen.findByText('Escribe un número igual o mayor que 0, con hasta 2 decimales.')).toBeInTheDocument()
-    await waitFor(() => expect(screen.getAllByText('Este campo es obligatorio.')).toHaveLength(3)) // nombre, categoría y unidad
-    expect(name).toHaveFocus() // foco en el primer error
+
+    // Resumen (§7.16): recibe el foco, enlaces en el orden de la página y «Error:» en el título del documento
+    const summary = await screen.findByRole('alert', { name: 'Hay 5 problemas que corregir' })
+    await waitFor(() => expect(summary).toHaveFocus())
+    expect(document.title).toMatch(/^Error: /)
+    const links = within(summary).getAllByRole('link')
+    expect(links.slice(0, 3).map((a) => a.textContent)).toEqual([
+      'Escribe el nombre del producto.',
+      'Elige una categoría.',
+      'Elige la unidad de medida.',
+    ])
+    expect(links[3]).toHaveTextContent('Escribe un número igual o mayor que 0, con hasta 2 decimales.')
+    expect(links[4]).toHaveTextContent(/Usa solo letras sin tilde/)
     expect(api.calls('POST /api/v1/products')).toHaveLength(0)
 
+    // Cada enlace lleva el foco a su campo
+    await u.click(links[0])
+    expect(name).toHaveFocus()
+
+    // D1: el error no se quita mientras se escribe; se recalcula en el siguiente envío
     await u.type(name, 'Arroz')
-    await waitFor(() => expect(name).not.toHaveAttribute('aria-invalid'))
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+    await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
+    const again = await screen.findByRole('alert', { name: 'Hay 4 problemas que corregir' })
+    await waitFor(() => expect(again).toHaveFocus())
+    expect(name).not.toHaveAttribute('aria-invalid')
   })
 
   it('«Guardar producto» con Nombre vacío y enfocado: el primer clic cuenta (Vera, PR #23)', async () => {
@@ -54,15 +72,15 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     const save = screen.getByRole('button', { name: 'Guardar producto' })
     await u.click(name)
 
-    // Pulsar (sin soltar): el campo NO pierde el foco, así que no aparece el error ni se mueve el botón.
+    // Pulsar (sin soltar): el campo NO pierde el foco y no aparece ningún error.
     await u.pointer({ keys: '[MouseLeft>]', target: save })
     expect(name).toHaveFocus()
-    expect(screen.queryByText('Este campo es obligatorio.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Escribe el nombre del producto.')).not.toBeInTheDocument()
 
-    // Soltar: el clic llega, se valida todo y el foco va al primer error.
+    // Soltar: el clic llega, se valida todo y el foco va al resumen de errores.
     await u.pointer({ keys: '[/MouseLeft]', target: save })
-    await waitFor(() => expect(screen.getAllByText('Este campo es obligatorio.')).toHaveLength(3))
-    expect(name).toHaveFocus()
+    const summary = await screen.findByRole('alert', { name: 'Hay 3 problemas que corregir' })
+    await waitFor(() => expect(summary).toHaveFocus())
     expect(api.calls('POST /api/v1/products')).toHaveLength(0)
   })
 
@@ -112,9 +130,16 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     await u.selectOptions(screen.getByLabelText(/^Unidad de medida/), 'UNIT')
     await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
 
-    expect(await screen.findByText('Ya existe un producto con el SKU ARR-001.')).toBeInTheDocument()
-    expect(screen.getByLabelText(/^SKU/)).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByLabelText(/^SKU/)).toHaveFocus()
+    // §7.16: un 409 que se asigna a un campo entra en el resumen como uno más
+    const summary = await screen.findByRole('alert', { name: 'Hay 1 problema que corregir' })
+    const link = within(summary).getByRole('link', { name: 'Ya existe un producto con el SKU ARR-001.' })
+    expect(link).toHaveAttribute('href', '#f-sku')
+    const sku = screen.getByLabelText(/^SKU/)
+    expect(sku).toHaveAttribute('aria-invalid', 'true')
+    expect(sku).toHaveAccessibleDescription(expect.stringContaining('Ya existe un producto con el SKU ARR-001.'))
+    await waitFor(() => expect(summary).toHaveFocus())
+    await u.click(link)
+    expect(sku).toHaveFocus()
   })
 
   it('400 validation.failed: cada error del servidor en su campo', async () => {
@@ -127,7 +152,8 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     await u.selectOptions(await screen.findByLabelText(/^Categoría/), 'Alimentos › Granos')
     await u.selectOptions(screen.getByLabelText(/^Unidad de medida/), 'UNIT')
     await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
-    expect(await screen.findByText('valor no válido')).toBeInTheDocument()
+    const summary = await screen.findByRole('alert', { name: /problemas? que corregir/ })
+    expect(within(summary).getAllByRole('link', { name: 'valor no válido' }).length).toBeGreaterThan(0)
     expect(screen.getByLabelText(/^Stock mínimo/)).toHaveAttribute('aria-invalid', 'true')
   })
 
@@ -312,8 +338,10 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
 
     await u.type(screen.getByLabelText(/^Modelo/), 'RC-18')
     await u.type(screen.getByLabelText(/^Garantía/), '150')
-    await u.tab()
-    expect(await screen.findByText('Escribe un número entero de 0 a 120.')).toBeInTheDocument()
+    await u.click(screen.getByRole('button', { name: 'Guardar producto' })) // D1: se valida al enviar
+    await waitFor(() =>
+      expect(screen.getByLabelText(/^Garantía/)).toHaveAccessibleDescription(expect.stringContaining('Escribe un número entero de 0 a 120.')),
+    )
     await u.clear(screen.getByLabelText(/^Garantía/))
     await u.type(screen.getByLabelText(/^Garantía/), '12')
 
@@ -362,7 +390,8 @@ describe('Formulario de producto (HU-02 CA-25)', () => {
     await u.selectOptions(await screen.findByLabelText(/^Categoría/), 'Alimentos › Granos')
     await u.selectOptions(screen.getByLabelText(/^Unidad de medida/), 'KG')
     await u.click(screen.getByRole('button', { name: 'Guardar producto' }))
-    expect(await screen.findByText('Esta categoría se ha desactivado. Elige otra.')).toBeInTheDocument()
+    const summary = await screen.findByRole('alert', { name: 'Hay 1 problema que corregir' })
+    expect(within(summary).getByRole('link', { name: 'Esta categoría se ha desactivado. Elige otra.' })).toHaveAttribute('href', '#f-categoryId')
     expect(screen.getByLabelText(/^Categoría/)).toHaveAttribute('aria-invalid', 'true')
   })
 

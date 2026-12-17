@@ -49,7 +49,8 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
   const { control, register, handleSubmit, setValue, setError, getValues, formState } = useForm<AddVariantsFormValues>({
     resolver,
     defaultValues: { variants: [] },
-    mode: 'onTouched',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
   })
   // CAMPOS DINÁMICOS: `useFieldArray` gestiona una lista de filas dentro del formulario (añadir, quitar, reemplazar).
   const { fields, replace, remove } = useFieldArray({ control, name: 'variants' })
@@ -121,7 +122,7 @@ export function AddVariantsPanel({ product, unitShort, onAdded, onCancel, onStal
                 onBlur:
                   field === 'sku'
                     ? (e: FocusEvent<HTMLInputElement>) =>
-                        setValue(`variants.${i}.sku`, e.target.value.trim().toUpperCase(), { shouldValidate: true })
+                        setValue(`variants.${i}.sku`, e.target.value.trim().toUpperCase())
                     : undefined,
               })
             }

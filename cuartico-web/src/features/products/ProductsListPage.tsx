@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Ellipsis, PackageOpen, Pencil, Plus, Power, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Ellipsis, PackageOpen, Pencil, Plus, Power, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
@@ -133,7 +133,8 @@ export default function ProductsListPage() {
   const goToPage = (page: number) => {
     update({ page })
     window.scrollTo?.(0, 0)
-    document.getElementById('main')?.focus({ preventScroll: true }) // el foco vuelve arriba del listado
+    // §7.5: el foco va al h1 (si quedara en «Siguiente», un lector de pantalla empezaría por el final).
+    document.getElementById('products-title')?.focus({ preventScroll: true })
   }
 
   // Todas las categorías (las inactivas marcadas), acotadas por el tipo elegido y ordenadas por ruta (CA-27).
@@ -147,7 +148,11 @@ export default function ProductsListPage() {
   )
 
   const loading = list.isPending || outOfRange
-  const ids = { q: useId(), type: useId(), cat: useId(), status: useId() }
+  const ids = { q: useId(), type: useId(), cat: useId(), status: useId(), more: useId(), active: useId() }
+  // D8 (§7.17): en móvil, tipo, categoría y estado se pliegan tras «Filtros (n)».
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const extraCount = (query.type ? 1 : 0) + (query.cat ? 1 : 0) + (query.status !== 'active' ? 1 : 0)
+  const categoryLabel = categoryOptions.find((c) => String(c.id) === query.cat)?.label ?? ''
   const filtered = hasFilters(query)
   const range =
     data &&
@@ -161,7 +166,7 @@ export default function ProductsListPage() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="text-2xl leading-tight font-bold">{t('products.title')}</h1>
+          <h1 id="products-title" tabIndex={-1} className="text-2xl leading-tight font-bold">{t('products.title')}</h1>
           {/* El total, a la vista (propuesta B). Para lectores de pantalla ya lo anuncia la región `status` de abajo. */}
           {data && !loading && !list.isError && (
             <span aria-hidden="true" className="rounded-full bg-muted px-2.5 text-sm font-medium text-muted-foreground">
@@ -206,6 +211,20 @@ export default function ProductsListPage() {
             />
           </div>
         </Field>
+        <Button
+          type="button"
+          variant="outline"
+          className="col-span-full md:hidden"
+          aria-expanded={filtersOpen}
+          aria-controls={ids.more}
+          aria-label={extraCount > 0 ? t('filters.button_aria', { count: extraCount }) : undefined}
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <SlidersHorizontal aria-hidden="true" />
+          {t('filters.button')}
+          {extraCount > 0 && ` (${extraCount})`}
+        </Button>
+        <div id={ids.more} className={cn('contents', !filtersOpen && 'max-md:hidden')}>
         <Field>
           <Label htmlFor={ids.type}>{t('products.type')}</Label>
           <NativeSelect
@@ -253,7 +272,44 @@ export default function ProductsListPage() {
             ))}
           </SegmentedControl>
         </Field>
+        </div>
       </form>
+
+      {/* Chips de filtros activos (§7.17, A4): cada uno se quita con su «×»; «Limpiar filtros» al final. */}
+      {filtered && (
+        <div role="group" aria-labelledby={ids.active} className="flex flex-wrap items-center gap-2">
+          <span id={ids.active} className="text-sm text-muted-foreground">
+            {t('filters.active')}
+          </span>
+          {[
+            query.q && { key: 'q', label: t('filters.chip_search', { q: query.q }), remove: () => { setText(''); update({ q: '', page: 1 }) } },
+            query.type && { key: 'type', label: t('filters.chip_type', { type: t(`product_type.${query.type}`) }), remove: () => update({ type: '', page: 1 }) },
+            query.cat && { key: 'cat', label: t('filters.chip_category', { name: categoryLabel }), remove: () => update({ cat: '', page: 1 }) },
+            query.status !== 'active' && {
+              key: 'status',
+              label: t('filters.chip_status', { status: t(query.status === 'inactive' ? 'products.status_inactive' : 'products.status_all') }),
+              remove: () => update({ status: 'active', page: 1 }),
+            },
+          ]
+            .filter((c): c is { key: string; label: string; remove: () => void } => Boolean(c))
+            .map((chip) => (
+              <span key={chip.key} className="inline-flex items-center gap-1 rounded-full border border-border bg-muted py-1 ps-3 pe-1 text-sm">
+                {chip.label}
+                <button
+                  type="button"
+                  aria-label={t('filters.remove', { label: chip.label })}
+                  onClick={chip.remove}
+                  className="grid size-8 place-items-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <X aria-hidden="true" className="size-3.5" />
+                </button>
+              </span>
+            ))}
+          <Button variant="ghost" size="sm" onClick={clearFilters}>
+            {t('common.clear_filters')}
+          </Button>
+        </div>
+      )}
 
       {/* Anuncia el resultado a lectores de pantalla sin mover el foco */}
       <p className="sr-only" role="status">
@@ -316,7 +372,7 @@ export default function ProductsListPage() {
                 footer={
                   <>
                     <span>{range}</span>
-                    {data.totalPages > 1 && <Pager page={data.page + 1} pages={data.totalPages} onGo={goToPage} />}
+                    {data.totalPages > 1 && <Pager page={data.page + 1} pages={data.totalPages} onGo={goToPage} numbered />}
                   </>
                 }
               />
@@ -442,7 +498,7 @@ function ProductTable({
   const asc = query.sort === 'name,asc'
   const SortIcon = asc ? ArrowUp : ArrowDown
   return (
-    <Card className="gap-0 overflow-hidden py-0 md:py-0">
+    <Card className="gap-0 overflow-clip py-0 md:py-0">
       <Table>
         <TableCaption className="sr-only">
           {t('products.title')} · {t('common.page_of', { page: page.page + 1, pages: page.totalPages })}
@@ -589,18 +645,59 @@ function ProductCards({ page, ...rest }: RowsProps) {
   )
 }
 
-function Pager({ page, pages, onGo }: { page: number; pages: number; onGo: (page: number) => void }) {
+/** Números de página con «…» (§7.5): primera, última y la vecina de la actual. */
+function pageItems(current: number, total: number): (number | '…')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, k) => k + 1)
+  const keep = [...new Set([1, total, current - 1, current, current + 1])].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b)
+  return keep.flatMap((p, k) => (k > 0 && p - keep[k - 1] > 1 ? (['…', p] as const) : [p]))
+}
+
+/**
+ * Paginación (§7.5, v0.3 A6). Escritorio: ‹ Anterior · números · Siguiente ›. Móvil: ‹ Página 1 de 3 › con botones de 44 px.
+ */
+function Pager({ page, pages, onGo, numbered = false }: { page: number; pages: number; onGo: (page: number) => void; numbered?: boolean }) {
   const { t } = useTranslation()
   const label = t('common.page_of', { page, pages })
+  if (numbered) {
+    return (
+      <nav aria-label={t('common.pagination_label')} className="flex items-center justify-end gap-1">
+        <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => onGo(page - 1)}>
+          <ChevronLeft aria-hidden="true" />
+          {t('common.previous')}
+        </Button>
+        {pageItems(page, pages).map((item, k) =>
+          item === '…' ? (
+            <span key={`gap-${k}`} aria-hidden="true" className="px-1 text-muted-foreground">
+              …
+            </span>
+          ) : (
+            <Button
+              key={item}
+              variant={item === page ? 'secondary' : 'ghost'}
+              size="sm"
+              className="min-w-8 tabular-nums"
+              aria-label={t('common.page_n', { page: item })}
+              aria-current={item === page ? 'page' : undefined}
+              onClick={() => onGo(item)}
+            >
+              {item}
+            </Button>
+          ),
+        )}
+        <Button variant="ghost" size="sm" disabled={page >= pages} onClick={() => onGo(page + 1)}>
+          {t('common.next')}
+          <ChevronRight aria-hidden="true" />
+        </Button>
+      </nav>
+    )
+  }
   return (
-    <nav aria-label={label} className="flex items-center justify-between gap-2 md:justify-end">
-      <Button variant="outline" disabled={page <= 1} onClick={() => onGo(page - 1)}>
+    <nav aria-label={t('common.pagination_label')} className="flex items-center justify-between gap-2">
+      <Button variant="outline" size="icon" className="size-11" disabled={page <= 1} aria-label={t('common.previous_page')} onClick={() => onGo(page - 1)}>
         <ChevronLeft aria-hidden="true" />
-        {t('common.previous')}
       </Button>
       <span className="text-sm whitespace-nowrap text-muted-foreground">{label}</span>
-      <Button variant="outline" disabled={page >= pages} onClick={() => onGo(page + 1)}>
-        {t('common.next')}
+      <Button variant="outline" size="icon" className="size-11" disabled={page >= pages} aria-label={t('common.next_page')} onClick={() => onGo(page + 1)}>
         <ChevronRight aria-hidden="true" />
       </Button>
     </nav>

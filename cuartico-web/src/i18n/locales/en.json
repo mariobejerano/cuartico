@@ -25,7 +25,11 @@
     "skip_to_content": "Skip to content",
     "not_set": "Not set",
     "got_it": "Got it",
-    "edit": "Edit"
+    "edit": "Edit",
+    "pagination_label": "Pagination",
+    "page_n": "Page {{page}}",
+    "previous_page": "Previous page",
+    "next_page": "Next page"
   },
   "validation": {
     "required": "This field is required.",
@@ -190,7 +194,12 @@
     "has_variants_help": "Tick it if each size or color has its own SKU and stock. Ticked by default for clothing.",
     "stock_new_note_variants": "Each variant's stock starts at 0 and is updated by purchases and sales.",
     "variant_count_one": "1 variant",
-    "variant_count_other": "{{count}} variants"
+    "variant_count_other": "{{count}} variants",
+    "name_required": "Enter the product name.",
+    "category_required": "Choose a category.",
+    "unit_required": "Choose the unit of measure.",
+    "currency_required": "Choose the price currency.",
+    "amount_required": "Enter the amount or leave the currency empty too."
   },
   "product": {
     "sku_pattern": "Use only unaccented letters, numbers, dot (.), hyphen (-) or underscore (_).",
@@ -282,7 +291,9 @@
     "blocked_parent_title": "First activate \"{{parent}}\"",
     "blocked_parent_body": "A subcategory can't be active while its parent category is inactive.",
     "deactivate_products_one": "1 product keeps this category.",
-    "deactivate_products_other": "{{count}} products keep this category."
+    "deactivate_products_other": "{{count}} products keep this category.",
+    "name_es_required": "Enter the name in Spanish.",
+    "type_required": "Choose the product type."
   },
   "api": {
     "category": {
@@ -371,5 +382,22 @@
     "apply_zero": "Add variants",
     "apply_one": "Add 1 variant",
     "apply_other": "Add {{count}} variants"
+  },
+  "form": {
+    "error_summary_one": "There is 1 problem to fix",
+    "error_summary_other": "There are {{count}} problems to fix",
+    "error_summary_help": "Select each error to go to the field.",
+    "error_title_prefix": "Error:"
+  },
+  "filters": {
+    "active": "Active filters:",
+    "remove": "Remove filter {{label}}",
+    "chip_search": "Search: \"{{q}}\"",
+    "chip_type": "Type: {{type}}",
+    "chip_category": "Category: {{name}}",
+    "chip_status": "Status: {{status}}",
+    "button": "Filters",
+    "button_aria_one": "Filters, 1 active",
+    "button_aria_other": "Filters, {{count}} active"
   }
 }

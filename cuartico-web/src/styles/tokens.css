@@ -1,31 +1,36 @@
 /* ==========================================================================
-   Cuartico — design tokens v0.2 (propuesta B «Cuartico», claro y oscuro)
-   Fuente de verdad: docs/design/design-system.md (v0.2) · Técnica: ADR-004 (Tailwind v4 + shadcn/ui sobre Base UI)
-   Estado: aprobado por la supervisión (2026-11-26); valores de la propuesta B (2026-11-13).
+   Cuartico — design tokens v0.3 (propuesta B «Cuartico», claro y oscuro)
+   Fuente de verdad: docs/design/design-system.md (v0.3) · Técnica: ADR-004 (Tailwind v4 + shadcn/ui sobre Base UI)
+   Estado: valores aprobados por la supervisión (2026-11-26; propuesta B, 2026-11-13). v0.3 (2026-12-16): sin colores
+   nuevos; se quitan los alias v0.1 (fase 6 de TT-19) y se añaden --scroll-padding-* (mockup 2026, aprobado 2026-12-16).
 
    QUÉ CAMBIA RESPECTO A v0.1
      - Nombres de shadcn/ui (--background, --foreground, --primary, --muted, --border, --input, --ring…)
        en lugar de --color-action-primary-bg y compañía. Sin capa --base-*: los valores van directos (convención shadcn).
      - Extensiones de Cuartico con el mismo estilo: --primary-hover, --destructive-hover, --brand-subtle,
        estados (--success-bg / --success-fg…), --sidebar-muted-foreground, --elevation-*, densidad (--control-*).
-     - Los nombres v0.1 siguen existiendo como ALIAS (§6) para las pantallas aún no migradas; se borran en la fase 6.
+     - v0.3: los ALIAS v0.1 (antiguo §6: --color-text, --space-4, --font-weight-medium…) salen de este archivo. En la
+       fase 6 no queda código de la app que los use (comprobado por Forja-Front en el PR #26).
 
    CÓMO LO CONSUME FORJA-FRONT (cuartico-web)
      1. Copiar este archivo a src/styles/tokens.css (sigue siendo copia: si Lienzo lo cambia, se vuelve a copiar).
-     2. src/styles/index.css (el único CSS que importa main.tsx; ya existe desde la fase 0, PR #18):
-          @layer theme, base, legacy, components, utilities;
+     2. src/styles/index.css (el único CSS que importa main.tsx; desde la fase 6, con Preflight y sin global.css):
+          @layer theme, base, components, utilities;
           @import "tailwindcss/theme.css" layer(theme);
-          @import "./tokens.css";                  -- copia de docs/design/tokens.css; SIN capa: @custom-variant no admite estar dentro de @layer
-          @import "./global.css" layer(legacy);   -- CSS v0.1 hasta la fase 6
+          @import "tailwindcss/preflight.css" layer(base);
+          @import "./tokens.css";                  -- SIN capa: @custom-variant no admite estar dentro de @layer
           @import "tailwindcss/utilities.css" layer(utilities);
-        Sin Preflight (el reset de Tailwind) y sin tw-animate-css: las pantallas sin migrar no cambian de aspecto.
-        Preflight se activa en la fase 6 de ADR-004, cuando no quede CSS v0.1.
+        Y AÑADIR al @layer base que ya existe (con body y :focus-visible del PR #26, que se conservan) la regla
+        de scroll-padding (design-system §5.1):
+          html { scroll-padding-top: var(--scroll-padding-top); scroll-padding-bottom: var(--scroll-padding-bottom); }
      3. Tailwind procesa los bloques @theme inline (§5) y @custom-variant (§5) de este archivo: así existen
         bg-background, text-muted-foreground, border-input, ring-ring, bg-success-bg, rounded-lg, h-control, text-control…
-        Un navegador que cargue este archivo sin Tailwind (los prototipos v0.1 con ../tokens.css) ignora esas
+        Un navegador que cargue este archivo sin Tailwind (los prototipos con ../tokens.css) ignora esas
         reglas desconocidas y solo ve las variables: por eso pueden vivir aquí.
+        Los prototipos de los Sprints 1 y 2 (login.html, products.html…) usan los nombres v0.1: cargan además
+        prototypes/legacy-aliases.css. Ese archivo es solo para ellos; la app no lo necesita.
      4. Los componentes usan utilidades (bg-primary) o var(--primary); nunca hex sueltos.
-     5. Tema: atributo data-theme en <html> (nunca en un subárbol: los alias de §6 se resuelven en :root).
+     5. Tema: atributo data-theme en <html> (nunca en un subárbol).
           - Sin elección guardada → no hay atributo y manda @media (prefers-color-scheme).
           - Elección guardada → <html data-theme="light|dark">, puesto por public/theme-init.js (archivo propio,
             cargado en <head> antes del CSS: la CSP script-src 'self' prohíbe scripts en línea). Ver design-system §7.12.
@@ -66,6 +71,11 @@
   --layout-topbar-height: 3.5rem;         /* 56 px */
   --layout-bottomnav-height: 4rem;        /* 64 px */
   --layout-content-max: 80rem;            /* 1280 px */
+
+  /* Scroll-padding (v0.3, WCAG 2.2 · 2.4.11): lo que tapan las barras fijas + 16 px de aire.
+     Móvil: barra superior (56) arriba; barra inferior (64) + botón flotante «Nuevo» (56 + 16) abajo. */
+  --scroll-padding-top: calc(var(--layout-topbar-height) + 1rem);                                   /* 72 px */
+  --scroll-padding-bottom: calc(var(--layout-bottomnav-height) + 5.5rem + env(safe-area-inset-bottom)); /* 152 px + área segura */
   /* Breakpoints = los de Tailwind: md 48rem (768) · lg 64rem (1024). Las media queries no aceptan var(). */
 
   /* Capas (z-index) */
@@ -86,6 +96,9 @@
     --control-height: 2.5rem;       /* 40 px (aprobado 2026-11-13: solo ≥ 768 px) */
     --control-height-sm: 2rem;      /* 32 px: acciones de fila en tablas */
     --control-font-size: 0.875rem;  /* 14 px */
+    /* ≥ 768: sin barras superior ni inferior; arriba solo tapa la cabecera fija de la tabla (44 px) */
+    --scroll-padding-top: 3.75rem;      /* 60 px = 44 + 16 */
+    --scroll-padding-bottom: 1rem;      /* 16 px */
   }
 }
 
@@ -365,89 +378,7 @@
 }
 
 /* -------------------------------------------------------------------------
-   6. COMPATIBILIDAD v0.1 (fases 1–5 del ADR-004). BORRAR EN LA FASE 6.
-   Los nombres antiguos apuntan a los nuevos: las pantallas sin migrar ya se ven con la propuesta B
-   y siguen el tema (son var(), se resuelven en :root). Contrastes revisados en design-system §11.
+   6. (Retirado en v0.3, 2026-12-16) Los alias v0.1 ya no forman parte de los tokens: la fase 6 de TT-19
+   dejó cuartico-web sin código que los use. Para que los prototipos históricos sigan viéndose, el bloque
+   vive ahora en prototypes/legacy-aliases.css, que solo cargan esos prototipos. No copiarlo a la app.
    ------------------------------------------------------------------------- */
-:root {
-  --color-brand: var(--primary);
-  --color-brand-subtle: var(--brand-subtle);
-  --color-bg: var(--background);
-  --color-surface: var(--card);
-  --color-surface-muted: var(--muted);
-  --color-surface-hover: var(--accent);
-  --color-surface-inverse: var(--foreground);
-  --color-text: var(--foreground);
-  --color-text-muted: var(--muted-foreground);
-  --color-text-inverse: var(--background);
-  --color-text-disabled: var(--muted-foreground);
-  --color-link: var(--primary);
-  --color-border: var(--border);
-  --color-border-strong: var(--input);
-  --color-focus: var(--ring);
-  --color-action-primary-bg: var(--primary);
-  --color-action-primary-bg-hover: var(--primary-hover);
-  --color-action-primary-bg-active: var(--primary-hover);
-  --color-action-primary-text: var(--primary-foreground);
-  --color-action-secondary-bg: var(--card);
-  --color-action-secondary-bg-hover: var(--accent);
-  --color-action-secondary-text: var(--foreground);
-  --color-action-secondary-border: var(--input);
-  --color-action-danger-bg: var(--destructive);
-  --color-action-danger-bg-hover: var(--destructive-hover);
-  --color-action-danger-text: var(--destructive-foreground);
-  --color-action-disabled-bg: var(--muted);
-  --color-action-disabled-text: var(--muted-foreground);
-  --color-success-text: var(--success-fg);
-  --color-success-bg: var(--success-bg);
-  --color-success-on-bg: var(--success-fg);
-  --color-warning-text: var(--warning-fg);
-  --color-warning-bg: var(--warning-bg);
-  --color-warning-on-bg: var(--warning-fg);
-  --color-danger-text: var(--destructive);
-  --color-danger-bg: var(--danger-bg);
-  --color-danger-on-bg: var(--danger-fg);
-  --color-info-text: var(--info-fg);
-  --color-info-bg: var(--info-bg);
-  --color-info-on-bg: var(--info-fg);
-  --color-accent-bg: var(--transit-bg);
-  --color-accent-on-bg: var(--transit-fg);
-  --color-neutral-bg: var(--neutral-bg);
-  --color-neutral-on-bg: var(--neutral-fg);
-  --shadow-sm: var(--elevation-sm);
-  --shadow-md: var(--elevation-md);
-  --shadow-lg: var(--elevation-lg);
-  --overlay-bg: var(--overlay);
-
-  /* Mismos valores que los derivados de @theme (§5) */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-full: 9999px;
-
-  /* Sin cambios desde v0.1 (los --text-* coinciden con los de Tailwind) */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 1.875rem;
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  --line-height-tight: 1.25;
-  --line-height-base: 1.5;
-  --space-0: 0;
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-}

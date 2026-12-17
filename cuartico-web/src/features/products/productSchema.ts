@@ -96,9 +96,9 @@ export function buildProductFormSchema(typeOf: TypeOfCategory, mode: 'create' | 
       name: z
         .string()
         .trim()
-        .min(1, msg('validation.required'))
+        .min(1, msg('products.name_required'))
         .max(120, msg('validation.max_length', { max: 120 })),
-      categoryId: z.string().min(1, msg('validation.required')), // '' = «Elige una categoría» (CA-13)
+      categoryId: z.string().min(1, msg('products.category_required')), // '' = «Elige una categoría» (CA-13)
       brand: z.string().trim().max(80, msg('validation.max_length', { max: 80 })),
       model: z.string(),
       warrantyMonths: z.string(),
@@ -119,7 +119,7 @@ export function buildProductFormSchema(typeOf: TypeOfCategory, mode: 'create' | 
     .superRefine((values, ctx) => {
       const type = typeOf(values.categoryId)
       if (values.unit === '' && !isUnitLocked(type)) {
-        ctx.addIssue({ code: 'custom', path: ['unit'], message: msg('validation.required') })
+        ctx.addIssue({ code: 'custom', path: ['unit'], message: msg('products.unit_required') })
       }
       if (!values.hasVariants) {
         const skuMsg = skuError(values.sku)
